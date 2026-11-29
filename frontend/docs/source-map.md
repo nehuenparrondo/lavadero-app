@@ -6,11 +6,163 @@ Incluye producción, soporte de base, scripts y pruebas. Excluye dependencias, s
 
 Ver [guía del proyecto](../../docs/README.md) y [mantenimiento](../../docs/maintenance.md).
 
-## src/api/backendConnection.ts
+## src/api/almacenSesion.ts
+
+Lee sesión solo en memoria; componentes consumen AuthContext.
+
+[Abrir fuente](../src/api/almacenSesion.ts)
+
+| Exportación      | Responsabilidad                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| getSession       | Lee sesión solo en memoria; componentes consumen AuthContext.                         |
+| setSession       | Publica cambios de sesión para que guardas y navegación reaccionen a nuevos permisos. |
+| subscribeSession | Suscribe estado global y devuelve limpieza.                                           |
+
+### getSession
+
+```ts
+export function getSession();
+```
+
+- @returns `Session | null`.
+
+### setSession
+
+```ts
+export function setSession(session: Session | null);
+```
+
+- @param session - Sesión del backend en memoria, o null para cerrar el acceso local.
+- @returns `void`.
+
+### subscribeSession
+
+```ts
+export function subscribeSession(callback: (session: Session | null) => void);
+```
+
+- @param callback - Consumidor que recibe el próximo valor publicado.
+- @returns `() => void`.
+
+## src/api/almacenamientoSesion.ts
+
+Lee la credencial cifrada nativa; reconoce tokens legados hasta su primera renovación.
+
+[Abrir fuente](../src/api/almacenamientoSesion.ts)
+
+| Exportación               | Responsabilidad                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| readStoredCredential      | Lee la credencial cifrada nativa; reconoce tokens legados hasta su primera renovación.  |
+| readRefresh               | Consulta el refresh sin exponer metadatos al transporte.                                |
+| storeRefresh              | Conserva refresh y titular en almacenamiento seguro para todos los roles/proveedores.   |
+| deleteRefresh             | Elimina la credencial del dispositivo, además del estado de navegación.                 |
+| subscribeStoredCredential | Adaptador común de sincronización; nativo tiene un único contexto JavaScript de sesión. |
+
+### readStoredCredential
+
+```ts
+export async function readStoredCredential();
+```
+
+- @returns Credencial vigente o null; el perfil/rol se recuperan exclusivamente desde el servidor.
+
+### readRefresh
+
+```ts
+export async function readRefresh();
+```
+
+- @returns Token vigente o null al cerrar sesión/vencer la persistencia local.
+
+### storeRefresh
+
+```ts
+export async function storeRefresh(token: string, userId: string);
+```
+
+- @param token Credencial opaca del servidor; nunca una contraseña.
+- @param userId ID del titular confirmado por la API.
+- @returns Promesa resuelta después de persistir y antes de publicar la sesión.
+
+### deleteRefresh
+
+```ts
+export async function deleteRefresh();
+```
+
+- @returns Promesa resuelta al quitar la persistencia local.
+
+### subscribeStoredCredential
+
+```ts
+export function subscribeStoredCredential(listener: (value: StoredCredential | null) => void);
+```
+
+- @param listener Consumidor común; nativo no recibe eventos entre pestañas web.
+- @returns Limpieza compatible con la implementación web.
+
+## src/api/almacenamientoSesion.web.ts
+
+Lee la credencial local; la API valida cuenta, sesión y permisos al reabrir.
+
+[Abrir fuente](../src/api/almacenamientoSesion.web.ts)
+
+| Exportación               | Responsabilidad                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| readStoredCredential      | Lee la credencial local; la API valida cuenta, sesión y permisos al reabrir.             |
+| readRefresh               | Consulta el refresh persistente común a las pestañas del mismo origen.                   |
+| storeRefresh              | Conserva el ingreso al cerrar pestaña/navegador; la vigencia final la decide el backend. |
+| deleteRefresh             | Quita el token de ambos almacenes y conserva una marca de cierre sin datos sensibles.    |
+| subscribeStoredCredential | Sincroniza cierre, cambio de cuenta y rotación sin duplicar renovaciones de red.         |
+
+### readStoredCredential
+
+```ts
+export async function readStoredCredential();
+```
+
+- @returns Credencial vigente o null, incluida migración desde una versión anterior.
+
+### readRefresh
+
+```ts
+export async function readRefresh();
+```
+
+- @returns Token opaco vigente o null; nunca recupera access JWT ni perfil desde disco.
+
+### storeRefresh
+
+```ts
+export async function storeRefresh(token: string, userId: string);
+```
+
+- @param token Refresh opaco emitido por la API.
+- @param userId Titular confirmado en la sesión recibida.
+- @returns Promesa resuelta tras guardar y retirar la copia heredada de la pestaña.
+
+### deleteRefresh
+
+```ts
+export async function deleteRefresh();
+```
+
+- @returns Promesa resuelta tras el cierre persistente, sincronizado con otras pestañas.
+
+### subscribeStoredCredential
+
+```ts
+export function subscribeStoredCredential(listener: (value: StoredCredential | null) => void);
+```
+
+- @param listener Recibe credencial nueva o null; no debe usarla como perfil autorizado.
+- @returns Limpieza del listener; el navegador no emite el evento en la pestaña que escribió.
+
+## src/api/backendConexion.ts
 
 Espera al servidor antes de enviar credenciales o una operación de escritura.
 
-[Abrir fuente](../src/api/backendConnection.ts)
+[Abrir fuente](../src/api/backendConexion.ts)
 
 | Exportación        | Responsabilidad                                                               |
 | ------------------ | ----------------------------------------------------------------------------- |
@@ -33,42 +185,22 @@ export function markBackendReady();
 
 - @returns void.
 
-## src/api/client.ts
+## src/api/cliente.ts
 
 Transporte autenticado; espera disponibilidad antes de enviar una escritura.
 
-[Abrir fuente](../src/api/client.ts)
+[Abrir fuente](../src/api/cliente.ts)
 
 | Exportación | Responsabilidad                                                              |
 | ----------- | ---------------------------------------------------------------------------- |
 | apiUrl      | Contrato de tipos o reexportación; consultar la fuente enlazada.             |
 | apiClient   | Transporte autenticado; espera disponibilidad antes de enviar una escritura. |
 
-## src/api/config.ts
-
-Origen público validado; no contiene credenciales.
-
-[Abrir fuente](../src/api/config.ts)
-
-| Exportación | Responsabilidad                                    |
-| ----------- | -------------------------------------------------- |
-| apiUrl      | Origen público validado; no contiene credenciales. |
-| requireApi  | Verifica configuración antes de conectar.          |
-
-### requireApi
-
-```ts
-export function requireApi();
-```
-
-- @returns void.
-- @throws Error si falta el origen HTTPS de la API.
-
-## src/api/connectionState.ts
+## src/api/conexionEstado.ts
 
 Estado externo de la conexión inicial compartida.
 
-[Abrir fuente](../src/api/connectionState.ts)
+[Abrir fuente](../src/api/conexionEstado.ts)
 
 | Exportación         | Responsabilidad                                             |
 | ------------------- | ----------------------------------------------------------- |
@@ -102,11 +234,31 @@ export function setConnecting(value: boolean);
 - @param value Estado de espera de la compuerta de disponibilidad.
 - @returns void.
 
-## src/api/readinessGate.ts
+## src/api/configuracion.ts
+
+Origen público validado; no contiene credenciales.
+
+[Abrir fuente](../src/api/configuracion.ts)
+
+| Exportación | Responsabilidad                                    |
+| ----------- | -------------------------------------------------- |
+| apiUrl      | Origen público validado; no contiene credenciales. |
+| requireApi  | Verifica configuración antes de conectar.          |
+
+### requireApi
+
+```ts
+export function requireApi();
+```
+
+- @returns void.
+- @throws Error si falta el origen HTTPS de la API.
+
+## src/api/disponibilidadServidorControl.ts
 
 Agrupa el despertar del servidor para evitar una solicitud por cada selector.
 
-[Abrir fuente](../src/api/readinessGate.ts)
+[Abrir fuente](../src/api/disponibilidadServidorControl.ts)
 
 | Exportación         | Responsabilidad                                                               |
 | ------------------- | ----------------------------------------------------------------------------- |
@@ -121,11 +273,11 @@ export function createReadinessGate(deps: Dependencies);
 - @param deps Reloj, espera y sondeo GET comprobables sin infraestructura.
 - @returns ensure, que espera una única conexión, y markReady para respuestas válidas.
 
-## src/api/renewRequest.ts
+## src/api/renovarSolicitud.ts
 
 Marca la identidad de origen para no repetir peticiones de otra cuenta.
 
-[Abrir fuente](../src/api/renewRequest.ts)
+[Abrir fuente](../src/api/renovarSolicitud.ts)
 
 | Exportación       | Responsabilidad                                                                 |
 | ----------------- | ------------------------------------------------------------------------------- |
@@ -145,11 +297,11 @@ export async function renewRequest(
 - @param retry Cliente que vuelve a ejecutar la petición una sola vez.
 - @returns Respuesta autorizada o el rechazo original.
 
-## src/api/services/authService.ts
+## src/api/services/autenticacionServicio.ts
 
 Registro siempre Cliente; rol no forma parte de este contrato.
 
-[Abrir fuente](../src/api/services/authService.ts)
+[Abrir fuente](../src/api/services/autenticacionServicio.ts)
 
 | Exportación    | Responsabilidad                                                          |
 | -------------- | ------------------------------------------------------------------------ |
@@ -216,31 +368,11 @@ export async function getProviders();
 
 - @returns Disponibilidad pública de Google, Discord y GitHub, según su configuración privada en el servidor.
 
-## src/api/services/healthService.ts
-
-Comprueba conectividad. @throws Error ante configuración ausente, red o respuesta inválida.
-
-[Abrir fuente](../src/api/services/healthService.ts)
-
-| Exportación  | Responsabilidad                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| getApiHealth | Comprueba conectividad. @throws Error ante configuración ausente, red o respuesta inválida. |
-
-### getApiHealth
-
-```ts
-export async function getApiHealth(signal?: AbortSignal): Promise<HealthResponse>;
-```
-
-- @param signal - Señal de cancelación transmitida al transporte HTTP.
-- @returns `Promise<HealthResponse>`.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-## src/api/services/oauthStartService.ts
+## src/api/services/oauthIniciarServicio.ts
 
 Prepara una autorización PKCE por JSON y verifica el destino antes de salir de la app.
 
-[Abrir fuente](../src/api/services/oauthStartService.ts)
+[Abrir fuente](../src/api/services/oauthIniciarServicio.ts)
 
 | Exportación        | Responsabilidad                                                                        |
 | ------------------ | -------------------------------------------------------------------------------------- |
@@ -260,11 +392,11 @@ export async function prepareSocialLogin(
 - @returns URL HTTPS del proveedor elegido.
 - @throws Error ante un destino o contrato inesperado.
 
-## src/api/services/recoveryService.ts
+## src/api/services/recuperacionServicio.ts
 
 Estado público del canal, sin credenciales ni identidad de destinatarios.
 
-[Abrir fuente](../src/api/services/recoveryService.ts)
+[Abrir fuente](../src/api/services/recuperacionServicio.ts)
 
 | Exportación             | Responsabilidad                                                           |
 | ----------------------- | ------------------------------------------------------------------------- |
@@ -300,11 +432,11 @@ export async function resetPassword(token: string, newPassword: string);
 - @param newPassword - Nueva contraseña; viaja únicamente por HTTPS.
 - @returns Promesa de restablecimiento confirmado por el servidor.
 
-## src/api/services/resourceService.ts
+## src/api/services/recursoServicio.ts
 
 Parámetros de filtros de listas, nunca URLs arbitrarias de terceros.
 
-[Abrir fuente](../src/api/services/resourceService.ts)
+[Abrir fuente](../src/api/services/recursoServicio.ts)
 
 | Exportación   | Responsabilidad                                                                      |
 | ------------- | ------------------------------------------------------------------------------------ |
@@ -348,11 +480,11 @@ export async function readOptions<T>(path: string, query: Query = {});
 - @param query - Filtros y paginación enviados como parámetros de consulta.
 - @returns `Promise<T[]>`.
 
-## src/api/services/restoreSession.ts
+## src/api/services/restaurarSesion.ts
 
 Restaura la sesión segura sin publicar resultados de un proveedor desmontado.
 
-[Abrir fuente](../src/api/services/restoreSession.ts)
+[Abrir fuente](../src/api/services/restaurarSesion.ts)
 
 | Exportación    | Responsabilidad                                                               |
 | -------------- | ----------------------------------------------------------------------------- |
@@ -367,11 +499,31 @@ export async function restoreSession(isActive: () => boolean);
 - @param isActive - Permite descartar el resultado si el consumidor se desmontó.
 - @returns `Promise<void>`.
 
-## src/api/services/sessionActions.ts
+## src/api/services/saludServicio.ts
+
+Comprueba conectividad. @throws Error ante configuración ausente, red o respuesta inválida.
+
+[Abrir fuente](../src/api/services/saludServicio.ts)
+
+| Exportación  | Responsabilidad                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| getApiHealth | Comprueba conectividad. @throws Error ante configuración ausente, red o respuesta inválida. |
+
+### getApiHealth
+
+```ts
+export async function getApiHealth(signal?: AbortSignal): Promise<HealthResponse>;
+```
+
+- @param signal - Señal de cancelación transmitida al transporte HTTP.
+- @returns `Promise<HealthResponse>`.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+
+## src/api/services/sesionAcciones.ts
 
 Persiste el refresh antes de publicar la sesión para sus consumidores.
 
-[Abrir fuente](../src/api/services/sessionActions.ts)
+[Abrir fuente](../src/api/services/sesionAcciones.ts)
 
 | Exportación | Responsabilidad                                                                        |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -379,11 +531,11 @@ Persiste el refresh antes de publicar la sesión para sus consumidores.
 | signOut     | Elimina primero el acceso local y después intenta revocar su familia en el backend.    |
 | reloadUser  | Recarga el perfil propio después de editar, sin reemplazar las credenciales de sesión. |
 
-## src/api/services/sessionRenewalService.ts
+## src/api/services/sesionRenovacionServicio.ts
 
 Única vía de rotación usada por restauración e interceptor; evita reuso accidental del refresh.
 
-[Abrir fuente](../src/api/services/sessionRenewalService.ts)
+[Abrir fuente](../src/api/services/sesionRenovacionServicio.ts)
 
 | Exportación        | Responsabilidad                                                                                 |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
@@ -397,11 +549,11 @@ export function renewStoredSession();
 
 - @returns Sesión validada en servidor o null si el usuario cerró sesión; puede rechazar por red o revocación.
 
-## src/api/services/userService.ts
+## src/api/services/usuarioServicio.ts
 
 Alta de cliente/empleado o edición administrativa que conserva el rol actual.
 
-[Abrir fuente](../src/api/services/userService.ts)
+[Abrir fuente](../src/api/services/usuarioServicio.ts)
 
 | Exportación | Responsabilidad                                                               |
 | ----------- | ----------------------------------------------------------------------------- |
@@ -417,11 +569,11 @@ export async function saveUser(current: User | null, v: Record<string, string>);
 - @param v - Datos tipados del elemento o formulario que se transforma.
 - @returns `Promise<unknown>`.
 
-## src/api/sessionLock.ts
+## src/api/sesionBloqueo.ts
 
 Serializa aceptación, cierre y rotación dentro de la instancia nativa.
 
-[Abrir fuente](../src/api/sessionLock.ts)
+[Abrir fuente](../src/api/sesionBloqueo.ts)
 
 | Exportación         | Responsabilidad                                                        |
 | ------------------- | ---------------------------------------------------------------------- |
@@ -436,11 +588,11 @@ export function runSessionExclusive<T>(operation: () => Promise<T>): Promise<T>;
 - @param operation Operación que lee/cambia la credencial persistente.
 - @returns Resultado propio; una falla no bloquea las acciones siguientes.
 
-## src/api/sessionLock.web.ts
+## src/api/sesionBloqueo.web.ts
 
 Serializa rotaciones entre pestañas mediante Web Locks, liberados también ante fallos.
 
-[Abrir fuente](../src/api/sessionLock.web.ts)
+[Abrir fuente](../src/api/sesionBloqueo.web.ts)
 
 | Exportación         | Responsabilidad                                                                        |
 | ------------------- | -------------------------------------------------------------------------------------- |
@@ -455,11 +607,11 @@ export function runSessionExclusive<T>(operation: () => Promise<T>): Promise<T>;
 - @param operation Operación de credenciales dentro del bloqueo del origen.
 - @returns Resultado exclusivo; sin Web Locks conserva la cola de la pestaña.
 
-## src/api/sessionRevision.ts
+## src/api/sesionRevision.ts
 
 Lee la generación de identidad, distinta de la rotación del token de la misma cuenta.
 
-[Abrir fuente](../src/api/sessionRevision.ts)
+[Abrir fuente](../src/api/sesionRevision.ts)
 
 | Exportación           | Responsabilidad                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------- |
@@ -482,163 +634,11 @@ export function changeSessionRevision();
 
 - @returns Nueva generación que debe seguir vigente antes de publicar una respuesta asíncrona.
 
-## src/api/sessionStorage.ts
-
-Lee la credencial cifrada nativa; reconoce tokens legados hasta su primera renovación.
-
-[Abrir fuente](../src/api/sessionStorage.ts)
-
-| Exportación               | Responsabilidad                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------- |
-| readStoredCredential      | Lee la credencial cifrada nativa; reconoce tokens legados hasta su primera renovación.  |
-| readRefresh               | Consulta el refresh sin exponer metadatos al transporte.                                |
-| storeRefresh              | Conserva refresh y titular en almacenamiento seguro para todos los roles/proveedores.   |
-| deleteRefresh             | Elimina la credencial del dispositivo, además del estado de navegación.                 |
-| subscribeStoredCredential | Adaptador común de sincronización; nativo tiene un único contexto JavaScript de sesión. |
-
-### readStoredCredential
-
-```ts
-export async function readStoredCredential();
-```
-
-- @returns Credencial vigente o null; el perfil/rol se recuperan exclusivamente desde el servidor.
-
-### readRefresh
-
-```ts
-export async function readRefresh();
-```
-
-- @returns Token vigente o null al cerrar sesión/vencer la persistencia local.
-
-### storeRefresh
-
-```ts
-export async function storeRefresh(token: string, userId: string);
-```
-
-- @param token Credencial opaca del servidor; nunca una contraseña.
-- @param userId ID del titular confirmado por la API.
-- @returns Promesa resuelta después de persistir y antes de publicar la sesión.
-
-### deleteRefresh
-
-```ts
-export async function deleteRefresh();
-```
-
-- @returns Promesa resuelta al quitar la persistencia local.
-
-### subscribeStoredCredential
-
-```ts
-export function subscribeStoredCredential(listener: (value: StoredCredential | null) => void);
-```
-
-- @param listener Consumidor común; nativo no recibe eventos entre pestañas web.
-- @returns Limpieza compatible con la implementación web.
-
-## src/api/sessionStorage.web.ts
-
-Lee la credencial local; la API valida cuenta, sesión y permisos al reabrir.
-
-[Abrir fuente](../src/api/sessionStorage.web.ts)
-
-| Exportación               | Responsabilidad                                                                          |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| readStoredCredential      | Lee la credencial local; la API valida cuenta, sesión y permisos al reabrir.             |
-| readRefresh               | Consulta el refresh persistente común a las pestañas del mismo origen.                   |
-| storeRefresh              | Conserva el ingreso al cerrar pestaña/navegador; la vigencia final la decide el backend. |
-| deleteRefresh             | Quita el token de ambos almacenes y conserva una marca de cierre sin datos sensibles.    |
-| subscribeStoredCredential | Sincroniza cierre, cambio de cuenta y rotación sin duplicar renovaciones de red.         |
-
-### readStoredCredential
-
-```ts
-export async function readStoredCredential();
-```
-
-- @returns Credencial vigente o null, incluida migración desde una versión anterior.
-
-### readRefresh
-
-```ts
-export async function readRefresh();
-```
-
-- @returns Token opaco vigente o null; nunca recupera access JWT ni perfil desde disco.
-
-### storeRefresh
-
-```ts
-export async function storeRefresh(token: string, userId: string);
-```
-
-- @param token Refresh opaco emitido por la API.
-- @param userId Titular confirmado en la sesión recibida.
-- @returns Promesa resuelta tras guardar y retirar la copia heredada de la pestaña.
-
-### deleteRefresh
-
-```ts
-export async function deleteRefresh();
-```
-
-- @returns Promesa resuelta tras el cierre persistente, sincronizado con otras pestañas.
-
-### subscribeStoredCredential
-
-```ts
-export function subscribeStoredCredential(listener: (value: StoredCredential | null) => void);
-```
-
-- @param listener Recibe credencial nueva o null; no debe usarla como perfil autorizado.
-- @returns Limpieza del listener; el navegador no emite el evento en la pestaña que escribió.
-
-## src/api/sessionStore.ts
-
-Lee sesión solo en memoria; componentes consumen AuthContext.
-
-[Abrir fuente](../src/api/sessionStore.ts)
-
-| Exportación      | Responsabilidad                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| getSession       | Lee sesión solo en memoria; componentes consumen AuthContext.                         |
-| setSession       | Publica cambios de sesión para que guardas y navegación reaccionen a nuevos permisos. |
-| subscribeSession | Suscribe estado global y devuelve limpieza.                                           |
-
-### getSession
-
-```ts
-export function getSession();
-```
-
-- @returns `Session | null`.
-
-### setSession
-
-```ts
-export function setSession(session: Session | null);
-```
-
-- @param session - Sesión del backend en memoria, o null para cerrar el acceso local.
-- @returns `void`.
-
-### subscribeSession
-
-```ts
-export function subscribeSession(callback: (session: Session | null) => void);
-```
-
-- @param callback - Consumidor que recibe el próximo valor publicado.
-- @returns `() => void`.
-
-## src/api/transport.ts
+## src/api/transporte.ts
 
 Transporte público; la preparación de conexión nunca reenvía una mutación.
 
-[Abrir fuente](../src/api/transport.ts)
+[Abrir fuente](../src/api/transporte.ts)
 
 | Exportación     | Responsabilidad                                                            |
 | --------------- | -------------------------------------------------------------------------- |
@@ -646,11 +646,11 @@ Transporte público; la preparación de conexión nunca reenvía una mutación.
 | requireApi      | Contrato de tipos o reexportación; consultar la fuente enlazada.           |
 | publicTransport | Transporte público; la preparación de conexión nunca reenvía una mutación. |
 
-## src/api/validateResponse.ts
+## src/api/validarRespuesta.ts
 
 Impide interpretar HTML de arranque o proxy como datos de negocio.
 
-[Abrir fuente](../src/api/validateResponse.ts)
+[Abrir fuente](../src/api/validarRespuesta.ts)
 
 | Exportación      | Responsabilidad                                                    |
 | ---------------- | ------------------------------------------------------------------ |
@@ -666,11 +666,11 @@ export function validateResponse(response: AxiosResponse);
 - @returns La misma respuesta cuando respeta el contrato JSON.
 - @throws Error ante una respuesta inesperada, sin repetir una posible escritura.
 
-## src/api/webCredentialStore.ts
+## src/api/webCredencialAlmacen.ts
 
 Almacenamiento del origen, separado de la clave de pestaña de las versiones anteriores.
 
-[Abrir fuente](../src/api/webCredentialStore.ts)
+[Abrir fuente](../src/api/webCredencialAlmacen.ts)
 
 | Exportación              | Responsabilidad                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------- |
@@ -1146,11 +1146,11 @@ Composición interna; los tipos y el flujo se consultan en la fuente.
 | ----------- | ---------------------------------------------------------------- |
 | default     | Contrato de tipos o reexportación; consultar la fuente enlazada. |
 
-## src/components/atoms/AppIcon.tsx
+## src/components/atoms/AplicacionIcono.tsx
 
 Ícono vectorial decorativo; la acción contenedora debe aportar su nombre accesible.
 
-[Abrir fuente](../src/components/atoms/AppIcon.tsx)
+[Abrir fuente](../src/components/atoms/AplicacionIcono.tsx)
 
 | Exportación | Responsabilidad                                                                     |
 | ----------- | ----------------------------------------------------------------------------------- |
@@ -1192,36 +1192,11 @@ export function Avatar({ name }: { name: string; url?: string | null });
 - @param props - Nombre del perfil; url se conserva por compatibilidad del contrato.
 - @returns Monograma accesible y consistente para todos los roles.
 
-## src/components/atoms/Badge.tsx
-
-Etiqueta compacta con tono semántico.
-
-[Abrir fuente](../src/components/atoms/Badge.tsx)
-
-| Exportación | Responsabilidad                       |
-| ----------- | ------------------------------------- |
-| Badge       | Etiqueta compacta con tono semántico. |
-
-### Badge
-
-```ts
-export function Badge({
-  label,
-  tone = 'primary',
-}: {
-  label: string;
-  tone?: 'primary' | 'success' | 'danger' | 'warning';
-});
-```
-
-- @param props - Propiedades tipadas: label, tone.
-- @returns Vista de Badge con el contrato de propiedades declarado.
-
-## src/components/atoms/Button.tsx
+## src/components/atoms/Boton.tsx
 
 Contrato de una acción. El callback no se ejecuta mientras carga o está deshabilitada.
 
-[Abrir fuente](../src/components/atoms/Button.tsx)
+[Abrir fuente](../src/components/atoms/Boton.tsx)
 
 | Exportación | Responsabilidad                                                                        |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -1244,11 +1219,11 @@ export function Button({
 - @param props Etiqueta visible, callback, variante semántica y estado de interacción.
 - @returns Pressable con contraste del tema; sustituye su contenido por un spinner al cargar.
 
-## src/components/atoms/ButtonContent.tsx
+## src/components/atoms/BotonContenido.tsx
 
 Contenido visual del botón, independiente de Pressable y de su política de interacción.
 
-[Abrir fuente](../src/components/atoms/ButtonContent.tsx)
+[Abrir fuente](../src/components/atoms/BotonContenido.tsx)
 
 | Exportación   | Responsabilidad                                                                         |
 | ------------- | --------------------------------------------------------------------------------------- |
@@ -1273,11 +1248,11 @@ export function ButtonContent({
 - @param props Texto, color resuelto, ícono y carga que reemplaza el contenido.
 - @returns Ícono/texto o spinner; la accesibilidad pertenece al botón contenedor.
 
-## src/components/atoms/CompactIconButton.tsx
+## src/components/atoms/CompactoIconoBoton.tsx
 
 Acción visual pequeña con objetivo táctil amplio y etiqueta para lectores de pantalla.
 
-[Abrir fuente](../src/components/atoms/CompactIconButton.tsx)
+[Abrir fuente](../src/components/atoms/CompactoIconoBoton.tsx)
 
 | Exportación       | Responsabilidad                                                                        |
 | ----------------- | -------------------------------------------------------------------------------------- |
@@ -1304,11 +1279,55 @@ export function CompactIconButton({
 - @param props Ícono, etiqueta, variante semántica, estado y callback autorizado por el contenedor.
 - @returns Botón de 44 puntos sin texto visible.
 
-## src/components/atoms/FloatingAction.tsx
+## src/components/atoms/Entrada.tsx
+
+Entrada controlada accesible, con tema y altura táctil suficiente.
+
+[Abrir fuente](../src/components/atoms/Entrada.tsx)
+
+| Exportación | Responsabilidad                                                    |
+| ----------- | ------------------------------------------------------------------ |
+| Input       | Entrada controlada accesible, con tema y altura táctil suficiente. |
+
+### Input
+
+```ts
+export function Input(props: TextInputProps);
+```
+
+- @param props - Propiedades de presentación; mantiene el contrato nativo cuando corresponde.
+- @returns Vista de Input con el contrato de propiedades declarado.
+
+## src/components/atoms/Etiqueta.tsx
+
+Etiqueta compacta con tono semántico.
+
+[Abrir fuente](../src/components/atoms/Etiqueta.tsx)
+
+| Exportación | Responsabilidad                       |
+| ----------- | ------------------------------------- |
+| Badge       | Etiqueta compacta con tono semántico. |
+
+### Badge
+
+```ts
+export function Badge({
+  label,
+  tone = 'primary',
+}: {
+  label: string;
+  tone?: 'primary' | 'success' | 'danger' | 'warning';
+});
+```
+
+- @param props - Propiedades tipadas: label, tone.
+- @returns Vista de Badge con el contrato de propiedades declarado.
+
+## src/components/atoms/FlotantesAccion.tsx
 
 Acción circular con nombre accesible y contraste adaptado al tema.
 
-[Abrir fuente](../src/components/atoms/FloatingAction.tsx)
+[Abrir fuente](../src/components/atoms/FlotantesAccion.tsx)
 
 | Exportación    | Responsabilidad                                                    |
 | -------------- | ------------------------------------------------------------------ |
@@ -1331,11 +1350,11 @@ export function FloatingAction({
 - @param props Ícono local, nombre anunciado y acción del usuario.
 - @returns Botón táctil de 48 puntos con foco y estado pulsado.
 
-## src/components/atoms/Icon.tsx
+## src/components/atoms/Icono.tsx
 
 Símbolo decorativo; el control que lo contiene aporta la etiqueta accesible.
 
-[Abrir fuente](../src/components/atoms/Icon.tsx)
+[Abrir fuente](../src/components/atoms/Icono.tsx)
 
 | Exportación | Responsabilidad                                                              |
 | ----------- | ---------------------------------------------------------------------------- |
@@ -1358,30 +1377,11 @@ export function Icon({
 - @param props - Propiedades tipadas: symbol, color, size.
 - @returns Vista de Icon con el contrato de propiedades declarado.
 
-## src/components/atoms/Input.tsx
-
-Entrada controlada accesible, con tema y altura táctil suficiente.
-
-[Abrir fuente](../src/components/atoms/Input.tsx)
-
-| Exportación | Responsabilidad                                                    |
-| ----------- | ------------------------------------------------------------------ |
-| Input       | Entrada controlada accesible, con tema y altura táctil suficiente. |
-
-### Input
-
-```ts
-export function Input(props: TextInputProps);
-```
-
-- @param props - Propiedades de presentación; mantiene el contrato nativo cuando corresponde.
-- @returns Vista de Input con el contrato de propiedades declarado.
-
-## src/components/atoms/Spinner.tsx
+## src/components/atoms/IndicadorCarga.tsx
 
 Indicador de espera con color semántico y descripción accesible.
 
-[Abrir fuente](../src/components/atoms/Spinner.tsx)
+[Abrir fuente](../src/components/atoms/IndicadorCarga.tsx)
 
 | Exportación | Responsabilidad                                                  |
 | ----------- | ---------------------------------------------------------------- |
@@ -1396,11 +1396,11 @@ export function Spinner({ color, label = 'Cargando' }: { color?: string; label?:
 - @param props - Propiedades tipadas: color, label.
 - @returns Vista de Spinner con el contrato de propiedades declarado.
 
-## src/components/atoms/Text.tsx
+## src/components/atoms/Texto.tsx
 
 Texto con color semántico y tamaño consistente.
 
-[Abrir fuente](../src/components/atoms/Text.tsx)
+[Abrir fuente](../src/components/atoms/Texto.tsx)
 
 | Exportación | Responsabilidad                                 |
 | ----------- | ----------------------------------------------- |
@@ -1415,87 +1415,55 @@ export function Text({ style, ...props }: TextProps);
 - @param props Props estándar de Text nativo, incluido style.
 - @returns Texto accesible con paleta del tema.
 
-## src/components/molecules/AppointmentCancellation.tsx
+## src/components/molecules/AdaptableGrilla.tsx
 
-Conserva el motivo visible en el detalle, incluso después de leer el aviso de Inicio.
+Cuadrícula de dos columnas que conserva las claves y el orden de los elementos.
 
-[Abrir fuente](../src/components/molecules/AppointmentCancellation.tsx)
+[Abrir fuente](../src/components/molecules/AdaptableGrilla.tsx)
 
-| Exportación             | Responsabilidad                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| AppointmentCancellation | Conserva el motivo visible en el detalle, incluso después de leer el aviso de Inicio. |
+| Exportación    | Responsabilidad                                                                 |
+| -------------- | ------------------------------------------------------------------------------- |
+| ResponsiveGrid | Cuadrícula de dos columnas que conserva las claves y el orden de los elementos. |
 
-### AppointmentCancellation
-
-```ts
-export function AppointmentCancellation({ appointment }: { appointment: Appointment });
-```
-
-- @param props Turno autorizado por el servidor, con motivo y autor de cancelación.
-- @returns Contexto de cancelación o nada para los demás estados.
-
-## src/components/molecules/AppointmentCardFooter.tsx
-
-La ausencia de importe significa falta de permiso, nunca un total cero.
-
-[Abrir fuente](../src/components/molecules/AppointmentCardFooter.tsx)
-
-| Exportación           | Responsabilidad                                                         |
-| --------------------- | ----------------------------------------------------------------------- |
-| AppointmentCardFooter | La ausencia de importe significa falta de permiso, nunca un total cero. |
-
-### AppointmentCardFooter
+### ResponsiveGrid
 
 ```ts
-export function AppointmentCardFooter({ appointment: a }: { appointment: Appointment });
+export function ResponsiveGrid({ children }: PropsWithChildren);
 ```
 
-- @param props Turno autorizado, que puede omitir importes para empleados.
-- @returns Nombre operativo y total solo cuando el servidor lo incluyó.
+- @param props Tarjetas del catálogo o colección, sin alterar sus acciones ni datos.
+- @returns Una columna en móvil o dos cuando el ancho y la escala de texto lo permiten.
 
-## src/components/molecules/AppointmentNote.tsx
+## src/components/molecules/AperturaHorariosTarjeta.tsx
 
-Observación guardada con autor y fecha, diferenciada del campo para escribir otra.
+Muestra el horario confirmado y el estado real de conexión.
 
-[Abrir fuente](../src/components/molecules/AppointmentNote.tsx)
+[Abrir fuente](../src/components/molecules/AperturaHorariosTarjeta.tsx)
 
-| Exportación     | Responsabilidad                                                                    |
-| --------------- | ---------------------------------------------------------------------------------- |
-| AppointmentNote | Observación guardada con autor y fecha, diferenciada del campo para escribir otra. |
+| Exportación      | Responsabilidad                                             |
+| ---------------- | ----------------------------------------------------------- |
+| OpeningHoursCard | Muestra el horario confirmado y el estado real de conexión. |
 
-### AppointmentNote
+### OpeningHoursCard
 
 ```ts
-export function AppointmentNote({ note }: { note: NonNullable<Appointment['notes']>[number] });
+export function OpeningHoursCard({
+  state,
+  onRetry,
+}: {
+  state: HealthState;
+  onRetry: () => void;
+});
 ```
 
-- @param props Nota devuelta por el servidor después de autorizar el turno.
-- @returns Texto completo con procedencia y momento de registro.
+- @param props Estado de red y acción de reintento.
+- @returns Tarjeta con horario y acción cuando la red falla.
 
-## src/components/molecules/AppointmentVehicle.tsx
-
-Datos operativos presentes en la proyección de todos los roles.
-
-[Abrir fuente](../src/components/molecules/AppointmentVehicle.tsx)
-
-| Exportación        | Responsabilidad                                                 |
-| ------------------ | --------------------------------------------------------------- |
-| AppointmentVehicle | Datos operativos presentes en la proyección de todos los roles. |
-
-### AppointmentVehicle
-
-```ts
-export function AppointmentVehicle({ appointment: a }: { appointment: Appointment });
-```
-
-- @param props Turno ya autorizado, con resumen opcional de servicios.
-- @returns Patente, vehículo, color y servicio, sin datos financieros.
-
-## src/components/molecules/AuthReturnLink.tsx
+## src/components/molecules/AutenticacionRegresoEnlace.tsx
 
 Regreso al ingreso desde registro o recuperación.
 
-[Abrir fuente](../src/components/molecules/AuthReturnLink.tsx)
+[Abrir fuente](../src/components/molecules/AutenticacionRegresoEnlace.tsx)
 
 | Exportación    | Responsabilidad                                   |
 | -------------- | ------------------------------------------------- |
@@ -1509,80 +1477,142 @@ export function AuthReturnLink();
 
 - @returns Enlace accesible consistente con el tema activo.
 
-## src/components/molecules/AvailableSlots.tsx
+## src/components/molecules/Aviso.tsx
 
-Horarios ya validados por el servidor y estado vacío cuando la fecha está completa.
+Mensaje de error/éxito anunciado a lectores de pantalla.
 
-[Abrir fuente](../src/components/molecules/AvailableSlots.tsx)
+[Abrir fuente](../src/components/molecules/Aviso.tsx)
 
-| Exportación    | Responsabilidad                                                                     |
-| -------------- | ----------------------------------------------------------------------------------- |
-| AvailableSlots | Horarios ya validados por el servidor y estado vacío cuando la fecha está completa. |
+| Exportación | Responsabilidad                                          |
+| ----------- | -------------------------------------------------------- |
+| Notice      | Mensaje de error/éxito anunciado a lectores de pantalla. |
 
-### AvailableSlots
+### Notice
 
 ```ts
-export function AvailableSlots({
-  quote,
+export function Notice({
+  error,
+  message,
+  onRetry,
+}: {
+  error?: string | undefined;
+  message?: string | undefined;
+  onRetry?: () => void;
+});
+```
+
+- @param props - Propiedades tipadas: error, message, onRetry.
+- @returns Vista de Notice con el contrato de propiedades declarado.
+
+## src/components/molecules/BarraLateralEnlace.tsx
+
+Destino lateral con selección persistente y respuesta de hover/teclado del Pressable.
+
+[Abrir fuente](../src/components/molecules/BarraLateralEnlace.tsx)
+
+| Exportación | Responsabilidad                                                                       |
+| ----------- | ------------------------------------------------------------------------------------- |
+| SidebarLink | Destino lateral con selección persistente y respuesta de hover/teclado del Pressable. |
+
+### SidebarLink
+
+```ts
+export function SidebarLink({ item, active }: { item: NavigationItem; active: boolean });
+```
+
+- @param props Destino autorizado por rol e indicador de coincidencia con la ruta actual.
+- @returns Control de navegación con nombre y estado seleccionado accesibles.
+
+## src/components/molecules/BuscarBarra.tsx
+
+Búsqueda controlada, con etiqueta accesible y teclado de búsqueda.
+
+[Abrir fuente](../src/components/molecules/BuscarBarra.tsx)
+
+| Exportación | Responsabilidad                                                    |
+| ----------- | ------------------------------------------------------------------ |
+| SearchBar   | Búsqueda controlada, con etiqueta accesible y teclado de búsqueda. |
+
+### SearchBar
+
+```ts
+export function SearchBar({
+  label,
   value,
   onChange,
 }: {
-  quote: Availability;
+  label: string;
   value: string;
   onChange: (value: string) => void;
 });
 ```
 
-- @param props - Propiedades tipadas: quote, value, onChange.
-- @returns Vista de AvailableSlots con el contrato de propiedades declarado.
+- @param props - Propiedades tipadas: label, value, onChange.
+- @returns Vista de SearchBar con el contrato de propiedades declarado.
 
-## src/components/molecules/BookingSection.tsx
+## src/components/molecules/BuscarSeleccionar.tsx
 
-Agrupa un paso de la reserva con una jerarquía visual consistente.
+Selecciona una opción en un diálogo buscable sin ocupar toda la agenda.
 
-[Abrir fuente](../src/components/molecules/BookingSection.tsx)
+[Abrir fuente](../src/components/molecules/BuscarSeleccionar.tsx)
 
-| Exportación    | Responsabilidad                                                    |
-| -------------- | ------------------------------------------------------------------ |
-| BookingSection | Agrupa un paso de la reserva con una jerarquía visual consistente. |
+| Exportación  | Responsabilidad                                                         |
+| ------------ | ----------------------------------------------------------------------- |
+| SearchSelect | Selecciona una opción en un diálogo buscable sin ocupar toda la agenda. |
 
-### BookingSection
-
-```ts
-export function BookingSection({
-  number,
-  title,
-  children,
-}: PropsWithChildren<{ number: string; title: string }>);
-```
-
-- @param props Número, título y controles del paso.
-- @returns Panel numerado que conserva su orden de lectura en móvil.
-
-## src/components/molecules/BrandLockup.tsx
-
-Firma de marca compacta para acceso, menú y cabecera.
-
-[Abrir fuente](../src/components/molecules/BrandLockup.tsx)
-
-| Exportación | Responsabilidad                                       |
-| ----------- | ----------------------------------------------------- |
-| BrandLockup | Firma de marca compacta para acceso, menú y cabecera. |
-
-### BrandLockup
+### SearchSelect
 
 ```ts
-export function BrandLockup({ inverse = false }: { inverse?: boolean });
+export function SearchSelect({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Choice[];
+  value: string;
+  onChange: (value: string) => void;
+});
 ```
 
-- @param props Invierte los colores cuando la firma está sobre el fondo de navegación.
-- @returns Marca vectorial y nombre legible, sin texto convertido en imagen.
+- @param props Etiqueta, opciones autorizadas y valor controlado.
+- @returns Campo compacto; elegir una fila cierra el diálogo.
 
-## src/components/molecules/CalendarDay.tsx
+## src/components/molecules/BuscarSeleccionarResultados.tsx
+
+Busca en todas las opciones, limitando las filas dibujadas para mantener fluidez.
+
+[Abrir fuente](../src/components/molecules/BuscarSeleccionarResultados.tsx)
+
+| Exportación         | Responsabilidad                                                                   |
+| ------------------- | --------------------------------------------------------------------------------- |
+| SearchSelectResults | Busca en todas las opciones, limitando las filas dibujadas para mantener fluidez. |
+
+### SearchSelectResults
+
+```ts
+export function SearchSelectResults({
+  options,
+  search,
+  value,
+  onChange,
+}: {
+  options: Choice[];
+  search: string;
+  value: string;
+  onChange: (value: string) => void;
+});
+```
+
+- @param props Opciones autorizadas, búsqueda y valor controlado.
+- @returns Resultados y estados vacíos del diálogo de selección.
+
+## src/components/molecules/CalendarioDia.tsx
 
 Celda táctil del calendario o espacio vacío de la semana.
 
-[Abrir fuente](../src/components/molecules/CalendarDay.tsx)
+[Abrir fuente](../src/components/molecules/CalendarioDia.tsx)
 
 | Exportación | Responsabilidad                                           |
 | ----------- | --------------------------------------------------------- |
@@ -1605,11 +1635,11 @@ export function CalendarDay({
 - @param props Fecha ISO, selección y receptor del día elegido.
 - @returns Botón con fecha completa y objetivo táctil de 44 puntos.
 
-## src/components/molecules/CalendarGrid.tsx
+## src/components/molecules/CalendarioGrilla.tsx
 
 Seis semanas de calendario, compartidas por web y dispositivos nativos.
 
-[Abrir fuente](../src/components/molecules/CalendarGrid.tsx)
+[Abrir fuente](../src/components/molecules/CalendarioGrilla.tsx)
 
 | Exportación  | Responsabilidad                                                         |
 | ------------ | ----------------------------------------------------------------------- |
@@ -1632,11 +1662,11 @@ export function CalendarGrid({
 - @param props Mes visible, fecha actual y selección de día.
 - @returns Grilla de lunes a domingo con celdas accesibles.
 
-## src/components/molecules/CalendarNavigation.tsx
+## src/components/molecules/CalendarioNavegacion.tsx
 
 Cambia el mes visible sin modificar la fecha del formulario.
 
-[Abrir fuente](../src/components/molecules/CalendarNavigation.tsx)
+[Abrir fuente](../src/components/molecules/CalendarioNavegacion.tsx)
 
 | Exportación        | Responsabilidad                                              |
 | ------------------ | ------------------------------------------------------------ |
@@ -1657,289 +1687,11 @@ export function CalendarNavigation({
 - @param props Mes ISO y cambio del mes visible.
 - @returns Navegación anterior/siguiente y título del mes.
 
-## src/components/molecules/CancellationNoticeMessage.tsx
-
-Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo.
-
-[Abrir fuente](../src/components/molecules/CancellationNoticeMessage.tsx)
-
-| Exportación               | Responsabilidad                                                           |
-| ------------------------- | ------------------------------------------------------------------------- |
-| CancellationNoticeMessage | Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo. |
-
-### CancellationNoticeMessage
-
-```ts
-export function CancellationNoticeMessage({ notice }: { notice: CancellationNotice });
-```
-
-- @param props Aviso recibido desde la consulta propia del cliente.
-- @returns Mensaje semántico con fecha, vehículo y alternativa para volver a reservar.
-
-## src/components/molecules/Card.tsx
-
-Superficie neutra para agrupar información; el estilo permite componer grids sin duplicarla.
-
-[Abrir fuente](../src/components/molecules/Card.tsx)
-
-| Exportación | Responsabilidad                                                                              |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| Card        | Superficie neutra para agrupar información; el estilo permite componer grids sin duplicarla. |
-
-### Card
-
-```ts
-export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>);
-```
-
-- @param props Contenido y ajuste opcional de distribución, nunca lógica de negocio.
-- @returns Panel con borde y espaciado uniformes en los temas claro y oscuro.
-
-## src/components/molecules/CareGuide.tsx
-
-Ayuda basada en funciones existentes, sin prometer servicios ni tiempos fijos.
-
-[Abrir fuente](../src/components/molecules/CareGuide.tsx)
-
-| Exportación | Responsabilidad                                                                |
-| ----------- | ------------------------------------------------------------------------------ |
-| CareGuide   | Ayuda basada en funciones existentes, sin prometer servicios ni tiempos fijos. |
-
-### CareGuide
-
-```ts
-export function CareGuide();
-```
-
-- @returns Pasos de la experiencia y recordatorio de consultar el estado antes de llegar.
-
-## src/components/molecules/ChoiceButton.tsx
-
-Opción táctil con estado seleccionado accesible y contraste del tema.
-
-[Abrir fuente](../src/components/molecules/ChoiceButton.tsx)
-
-| Exportación  | Responsabilidad                                                       |
-| ------------ | --------------------------------------------------------------------- |
-| ChoiceButton | Opción táctil con estado seleccionado accesible y contraste del tema. |
-
-### ChoiceButton
-
-```ts
-export function ChoiceButton({
-  option,
-  selected,
-  onPress,
-}: {
-  option: Choice;
-  selected: boolean;
-  onPress: () => void;
-});
-```
-
-- @param props - Propiedades tipadas: option, selected, onPress.
-- @returns Vista de ChoiceButton con el contrato de propiedades declarado.
-
-## src/components/molecules/ChoiceGroup.tsx
-
-Selector simple o múltiple; delega apariencia y transformación en piezas independientes.
-
-[Abrir fuente](../src/components/molecules/ChoiceGroup.tsx)
-
-| Exportación | Responsabilidad                                                                          |
-| ----------- | ---------------------------------------------------------------------------------------- |
-| Choice      | Contrato de tipos o reexportación; consultar la fuente enlazada.                         |
-| ChoiceGroup | Selector simple o múltiple; delega apariencia y transformación en piezas independientes. |
-
-### ChoiceGroup
-
-```ts
-export function ChoiceGroup({
-  options,
-  value,
-  onChange,
-  multiple = false,
-}: {
-  options: Choice[];
-  value: string;
-  onChange: (value: string) => void;
-  multiple?: boolean;
-});
-```
-
-- @param props - Propiedades tipadas: options, value, onChange, multiple.
-- @returns Vista de ChoiceGroup con el contrato de propiedades declarado.
-
-## src/components/molecules/ConnectionNotice.tsx
-
-Aviso global durante el arranque, sin sacar al usuario de su pantalla.
-
-[Abrir fuente](../src/components/molecules/ConnectionNotice.tsx)
-
-| Exportación      | Responsabilidad                                                        |
-| ---------------- | ---------------------------------------------------------------------- |
-| ConnectionNotice | Aviso global durante el arranque, sin sacar al usuario de su pantalla. |
-
-### ConnectionNotice
-
-```ts
-export function ConnectionNotice();
-```
-
-- @returns Mensaje accesible o null cuando la conexión responde normalmente.
-
-## src/components/molecules/ConnectionStatus.tsx
-
-Estado real de red.
-
-[Abrir fuente](../src/components/molecules/ConnectionStatus.tsx)
-
-| Exportación      | Responsabilidad     |
-| ---------------- | ------------------- |
-| ConnectionStatus | Estado real de red. |
-
-### ConnectionStatus
-
-```ts
-export function ConnectionStatus({
-  state,
-  onRetry,
-}: {
-  state: HealthState;
-  onRetry: () => void;
-});
-```
-
-- @param props Estado y callback para volver a conectar.
-- @returns Mensaje, indicador o botón según conectividad.
-
-## src/components/molecules/ContractServiceLines.tsx
-
-Servicios históricos; solo muestra importes que el servidor incluyó en la proyección del rol.
-
-[Abrir fuente](../src/components/molecules/ContractServiceLines.tsx)
-
-| Exportación          | Responsabilidad                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| ContractServiceLines | Servicios históricos; solo muestra importes que el servidor incluyó en la proyección del rol. |
-
-### ContractServiceLines
-
-```ts
-export function ContractServiceLines({
-  items,
-  showDuration = false,
-}: {
-  items: NonNullable<Appointment['services']>;
-  showDuration?: boolean;
-});
-```
-
-- @param props - Propiedades tipadas: items, showDuration.
-- @returns Vista de ContractServiceLines con el contrato de propiedades declarado.
-
-## src/components/molecules/ControlledField.tsx
-
-Adapta un campo RHF a la molécula de entrada, incluyendo errores y blur.
-
-[Abrir fuente](../src/components/molecules/ControlledField.tsx)
-
-| Exportación     | Responsabilidad                                                          |
-| --------------- | ------------------------------------------------------------------------ |
-| ControlledField | Adapta un campo RHF a la molécula de entrada, incluyendo errores y blur. |
-
-### ControlledField
-
-```ts
-export function ControlledField({
-  field,
-  control,
-}: {
-  field: FormFieldDefinition;
-  control: Control<Record<string, string>>;
-});
-```
-
-- @param props - Propiedades tipadas: field, control.
-- @returns Vista de ControlledField con el contrato de propiedades declarado.
-
-## src/components/molecules/ControlledScrollView.tsx
-
-Asocia medidas y referencia con un controlador sin introducir otra región desplazable.
-
-[Abrir fuente](../src/components/molecules/ControlledScrollView.tsx)
-
-| Exportación          | Responsabilidad                                                                        |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| ControlledScrollView | Asocia medidas y referencia con un controlador sin introducir otra región desplazable. |
-
-### ControlledScrollView
-
-```ts
-export function ControlledScrollView({
-  controls,
-  ...props
-}: ComponentProps<typeof ScrollView> & {
-  controls: ReturnType<typeof useScrollControls>;
-});
-```
-
-- @param props Propiedades normales de ScrollView y controlador propietario de esta vista.
-- @returns ScrollView con eventos medidos y desplazamiento imperativo seguro.
-
-## src/components/molecules/DateInput.tsx
-
-Selección de fecha mediante calendario, con valor ISO separado de su presentación.
-
-[Abrir fuente](../src/components/molecules/DateInput.tsx)
-
-| Exportación | Responsabilidad                                                                    |
-| ----------- | ---------------------------------------------------------------------------------- |
-| DateInput   | Selección de fecha mediante calendario, con valor ISO separado de su presentación. |
-
-### DateInput
-
-```ts
-export function DateInput({
-  label,
-  value,
-  onChange,
-  onBlur,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  onBlur?: (() => void) | undefined;
-});
-```
-
-- @param props Etiqueta, valor ISO y cambio/blur del formulario.
-- @returns Control accesible que evita escribir fechas ambiguas o inexistentes.
-
-## src/components/molecules/EmptyState.tsx
-
-Explica una colección vacía sin confundirla con carga o error de red.
-
-[Abrir fuente](../src/components/molecules/EmptyState.tsx)
-
-| Exportación | Responsabilidad                                                       |
-| ----------- | --------------------------------------------------------------------- |
-| EmptyState  | Explica una colección vacía sin confundirla con carga o error de red. |
-
-### EmptyState
-
-```ts
-export function EmptyState({ title, detail }: { title: string; detail?: string });
-```
-
-- @param props Título del recurso y orientación opcional para el siguiente paso.
-- @returns Panel con ícono decorativo y texto legible con escala de fuente.
-
-## src/components/molecules/FieldInput.tsx
+## src/components/molecules/CampoEntrada.tsx
 
 Ajusta teclado y privacidad según el tipo semántico del campo.
 
-[Abrir fuente](../src/components/molecules/FieldInput.tsx)
+[Abrir fuente](../src/components/molecules/CampoEntrada.tsx)
 
 | Exportación | Responsabilidad                                                |
 | ----------- | -------------------------------------------------------------- |
@@ -1964,11 +1716,323 @@ export function FieldInput({
 - @param props - Propiedades tipadas: field, value, onChange, onBlur.
 - @returns Vista de FieldInput con el contrato de propiedades declarado.
 
-## src/components/molecules/FloatingControls.tsx
+## src/components/molecules/CancelacionAvisoMensaje.tsx
+
+Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo.
+
+[Abrir fuente](../src/components/molecules/CancelacionAvisoMensaje.tsx)
+
+| Exportación               | Responsabilidad                                                           |
+| ------------------------- | ------------------------------------------------------------------------- |
+| CancellationNoticeMessage | Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo. |
+
+### CancellationNoticeMessage
+
+```ts
+export function CancellationNoticeMessage({ notice }: { notice: CancellationNotice });
+```
+
+- @param props Aviso recibido desde la consulta propia del cliente.
+- @returns Mensaje semántico con fecha, vehículo y alternativa para volver a reservar.
+
+## src/components/molecules/CargaEstado.tsx
+
+Estado visible mientras se verifica sesión o se carga una lista.
+
+[Abrir fuente](../src/components/molecules/CargaEstado.tsx)
+
+| Exportación  | Responsabilidad                                                  |
+| ------------ | ---------------------------------------------------------------- |
+| LoadingState | Estado visible mientras se verifica sesión o se carga una lista. |
+
+### LoadingState
+
+```ts
+export function LoadingState({ label = 'Cargando…' }: { label?: string });
+```
+
+- @param props - Propiedades tipadas: label.
+- @returns Vista de LoadingState con el contrato de propiedades declarado.
+
+## src/components/molecules/ConexionAviso.tsx
+
+Aviso global durante el arranque, sin sacar al usuario de su pantalla.
+
+[Abrir fuente](../src/components/molecules/ConexionAviso.tsx)
+
+| Exportación      | Responsabilidad                                                        |
+| ---------------- | ---------------------------------------------------------------------- |
+| ConnectionNotice | Aviso global durante el arranque, sin sacar al usuario de su pantalla. |
+
+### ConnectionNotice
+
+```ts
+export function ConnectionNotice();
+```
+
+- @returns Mensaje accesible o null cuando la conexión responde normalmente.
+
+## src/components/molecules/ConexionEstado.tsx
+
+Estado real de red.
+
+[Abrir fuente](../src/components/molecules/ConexionEstado.tsx)
+
+| Exportación      | Responsabilidad     |
+| ---------------- | ------------------- |
+| ConnectionStatus | Estado real de red. |
+
+### ConnectionStatus
+
+```ts
+export function ConnectionStatus({
+  state,
+  onRetry,
+}: {
+  state: HealthState;
+  onRetry: () => void;
+});
+```
+
+- @param props Estado y callback para volver a conectar.
+- @returns Mensaje, indicador o botón según conectividad.
+
+## src/components/molecules/ContratoServicioLineas.tsx
+
+Servicios históricos; solo muestra importes que el servidor incluyó en la proyección del rol.
+
+[Abrir fuente](../src/components/molecules/ContratoServicioLineas.tsx)
+
+| Exportación          | Responsabilidad                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| ContractServiceLines | Servicios históricos; solo muestra importes que el servidor incluyó en la proyección del rol. |
+
+### ContractServiceLines
+
+```ts
+export function ContractServiceLines({
+  items,
+  showDuration = false,
+}: {
+  items: NonNullable<Appointment['services']>;
+  showDuration?: boolean;
+});
+```
+
+- @param props - Propiedades tipadas: items, showDuration.
+- @returns Vista de ContractServiceLines con el contrato de propiedades declarado.
+
+## src/components/molecules/ControladoCampo.tsx
+
+Adapta un campo RHF a la molécula de entrada, incluyendo errores y blur.
+
+[Abrir fuente](../src/components/molecules/ControladoCampo.tsx)
+
+| Exportación     | Responsabilidad                                                          |
+| --------------- | ------------------------------------------------------------------------ |
+| ControlledField | Adapta un campo RHF a la molécula de entrada, incluyendo errores y blur. |
+
+### ControlledField
+
+```ts
+export function ControlledField({
+  field,
+  control,
+}: {
+  field: FormFieldDefinition;
+  control: Control<Record<string, string>>;
+});
+```
+
+- @param props - Propiedades tipadas: field, control.
+- @returns Vista de ControlledField con el contrato de propiedades declarado.
+
+## src/components/molecules/ControladoDesplazamientoVista.tsx
+
+Asocia medidas y referencia con un controlador sin introducir otra región desplazable.
+
+[Abrir fuente](../src/components/molecules/ControladoDesplazamientoVista.tsx)
+
+| Exportación          | Responsabilidad                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| ControlledScrollView | Asocia medidas y referencia con un controlador sin introducir otra región desplazable. |
+
+### ControlledScrollView
+
+```ts
+export function ControlledScrollView({
+  controls,
+  ...props
+}: ComponentProps<typeof ScrollView> & {
+  controls: ReturnType<typeof useScrollControls>;
+});
+```
+
+- @param props Propiedades normales de ScrollView y controlador propietario de esta vista.
+- @returns ScrollView con eventos medidos y desplazamiento imperativo seguro.
+
+## src/components/molecules/CotizadoTotal.tsx
+
+Total y duración estimados exactamente como los devuelve la cotización del servidor.
+
+[Abrir fuente](../src/components/molecules/CotizadoTotal.tsx)
+
+| Exportación | Responsabilidad                                                                      |
+| ----------- | ------------------------------------------------------------------------------------ |
+| QuotedTotal | Total y duración estimados exactamente como los devuelve la cotización del servidor. |
+
+### QuotedTotal
+
+```ts
+export function QuotedTotal({ quote }: { quote: Availability });
+```
+
+- @param props - Propiedades tipadas: quote.
+- @returns Vista de QuotedTotal con el contrato de propiedades declarado.
+
+## src/components/molecules/CuidadoGuia.tsx
+
+Ayuda basada en funciones existentes, sin prometer servicios ni tiempos fijos.
+
+[Abrir fuente](../src/components/molecules/CuidadoGuia.tsx)
+
+| Exportación | Responsabilidad                                                                |
+| ----------- | ------------------------------------------------------------------------------ |
+| CareGuide   | Ayuda basada en funciones existentes, sin prometer servicios ni tiempos fijos. |
+
+### CareGuide
+
+```ts
+export function CareGuide();
+```
+
+- @returns Pasos de la experiencia y recordatorio de consultar el estado antes de llegar.
+
+## src/components/molecules/DisponibleHorarios.tsx
+
+Horarios ya validados por el servidor y estado vacío cuando la fecha está completa.
+
+[Abrir fuente](../src/components/molecules/DisponibleHorarios.tsx)
+
+| Exportación    | Responsabilidad                                                                     |
+| -------------- | ----------------------------------------------------------------------------------- |
+| AvailableSlots | Horarios ya validados por el servidor y estado vacío cuando la fecha está completa. |
+
+### AvailableSlots
+
+```ts
+export function AvailableSlots({
+  quote,
+  value,
+  onChange,
+}: {
+  quote: Availability;
+  value: string;
+  onChange: (value: string) => void;
+});
+```
+
+- @param props - Propiedades tipadas: quote, value, onChange.
+- @returns Vista de AvailableSlots con el contrato de propiedades declarado.
+
+## src/components/molecules/EspacioTrabajoIdentidad.tsx
+
+Nombre y rol de la sesión propia sobre fondos claros u oscuros.
+
+[Abrir fuente](../src/components/molecules/EspacioTrabajoIdentidad.tsx)
+
+| Exportación       | Responsabilidad                                                 |
+| ----------------- | --------------------------------------------------------------- |
+| WorkspaceIdentity | Nombre y rol de la sesión propia sobre fondos claros u oscuros. |
+
+### WorkspaceIdentity
+
+```ts
+export function WorkspaceIdentity({ user, inverse }: { user: User; inverse: boolean });
+```
+
+- @param props Usuario autenticado y variante de la barra lateral.
+- @returns Dos líneas truncadas que no desplazan los controles de navegación.
+
+## src/components/molecules/EspacioTrabajoUsuario.tsx
+
+Acceso al perfil desde toda la identidad, tanto en cabecera como en barra lateral.
+
+[Abrir fuente](../src/components/molecules/EspacioTrabajoUsuario.tsx)
+
+| Exportación   | Responsabilidad                                                                    |
+| ------------- | ---------------------------------------------------------------------------------- |
+| WorkspaceUser | Acceso al perfil desde toda la identidad, tanto en cabecera como en barra lateral. |
+
+### WorkspaceUser
+
+```ts
+export function WorkspaceUser({
+  inverse = false,
+  compact = false,
+}: {
+  inverse?: boolean;
+  compact?: boolean;
+});
+```
+
+- @param props Variante inversa de la barra lateral o compacta para teléfonos.
+- @returns Botón de perfil del rol actual; no consulta datos ajenos.
+
+## src/components/molecules/EstadoEtiqueta.tsx
+
+Traducciones estables del flujo de trabajo.
+
+[Abrir fuente](../src/components/molecules/EstadoEtiqueta.tsx)
+
+| Exportación  | Responsabilidad                                                      |
+| ------------ | -------------------------------------------------------------------- |
+| statusLabels | Traducciones estables del flujo de trabajo.                          |
+| StatusBadge  | Estado de turno con color y texto, sin depender solamente del color. |
+
+### StatusBadge
+
+```ts
+export function StatusBadge({ status }: { status: AppointmentStatus });
+```
+
+- @param props - Propiedades tipadas: status.
+- @returns Vista de StatusBadge con el contrato de propiedades declarado.
+
+## src/components/molecules/FechaEntrada.tsx
+
+Selección de fecha mediante calendario, con valor ISO separado de su presentación.
+
+[Abrir fuente](../src/components/molecules/FechaEntrada.tsx)
+
+| Exportación | Responsabilidad                                                                    |
+| ----------- | ---------------------------------------------------------------------------------- |
+| DateInput   | Selección de fecha mediante calendario, con valor ISO separado de su presentación. |
+
+### DateInput
+
+```ts
+export function DateInput({
+  label,
+  value,
+  onChange,
+  onBlur,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: (() => void) | undefined;
+});
+```
+
+- @param props Etiqueta, valor ISO y cambio/blur del formulario.
+- @returns Control accesible que evita escribir fechas ambiguas o inexistentes.
+
+## src/components/molecules/FlotantesControles.tsx
 
 Controles persistentes abajo a la derecha; volver arriba aparece solo cuando es útil.
 
-[Abrir fuente](../src/components/molecules/FloatingControls.tsx)
+[Abrir fuente](../src/components/molecules/FlotantesControles.tsx)
 
 | Exportación      | Responsabilidad                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------- |
@@ -1991,11 +2055,11 @@ export function FloatingControls({
 - @param props Estado del scroll propio y espacio inferior adicional para diálogos.
 - @returns Tema siempre visible y acción de volver arriba condicionada por las medidas.
 
-## src/components/molecules/FormField.tsx
+## src/components/molecules/FormularioCampo.tsx
 
 Label, entrada y error, con selectors legibles para campos enumerados.
 
-[Abrir fuente](../src/components/molecules/FormField.tsx)
+[Abrir fuente](../src/components/molecules/FormularioCampo.tsx)
 
 | Exportación | Responsabilidad                                                        |
 | ----------- | ---------------------------------------------------------------------- |
@@ -2022,11 +2086,11 @@ export function FormField({
 - @param props - Propiedades tipadas: field, value, onChange, onBlur, error.
 - @returns Vista de FormField con el contrato de propiedades declarado.
 
-## src/components/molecules/FormFieldFeedback.tsx
+## src/components/molecules/FormularioCampoDevolucion.tsx
 
 Ayuda de escritura y validación sin anunciar cada carácter a lectores de pantalla.
 
-[Abrir fuente](../src/components/molecules/FormFieldFeedback.tsx)
+[Abrir fuente](../src/components/molecules/FormularioCampoDevolucion.tsx)
 
 | Exportación       | Responsabilidad                                                                    |
 | ----------------- | ---------------------------------------------------------------------------------- |
@@ -2049,30 +2113,11 @@ export function FormFieldFeedback({
 - @param props Contrato del campo, texto actual y error de validación opcional.
 - @returns Contador en textos largos y error recuperable, cuando correspondan.
 
-## src/components/molecules/LoadingState.tsx
-
-Estado visible mientras se verifica sesión o se carga una lista.
-
-[Abrir fuente](../src/components/molecules/LoadingState.tsx)
-
-| Exportación  | Responsabilidad                                                  |
-| ------------ | ---------------------------------------------------------------- |
-| LoadingState | Estado visible mientras se verifica sesión o se carga una lista. |
-
-### LoadingState
-
-```ts
-export function LoadingState({ label = 'Cargando…' }: { label?: string });
-```
-
-- @param props - Propiedades tipadas: label.
-- @returns Vista de LoadingState con el contrato de propiedades declarado.
-
-## src/components/molecules/MetricTile.tsx
+## src/components/molecules/IndicadorFicha.tsx
 
 Indicador de solo lectura; recibe valores reales o un guion mientras no hay respuesta.
 
-[Abrir fuente](../src/components/molecules/MetricTile.tsx)
+[Abrir fuente](../src/components/molecules/IndicadorFicha.tsx)
 
 | Exportación | Responsabilidad                                                                        |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -2097,88 +2142,123 @@ export function MetricTile({
 - @param props Etiqueta, valor formateado, contexto e ícono. No calcula métricas ni tendencias.
 - @returns Tarjeta flexible que admite varias columnas sin desbordar en teléfonos.
 
-## src/components/molecules/Notice.tsx
+## src/components/molecules/JornadaGuia.tsx
 
-Mensaje de error/éxito anunciado a lectores de pantalla.
+Ayuda operacional; las acciones reales siguen en el detalle del turno.
 
-[Abrir fuente](../src/components/molecules/Notice.tsx)
+[Abrir fuente](../src/components/molecules/JornadaGuia.tsx)
 
-| Exportación | Responsabilidad                                          |
-| ----------- | -------------------------------------------------------- |
-| Notice      | Mensaje de error/éxito anunciado a lectores de pantalla. |
+| Exportación  | Responsabilidad                                                        |
+| ------------ | ---------------------------------------------------------------------- |
+| WorkdayGuide | Ayuda operacional; las acciones reales siguen en el detalle del turno. |
 
-### Notice
+### WorkdayGuide
 
 ```ts
-export function Notice({
-  error,
-  message,
-  onRetry,
+export function WorkdayGuide();
+```
+
+- @returns Recordatorio del flujo sin prometer asignaciones ni habilitar cobros.
+
+## src/components/molecules/LavadoIlustracion.tsx
+
+Ilustración vectorial decorativa del servicio; no representa un vehículo del cliente.
+
+[Abrir fuente](../src/components/molecules/LavadoIlustracion.tsx)
+
+| Exportación      | Responsabilidad                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| WashIllustration | Ilustración vectorial decorativa del servicio; no representa un vehículo del cliente. |
+
+### WashIllustration
+
+```ts
+export function WashIllustration();
+```
+
+- @returns Silueta original de auto y reflejos, sin imagen externa.
+
+## src/components/molecules/MarcaLogotipo.tsx
+
+Firma de marca compacta para acceso, menú y cabecera.
+
+[Abrir fuente](../src/components/molecules/MarcaLogotipo.tsx)
+
+| Exportación | Responsabilidad                                       |
+| ----------- | ----------------------------------------------------- |
+| BrandLockup | Firma de marca compacta para acceso, menú y cabecera. |
+
+### BrandLockup
+
+```ts
+export function BrandLockup({ inverse = false }: { inverse?: boolean });
+```
+
+- @param props Invierte los colores cuando la firma está sobre el fondo de navegación.
+- @returns Marca vectorial y nombre legible, sin texto convertido en imagen.
+
+## src/components/molecules/OpcionBoton.tsx
+
+Opción táctil con estado seleccionado accesible y contraste del tema.
+
+[Abrir fuente](../src/components/molecules/OpcionBoton.tsx)
+
+| Exportación  | Responsabilidad                                                       |
+| ------------ | --------------------------------------------------------------------- |
+| ChoiceButton | Opción táctil con estado seleccionado accesible y contraste del tema. |
+
+### ChoiceButton
+
+```ts
+export function ChoiceButton({
+  option,
+  selected,
+  onPress,
 }: {
-  error?: string | undefined;
-  message?: string | undefined;
-  onRetry?: () => void;
+  option: Choice;
+  selected: boolean;
+  onPress: () => void;
 });
 ```
 
-- @param props - Propiedades tipadas: error, message, onRetry.
-- @returns Vista de Notice con el contrato de propiedades declarado.
+- @param props - Propiedades tipadas: option, selected, onPress.
+- @returns Vista de ChoiceButton con el contrato de propiedades declarado.
 
-## src/components/molecules/OpeningHoursCard.tsx
+## src/components/molecules/OpcionGrupo.tsx
 
-Muestra el horario confirmado y el estado real de conexión.
+Selector simple o múltiple; delega apariencia y transformación en piezas independientes.
 
-[Abrir fuente](../src/components/molecules/OpeningHoursCard.tsx)
+[Abrir fuente](../src/components/molecules/OpcionGrupo.tsx)
 
-| Exportación      | Responsabilidad                                             |
-| ---------------- | ----------------------------------------------------------- |
-| OpeningHoursCard | Muestra el horario confirmado y el estado real de conexión. |
+| Exportación | Responsabilidad                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| Choice      | Contrato de tipos o reexportación; consultar la fuente enlazada.                         |
+| ChoiceGroup | Selector simple o múltiple; delega apariencia y transformación en piezas independientes. |
 
-### OpeningHoursCard
+### ChoiceGroup
 
 ```ts
-export function OpeningHoursCard({
-  state,
-  onRetry,
+export function ChoiceGroup({
+  options,
+  value,
+  onChange,
+  multiple = false,
 }: {
-  state: HealthState;
-  onRetry: () => void;
+  options: Choice[];
+  value: string;
+  onChange: (value: string) => void;
+  multiple?: boolean;
 });
 ```
 
-- @param props Estado de red y acción de reintento.
-- @returns Tarjeta con horario y acción cuando la red falla.
+- @param props - Propiedades tipadas: options, value, onChange, multiple.
+- @returns Vista de ChoiceGroup con el contrato de propiedades declarado.
 
-## src/components/molecules/OverviewColumns.tsx
-
-Composición 2:1 apilada cuando no hay espacio suficiente para dos columnas.
-
-[Abrir fuente](../src/components/molecules/OverviewColumns.tsx)
-
-| Exportación     | Responsabilidad                                                             |
-| --------------- | --------------------------------------------------------------------------- |
-| OverviewColumns | Composición 2:1 apilada cuando no hay espacio suficiente para dos columnas. |
-
-### OverviewColumns
-
-```ts
-export function OverviewColumns({
-  primary,
-  secondary,
-}: {
-  primary: ReactNode;
-  secondary: ReactNode;
-});
-```
-
-- @param props Columna principal y apoyo contextual, ya construidos por la pantalla.
-- @returns Contenedor que conserva el orden de lectura principal antes del secundario.
-
-## src/components/molecules/PageHeading.tsx
+## src/components/molecules/PaginaEncabezado.tsx
 
 Portada con contexto y una acción principal, adaptable al ancho y a la escala de texto.
 
-[Abrir fuente](../src/components/molecules/PageHeading.tsx)
+[Abrir fuente](../src/components/molecules/PaginaEncabezado.tsx)
 
 | Exportación | Responsabilidad                                                                         |
 | ----------- | --------------------------------------------------------------------------------------- |
@@ -2203,11 +2283,11 @@ export function PageHeading({
 - @param props Contexto corto, título, explicación y acción conectada por la pantalla.
 - @returns Acción debajo en móvil y a la derecha cuando hay espacio suficiente.
 
-## src/components/molecules/Pagination.tsx
+## src/components/molecules/Paginacion.tsx
 
 Navegación de listas grandes sin perder búsqueda y filtros.
 
-[Abrir fuente](../src/components/molecules/Pagination.tsx)
+[Abrir fuente](../src/components/molecules/Paginacion.tsx)
 
 | Exportación | Responsabilidad                                             |
 | ----------- | ----------------------------------------------------------- |
@@ -2232,11 +2312,36 @@ export function Pagination({
 - @param props - Propiedades tipadas: page, total, limit, onChange.
 - @returns Vista de Pagination con el contrato de propiedades declarado.
 
-## src/components/molecules/ProgressBar.tsx
+## src/components/molecules/PanoramaColumnas.tsx
+
+Composición 2:1 apilada cuando no hay espacio suficiente para dos columnas.
+
+[Abrir fuente](../src/components/molecules/PanoramaColumnas.tsx)
+
+| Exportación     | Responsabilidad                                                             |
+| --------------- | --------------------------------------------------------------------------- |
+| OverviewColumns | Composición 2:1 apilada cuando no hay espacio suficiente para dos columnas. |
+
+### OverviewColumns
+
+```ts
+export function OverviewColumns({
+  primary,
+  secondary,
+}: {
+  primary: ReactNode;
+  secondary: ReactNode;
+});
+```
+
+- @param props Columna principal y apoyo contextual, ya construidos por la pantalla.
+- @returns Contenedor que conserva el orden de lectura principal antes del secundario.
+
+## src/components/molecules/ProgresoBarra.tsx
 
 Barra accesible para comparar importes o cantidades reales de una serie.
 
-[Abrir fuente](../src/components/molecules/ProgressBar.tsx)
+[Abrir fuente](../src/components/molecules/ProgresoBarra.tsx)
 
 | Exportación | Responsabilidad                                                          |
 | ----------- | ------------------------------------------------------------------------ |
@@ -2261,11 +2366,11 @@ export function ProgressBar({
 - @param props Etiqueta, valor numérico, máximo y cifra legible con unidad.
 - @returns Barra proporcional; un valor cero permanece vacío.
 
-## src/components/molecules/QuickAction.tsx
+## src/components/molecules/RapidoAccion.tsx
 
 Acceso a un recorrido existente; toda la tarjeta mantiene un único objetivo táctil.
 
-[Abrir fuente](../src/components/molecules/QuickAction.tsx)
+[Abrir fuente](../src/components/molecules/RapidoAccion.tsx)
 
 | Exportación | Responsabilidad                                                                     |
 | ----------- | ----------------------------------------------------------------------------------- |
@@ -2290,30 +2395,11 @@ export function QuickAction({
 - @param props Título, contexto, ícono y callback conectado por la pantalla.
 - @returns Tarjeta navegable con texto que admite varias líneas.
 
-## src/components/molecules/QuotedTotal.tsx
-
-Total y duración estimados exactamente como los devuelve la cotización del servidor.
-
-[Abrir fuente](../src/components/molecules/QuotedTotal.tsx)
-
-| Exportación | Responsabilidad                                                                      |
-| ----------- | ------------------------------------------------------------------------------------ |
-| QuotedTotal | Total y duración estimados exactamente como los devuelve la cotización del servidor. |
-
-### QuotedTotal
-
-```ts
-export function QuotedTotal({ quote }: { quote: Availability });
-```
-
-- @param props - Propiedades tipadas: quote.
-- @returns Vista de QuotedTotal con el contrato de propiedades declarado.
-
-## src/components/molecules/RecoveryRequestLink.tsx
+## src/components/molecules/RecuperacionSolicitudEnlace.tsx
 
 Alternativa explícita cuando el enlace de recuperación venció.
 
-[Abrir fuente](../src/components/molecules/RecoveryRequestLink.tsx)
+[Abrir fuente](../src/components/molecules/RecuperacionSolicitudEnlace.tsx)
 
 | Exportación         | Responsabilidad                                                |
 | ------------------- | -------------------------------------------------------------- |
@@ -2327,115 +2413,63 @@ export function RecoveryRequestLink();
 
 - @returns Enlace a una solicitud nueva sin reenviar el token anterior.
 
-## src/components/molecules/ResponsiveGrid.tsx
+## src/components/molecules/ReservaSeccion.tsx
 
-Cuadrícula de dos columnas que conserva las claves y el orden de los elementos.
+Agrupa un paso de la reserva con una jerarquía visual consistente.
 
-[Abrir fuente](../src/components/molecules/ResponsiveGrid.tsx)
+[Abrir fuente](../src/components/molecules/ReservaSeccion.tsx)
 
-| Exportación    | Responsabilidad                                                                 |
-| -------------- | ------------------------------------------------------------------------------- |
-| ResponsiveGrid | Cuadrícula de dos columnas que conserva las claves y el orden de los elementos. |
+| Exportación    | Responsabilidad                                                    |
+| -------------- | ------------------------------------------------------------------ |
+| BookingSection | Agrupa un paso de la reserva con una jerarquía visual consistente. |
 
-### ResponsiveGrid
+### BookingSection
 
 ```ts
-export function ResponsiveGrid({ children }: PropsWithChildren);
+export function BookingSection({
+  number,
+  title,
+  children,
+}: PropsWithChildren<{ number: string; title: string }>);
 ```
 
-- @param props Tarjetas del catálogo o colección, sin alterar sus acciones ni datos.
-- @returns Una columna en móvil o dos cuando el ancho y la escala de texto lo permiten.
+- @param props Número, título y controles del paso.
+- @returns Panel numerado que conserva su orden de lectura en móvil.
 
-## src/components/molecules/SearchBar.tsx
+## src/components/molecules/RuedaFila.tsx
 
-Búsqueda controlada, con etiqueta accesible y teclado de búsqueda.
+Una fila mantiene el tamaño táctil aunque la letra periférica se atenúe.
 
-[Abrir fuente](../src/components/molecules/SearchBar.tsx)
+[Abrir fuente](../src/components/molecules/RuedaFila.tsx)
 
-| Exportación | Responsabilidad                                                    |
-| ----------- | ------------------------------------------------------------------ |
-| SearchBar   | Búsqueda controlada, con etiqueta accesible y teclado de búsqueda. |
+| Exportación | Responsabilidad                                                          |
+| ----------- | ------------------------------------------------------------------------ |
+| WheelRow    | Una fila mantiene el tamaño táctil aunque la letra periférica se atenúe. |
 
-### SearchBar
+### WheelRow
 
 ```ts
-export function SearchBar({
-  label,
+export function WheelRow({
   value,
-  onChange,
+  selected,
+  distance,
+  onPress,
 }: {
-  label: string;
   value: string;
-  onChange: (value: string) => void;
+  selected: boolean;
+  distance: number;
+  onPress: () => void;
 });
 ```
 
-- @param props - Propiedades tipadas: label, value, onChange.
-- @returns Vista de SearchBar con el contrato de propiedades declarado.
+- @param props Hora y estado de selección.
+- @returns Fila elegible con contraste central.
 
-## src/components/molecules/SearchSelect.tsx
-
-Selecciona una opción en un diálogo buscable sin ocupar toda la agenda.
-
-[Abrir fuente](../src/components/molecules/SearchSelect.tsx)
-
-| Exportación  | Responsabilidad                                                         |
-| ------------ | ----------------------------------------------------------------------- |
-| SearchSelect | Selecciona una opción en un diálogo buscable sin ocupar toda la agenda. |
-
-### SearchSelect
-
-```ts
-export function SearchSelect({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: Choice[];
-  value: string;
-  onChange: (value: string) => void;
-});
-```
-
-- @param props Etiqueta, opciones autorizadas y valor controlado.
-- @returns Campo compacto; elegir una fila cierra el diálogo.
-
-## src/components/molecules/SearchSelectResults.tsx
-
-Busca en todas las opciones, limitando las filas dibujadas para mantener fluidez.
-
-[Abrir fuente](../src/components/molecules/SearchSelectResults.tsx)
-
-| Exportación         | Responsabilidad                                                                   |
-| ------------------- | --------------------------------------------------------------------------------- |
-| SearchSelectResults | Busca en todas las opciones, limitando las filas dibujadas para mantener fluidez. |
-
-### SearchSelectResults
-
-```ts
-export function SearchSelectResults({
-  options,
-  search,
-  value,
-  onChange,
-}: {
-  options: Choice[];
-  search: string;
-  value: string;
-  onChange: (value: string) => void;
-});
-```
-
-- @param props Opciones autorizadas, búsqueda y valor controlado.
-- @returns Resultados y estados vacíos del diálogo de selección.
-
-## src/components/molecules/SectionHeader.tsx
+## src/components/molecules/SeccionCabecera.tsx
 
 Jerarquía de sección, separada de la portada principal de cada experiencia.
 
-[Abrir fuente](../src/components/molecules/SectionHeader.tsx)
+[Abrir fuente](../src/components/molecules/SeccionCabecera.tsx)
 
 | Exportación   | Responsabilidad                                                             |
 | ------------- | --------------------------------------------------------------------------- |
@@ -2450,11 +2484,11 @@ export function SectionHeader({ title, subtitle }: { title: string; subtitle?: s
 - @param props Título obligatorio y explicación opcional del contenido inmediato.
 - @returns Encabezado semántico con descripción de contraste secundario.
 
-## src/components/molecules/ServiceCard.tsx
+## src/components/molecules/ServicioTarjeta.tsx
 
 Servicio con descripción, duración y tarifa del tipo seleccionado.
 
-[Abrir fuente](../src/components/molecules/ServiceCard.tsx)
+[Abrir fuente](../src/components/molecules/ServicioTarjeta.tsx)
 
 | Exportación | Responsabilidad                                                    |
 | ----------- | ------------------------------------------------------------------ |
@@ -2481,50 +2515,30 @@ export function ServiceCard({
 - @param props - Propiedades tipadas: service, typeId, onEdit, onPrice, onDelete.
 - @returns Vista de ServiceCard con el contrato de propiedades declarado.
 
-## src/components/molecules/SidebarLink.tsx
+## src/components/molecules/Tarjeta.tsx
 
-Destino lateral con selección persistente y respuesta de hover/teclado del Pressable.
+Superficie neutra para agrupar información; el estilo permite componer grids sin duplicarla.
 
-[Abrir fuente](../src/components/molecules/SidebarLink.tsx)
+[Abrir fuente](../src/components/molecules/Tarjeta.tsx)
 
-| Exportación | Responsabilidad                                                                       |
-| ----------- | ------------------------------------------------------------------------------------- |
-| SidebarLink | Destino lateral con selección persistente y respuesta de hover/teclado del Pressable. |
+| Exportación | Responsabilidad                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| Card        | Superficie neutra para agrupar información; el estilo permite componer grids sin duplicarla. |
 
-### SidebarLink
-
-```ts
-export function SidebarLink({ item, active }: { item: NavigationItem; active: boolean });
-```
-
-- @param props Destino autorizado por rol e indicador de coincidencia con la ruta actual.
-- @returns Control de navegación con nombre y estado seleccionado accesibles.
-
-## src/components/molecules/StatusBadge.tsx
-
-Traducciones estables del flujo de trabajo.
-
-[Abrir fuente](../src/components/molecules/StatusBadge.tsx)
-
-| Exportación  | Responsabilidad                                                      |
-| ------------ | -------------------------------------------------------------------- |
-| statusLabels | Traducciones estables del flujo de trabajo.                          |
-| StatusBadge  | Estado de turno con color y texto, sin depender solamente del color. |
-
-### StatusBadge
+### Card
 
 ```ts
-export function StatusBadge({ status }: { status: AppointmentStatus });
+export function Card({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>);
 ```
 
-- @param props - Propiedades tipadas: status.
-- @returns Vista de StatusBadge con el contrato de propiedades declarado.
+- @param props Contenido y ajuste opcional de distribución, nunca lógica de negocio.
+- @returns Panel con borde y espaciado uniformes en los temas claro y oscuro.
 
-## src/components/molecules/TimeWheel.tsx
+## src/components/molecules/TiempoRueda.tsx
 
 Rueda de cinco filas con una hora central, operable por tacto, mouse y teclado.
 
-[Abrir fuente](../src/components/molecules/TimeWheel.tsx)
+[Abrir fuente](../src/components/molecules/TiempoRueda.tsx)
 
 | Exportación | Responsabilidad                                                                 |
 | ----------- | ------------------------------------------------------------------------------- |
@@ -2547,11 +2561,11 @@ export function TimeWheel({
 - @param props Opciones vigentes, selección y cambio controlados por la reserva.
 - @returns Selector que no ofrece horarios ocupados.
 
-## src/components/molecules/TimeWheelActions.tsx
+## src/components/molecules/TiempoRuedaAcciones.tsx
 
 Alternativa al gesto para lectores de pantalla y navegación con teclado.
 
-[Abrir fuente](../src/components/molecules/TimeWheelActions.tsx)
+[Abrir fuente](../src/components/molecules/TiempoRuedaAcciones.tsx)
 
 | Exportación      | Responsabilidad                                                          |
 | ---------------- | ------------------------------------------------------------------------ |
@@ -2566,11 +2580,106 @@ export function TimeWheelActions({ w }: { w: ReturnType<typeof useTimeWheel> });
 - @param props Control de la rueda y límites vigentes.
 - @returns Dos acciones sin horas manuales ni saltos fuera de la lista.
 
-## src/components/molecules/VehicleTypeItem.tsx
+## src/components/molecules/TurnoCancelacion.tsx
+
+Conserva el motivo visible en el detalle, incluso después de leer el aviso de Inicio.
+
+[Abrir fuente](../src/components/molecules/TurnoCancelacion.tsx)
+
+| Exportación             | Responsabilidad                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| AppointmentCancellation | Conserva el motivo visible en el detalle, incluso después de leer el aviso de Inicio. |
+
+### AppointmentCancellation
+
+```ts
+export function AppointmentCancellation({ appointment }: { appointment: Appointment });
+```
+
+- @param props Turno autorizado por el servidor, con motivo y autor de cancelación.
+- @returns Contexto de cancelación o nada para los demás estados.
+
+## src/components/molecules/TurnoObservacion.tsx
+
+Observación guardada con autor y fecha, diferenciada del campo para escribir otra.
+
+[Abrir fuente](../src/components/molecules/TurnoObservacion.tsx)
+
+| Exportación     | Responsabilidad                                                                    |
+| --------------- | ---------------------------------------------------------------------------------- |
+| AppointmentNote | Observación guardada con autor y fecha, diferenciada del campo para escribir otra. |
+
+### AppointmentNote
+
+```ts
+export function AppointmentNote({ note }: { note: NonNullable<Appointment['notes']>[number] });
+```
+
+- @param props Nota devuelta por el servidor después de autorizar el turno.
+- @returns Texto completo con procedencia y momento de registro.
+
+## src/components/molecules/TurnoTarjetaPie.tsx
+
+La ausencia de importe significa falta de permiso, nunca un total cero.
+
+[Abrir fuente](../src/components/molecules/TurnoTarjetaPie.tsx)
+
+| Exportación           | Responsabilidad                                                         |
+| --------------------- | ----------------------------------------------------------------------- |
+| AppointmentCardFooter | La ausencia de importe significa falta de permiso, nunca un total cero. |
+
+### AppointmentCardFooter
+
+```ts
+export function AppointmentCardFooter({ appointment: a }: { appointment: Appointment });
+```
+
+- @param props Turno autorizado, que puede omitir importes para empleados.
+- @returns Nombre operativo y total solo cuando el servidor lo incluyó.
+
+## src/components/molecules/TurnoVehiculo.tsx
+
+Datos operativos presentes en la proyección de todos los roles.
+
+[Abrir fuente](../src/components/molecules/TurnoVehiculo.tsx)
+
+| Exportación        | Responsabilidad                                                 |
+| ------------------ | --------------------------------------------------------------- |
+| AppointmentVehicle | Datos operativos presentes en la proyección de todos los roles. |
+
+### AppointmentVehicle
+
+```ts
+export function AppointmentVehicle({ appointment: a }: { appointment: Appointment });
+```
+
+- @param props Turno ya autorizado, con resumen opcional de servicios.
+- @returns Patente, vehículo, color y servicio, sin datos financieros.
+
+## src/components/molecules/VacioEstado.tsx
+
+Explica una colección vacía sin confundirla con carga o error de red.
+
+[Abrir fuente](../src/components/molecules/VacioEstado.tsx)
+
+| Exportación | Responsabilidad                                                       |
+| ----------- | --------------------------------------------------------------------- |
+| EmptyState  | Explica una colección vacía sin confundirla con carga o error de red. |
+
+### EmptyState
+
+```ts
+export function EmptyState({ title, detail }: { title: string; detail?: string });
+```
+
+- @param props Título del recurso y orientación opcional para el siguiente paso.
+- @returns Panel con ícono decorativo y texto legible con escala de fuente.
+
+## src/components/molecules/VehiculoTipoElemento.tsx
 
 Categoría y acciones del catálogo; una baja lógica conserva el nombre visible en el historial.
 
-[Abrir fuente](../src/components/molecules/VehicleTypeItem.tsx)
+[Abrir fuente](../src/components/molecules/VehiculoTipoElemento.tsx)
 
 | Exportación     | Responsabilidad                                                                                |
 | --------------- | ---------------------------------------------------------------------------------------------- |
@@ -2593,120 +2702,67 @@ export function VehicleTypeItem({
 - @param props - Propiedades tipadas: type, onEdit, onDeactivate.
 - @returns Vista de VehicleTypeItem con el contrato de propiedades declarado.
 
-## src/components/molecules/WashIllustration.tsx
+## src/components/organisms/AdministracionColaEnlaces.tsx
 
-Ilustración vectorial decorativa del servicio; no representa un vehículo del cliente.
+Lleva directamente a las dos bandejas que requieren atención administrativa.
 
-[Abrir fuente](../src/components/molecules/WashIllustration.tsx)
+[Abrir fuente](../src/components/organisms/AdministracionColaEnlaces.tsx)
 
-| Exportación      | Responsabilidad                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| WashIllustration | Ilustración vectorial decorativa del servicio; no representa un vehículo del cliente. |
+| Exportación     | Responsabilidad                                                              |
+| --------------- | ---------------------------------------------------------------------------- |
+| AdminQueueLinks | Lleva directamente a las dos bandejas que requieren atención administrativa. |
 
-### WashIllustration
-
-```ts
-export function WashIllustration();
-```
-
-- @returns Silueta original de auto y reflejos, sin imagen externa.
-
-## src/components/molecules/WheelRow.tsx
-
-Una fila mantiene el tamaño táctil aunque la letra periférica se atenúe.
-
-[Abrir fuente](../src/components/molecules/WheelRow.tsx)
-
-| Exportación | Responsabilidad                                                          |
-| ----------- | ------------------------------------------------------------------------ |
-| WheelRow    | Una fila mantiene el tamaño táctil aunque la letra periférica se atenúe. |
-
-### WheelRow
+### AdminQueueLinks
 
 ```ts
-export function WheelRow({
-  value,
-  selected,
-  distance,
-  onPress,
-}: {
-  value: string;
-  selected: boolean;
-  distance: number;
-  onPress: () => void;
-});
+export function AdminQueueLinks({ pending }: { pending: number | undefined });
 ```
 
-- @param props Hora y estado de selección.
-- @returns Fila elegible con contraste central.
+- @param props Cantidad global de solicitudes pendientes consultada por el tablero.
+- @returns Accesos iguales y adaptables, sin un filtro de fecha oculto.
 
-## src/components/molecules/WorkdayGuide.tsx
+## src/components/organisms/AdministracionMenu.tsx
 
-Ayuda operacional; las acciones reales siguen en el detalle del turno.
+Menú administrativo móvil basado en el mismo catálogo que la barra lateral.
 
-[Abrir fuente](../src/components/molecules/WorkdayGuide.tsx)
+[Abrir fuente](../src/components/organisms/AdministracionMenu.tsx)
 
-| Exportación  | Responsabilidad                                                        |
-| ------------ | ---------------------------------------------------------------------- |
-| WorkdayGuide | Ayuda operacional; las acciones reales siguen en el detalle del turno. |
+| Exportación | Responsabilidad                                                             |
+| ----------- | --------------------------------------------------------------------------- |
+| AdminMenu   | Menú administrativo móvil basado en el mismo catálogo que la barra lateral. |
 
-### WorkdayGuide
+### AdminMenu
 
 ```ts
-export function WorkdayGuide();
+export function AdminMenu({ open, onClose }: { open: boolean; onClose: () => void });
 ```
 
-- @returns Recordatorio del flujo sin prometer asignaciones ni habilitar cobros.
+- @param props Estado de apertura y cierre; siempre cierra antes de navegar.
+- @returns Diálogo con todos los destinos administrativos, incluidos vehículos y perfil.
 
-## src/components/molecules/WorkspaceIdentity.tsx
+## src/components/organisms/AdministracionRapidoAcciones.tsx
 
-Nombre y rol de la sesión propia sobre fondos claros u oscuros.
+Accesos operativos que complementan la navegación administrativa.
 
-[Abrir fuente](../src/components/molecules/WorkspaceIdentity.tsx)
+[Abrir fuente](../src/components/organisms/AdministracionRapidoAcciones.tsx)
 
-| Exportación       | Responsabilidad                                                 |
-| ----------------- | --------------------------------------------------------------- |
-| WorkspaceIdentity | Nombre y rol de la sesión propia sobre fondos claros u oscuros. |
+| Exportación       | Responsabilidad                                                   |
+| ----------------- | ----------------------------------------------------------------- |
+| AdminQuickActions | Accesos operativos que complementan la navegación administrativa. |
 
-### WorkspaceIdentity
+### AdminQuickActions
 
 ```ts
-export function WorkspaceIdentity({ user, inverse }: { user: User; inverse: boolean });
+export function AdminQuickActions();
 ```
 
-- @param props Usuario autenticado y variante de la barra lateral.
-- @returns Dos líneas truncadas que no desplazan los controles de navegación.
+- @returns Ingreso sin turno, gestión del equipo y catálogo editable.
 
-## src/components/molecules/WorkspaceUser.tsx
-
-Acceso al perfil desde toda la identidad, tanto en cabecera como en barra lateral.
-
-[Abrir fuente](../src/components/molecules/WorkspaceUser.tsx)
-
-| Exportación   | Responsabilidad                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| WorkspaceUser | Acceso al perfil desde toda la identidad, tanto en cabecera como en barra lateral. |
-
-### WorkspaceUser
-
-```ts
-export function WorkspaceUser({
-  inverse = false,
-  compact = false,
-}: {
-  inverse?: boolean;
-  compact?: boolean;
-});
-```
-
-- @param props Variante inversa de la barra lateral o compacta para teléfonos.
-- @returns Botón de perfil del rol actual; no consulta datos ajenos.
-
-## src/components/organisms/AdminComplaintShortcut.tsx
+## src/components/organisms/AdministracionReclamoAccesoRapido.tsx
 
 Hace visibles los reclamos nuevos desde el resumen sin esperar una recarga manual.
 
-[Abrir fuente](../src/components/organisms/AdminComplaintShortcut.tsx)
+[Abrir fuente](../src/components/organisms/AdministracionReclamoAccesoRapido.tsx)
 
 | Exportación            | Responsabilidad                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------- |
@@ -2725,128 +2781,11 @@ export function AdminComplaintShortcut({
 - @param props Recurso de pendientes actualizado con el tablero.
 - @returns Acceso a la bandeja y error explícito si no se pudo consultar su cantidad.
 
-## src/components/organisms/AdminMenu.tsx
-
-Menú administrativo móvil basado en el mismo catálogo que la barra lateral.
-
-[Abrir fuente](../src/components/organisms/AdminMenu.tsx)
-
-| Exportación | Responsabilidad                                                             |
-| ----------- | --------------------------------------------------------------------------- |
-| AdminMenu   | Menú administrativo móvil basado en el mismo catálogo que la barra lateral. |
-
-### AdminMenu
-
-```ts
-export function AdminMenu({ open, onClose }: { open: boolean; onClose: () => void });
-```
-
-- @param props Estado de apertura y cierre; siempre cierra antes de navegar.
-- @returns Diálogo con todos los destinos administrativos, incluidos vehículos y perfil.
-
-## src/components/organisms/AdminQueueLinks.tsx
-
-Lleva directamente a las dos bandejas que requieren atención administrativa.
-
-[Abrir fuente](../src/components/organisms/AdminQueueLinks.tsx)
-
-| Exportación     | Responsabilidad                                                              |
-| --------------- | ---------------------------------------------------------------------------- |
-| AdminQueueLinks | Lleva directamente a las dos bandejas que requieren atención administrativa. |
-
-### AdminQueueLinks
-
-```ts
-export function AdminQueueLinks({ pending }: { pending: number | undefined });
-```
-
-- @param props Cantidad global de solicitudes pendientes consultada por el tablero.
-- @returns Accesos iguales y adaptables, sin un filtro de fecha oculto.
-
-## src/components/organisms/AdminQuickActions.tsx
-
-Accesos operativos que complementan la navegación administrativa.
-
-[Abrir fuente](../src/components/organisms/AdminQuickActions.tsx)
-
-| Exportación       | Responsabilidad                                                   |
-| ----------------- | ----------------------------------------------------------------- |
-| AdminQuickActions | Accesos operativos que complementan la navegación administrativa. |
-
-### AdminQuickActions
-
-```ts
-export function AdminQuickActions();
-```
-
-- @returns Ingreso sin turno, gestión del equipo y catálogo editable.
-
-## src/components/organisms/AppointmentActions.tsx
-
-Acciones del rol visible; el servidor vuelve a validarlas con propiedad/asignación.
-
-[Abrir fuente](../src/components/organisms/AppointmentActions.tsx)
-
-| Exportación        | Responsabilidad                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| AppointmentActions | Acciones del rol visible; el servidor vuelve a validarlas con propiedad/asignación. |
-
-### AppointmentActions
-
-```ts
-export function AppointmentActions({
-  manager: m,
-}: {
-  manager: ReturnType<typeof useAppointmentDetail>;
-});
-```
-
-- @param props - Propiedades tipadas: manager.
-- @returns Vista de AppointmentActions con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentAdvancedFilters.tsx
-
-Mantiene los filtros de administración disponibles sin ocultar los resultados.
-
-[Abrir fuente](../src/components/organisms/AppointmentAdvancedFilters.tsx)
-
-| Exportación                | Responsabilidad                                                                |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| AppointmentAdvancedFilters | Mantiene los filtros de administración disponibles sin ocultar los resultados. |
-
-### AppointmentAdvancedFilters
-
-```ts
-export function AppointmentAdvancedFilters({ m }: { m: ReturnType<typeof useAppointments> });
-```
-
-- @param props Estado y operaciones de la agenda administrativa.
-- @returns Controles desplegables con cantidad de filtros activos.
-
-## src/components/organisms/AppointmentAgendaPresets.tsx
-
-Accesos de una pulsación que aplican un conjunto coherente de filtros.
-
-[Abrir fuente](../src/components/organisms/AppointmentAgendaPresets.tsx)
-
-| Exportación              | Responsabilidad                                                        |
-| ------------------------ | ---------------------------------------------------------------------- |
-| AppointmentAgendaPresets | Accesos de una pulsación que aplican un conjunto coherente de filtros. |
-
-### AppointmentAgendaPresets
-
-```ts
-export function AppointmentAgendaPresets({ m }: { m: ReturnType<typeof useAppointments> });
-```
-
-- @param props Agenda del equipo o del administrador.
-- @returns Hoy, todas las fechas y las dos bandejas de administración.
-
-## src/components/organisms/AppointmentAssignment.tsx
+## src/components/organisms/AsignacionResponsable.tsx
 
 Asigna un empleado activo sin mezclar esa acción con confirmar el turno.
 
-[Abrir fuente](../src/components/organisms/AppointmentAssignment.tsx)
+[Abrir fuente](../src/components/organisms/AsignacionResponsable.tsx)
 
 | Exportación           | Responsabilidad                                                          |
 | --------------------- | ------------------------------------------------------------------------ |
@@ -2861,664 +2800,48 @@ export function AppointmentAssignment({ m }: { m: ReturnType<typeof useAppointme
 - @param props - Propiedades tipadas: m.
 - @returns Vista de AppointmentAssignment con el contrato de propiedades declarado.
 
-## src/components/organisms/AppointmentCancellationDialog.tsx
+## src/components/organisms/BarraLateralNavegacion.tsx
 
-Solicita motivo y confirma la cancelación mediante el comando del turno.
+Selección de destinos basada en rol y ruta, sin estado de navegación duplicado.
 
-[Abrir fuente](../src/components/organisms/AppointmentCancellationDialog.tsx)
-
-| Exportación                   | Responsabilidad                                                          |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| AppointmentCancellationDialog | Solicita motivo y confirma la cancelación mediante el comando del turno. |
-
-### AppointmentCancellationDialog
-
-```ts
-export function AppointmentCancellationDialog({
-  m,
-}: {
-  m: ReturnType<typeof useAppointmentDetail>;
-});
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentCancellationDialog con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentCard.tsx
-
-Resumen compartido por los tres roles; no amplía los datos recibidos de la API.
-
-[Abrir fuente](../src/components/organisms/AppointmentCard.tsx)
-
-| Exportación     | Responsabilidad                                                                 |
-| --------------- | ------------------------------------------------------------------------------- |
-| AppointmentCard | Resumen compartido por los tres roles; no amplía los datos recibidos de la API. |
-
-### AppointmentCard
-
-```ts
-export function AppointmentCard({
-  appointment: a,
-  onPress,
-}: {
-  appointment: Appointment;
-  onPress: () => void;
-});
-```
-
-- @param props Turno autorizado y callback que abre su detalle.
-- @returns Un objetivo táctil con fecha, estado, vehículo y total condicionado a permisos.
-
-## src/components/organisms/AppointmentClientFilter.tsx
-
-Selector administrativo de titular; no se ofrece a otros roles.
-
-[Abrir fuente](../src/components/organisms/AppointmentClientFilter.tsx)
-
-| Exportación             | Responsabilidad                                                 |
-| ----------------------- | --------------------------------------------------------------- |
-| AppointmentClientFilter | Selector administrativo de titular; no se ofrece a otros roles. |
-
-### AppointmentClientFilter
-
-```ts
-export function AppointmentClientFilter({ m }: { m: ReturnType<typeof useAppointments> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentClientFilter con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentDialogs.tsx
-
-Confirmaciones, cobro y comprobante histórico sin exponer datos de otros turnos.
-
-[Abrir fuente](../src/components/organisms/AppointmentDialogs.tsx)
-
-| Exportación        | Responsabilidad                                                                  |
-| ------------------ | -------------------------------------------------------------------------------- |
-| AppointmentDialogs | Confirmaciones, cobro y comprobante histórico sin exponer datos de otros turnos. |
-
-### AppointmentDialogs
-
-```ts
-export function AppointmentDialogs({
-  manager: m,
-}: {
-  manager: ReturnType<typeof useAppointmentDetail>;
-});
-```
-
-- @param props - Propiedades tipadas: manager.
-- @returns Vista de AppointmentDialogs con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentEmployeeFilter.tsx
-
-Selector administrativo de empleado para restringir la consulta de turnos.
-
-[Abrir fuente](../src/components/organisms/AppointmentEmployeeFilter.tsx)
-
-| Exportación               | Responsabilidad                                                            |
-| ------------------------- | -------------------------------------------------------------------------- |
-| AppointmentEmployeeFilter | Selector administrativo de empleado para restringir la consulta de turnos. |
-
-### AppointmentEmployeeFilter
-
-```ts
-export function AppointmentEmployeeFilter({ m }: { m: ReturnType<typeof useAppointments> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentEmployeeFilter con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentFilters.tsx
-
-Filtros por experiencia; cliente no puede seleccionar titulares ajenos.
-
-[Abrir fuente](../src/components/organisms/AppointmentFilters.tsx)
-
-| Exportación        | Responsabilidad                                                         |
-| ------------------ | ----------------------------------------------------------------------- |
-| AppointmentFilters | Filtros por experiencia; cliente no puede seleccionar titulares ajenos. |
-
-### AppointmentFilters
-
-```ts
-export function AppointmentFilters({
-  manager: m,
-}: {
-  manager: ReturnType<typeof useAppointments>;
-});
-```
-
-- @param props - Propiedades tipadas: manager.
-- @returns Vista de AppointmentFilters con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentInformation.tsx
-
-Presenta el contrato del lavado sin modificar la reserva.
-
-[Abrir fuente](../src/components/organisms/AppointmentInformation.tsx)
-
-| Exportación            | Responsabilidad                                           |
-| ---------------------- | --------------------------------------------------------- |
-| AppointmentInformation | Presenta el contrato del lavado sin modificar la reserva. |
-
-### AppointmentInformation
-
-```ts
-export function AppointmentInformation({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentInformation con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentList.tsx
-
-Compone la página actual y distingue carga, error y ausencia de turnos.
-
-[Abrir fuente](../src/components/organisms/AppointmentList.tsx)
-
-| Exportación     | Responsabilidad                                                         |
-| --------------- | ----------------------------------------------------------------------- |
-| AppointmentList | Compone la página actual y distingue carga, error y ausencia de turnos. |
-
-### AppointmentList
-
-```ts
-export function AppointmentList({ m }: { m: ReturnType<typeof useAppointments> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentList con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentNotes.tsx
-
-Lista observaciones de trabajo y conecta la carga de una nueva nota.
-
-[Abrir fuente](../src/components/organisms/AppointmentNotes.tsx)
-
-| Exportación      | Responsabilidad                                                      |
-| ---------------- | -------------------------------------------------------------------- |
-| AppointmentNotes | Lista observaciones de trabajo y conecta la carga de una nueva nota. |
-
-### AppointmentNotes
-
-```ts
-export function AppointmentNotes({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentNotes con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentPagination.tsx
-
-Adapta la paginación del recurso sin repetirla entre experiencias.
-
-[Abrir fuente](../src/components/organisms/AppointmentPagination.tsx)
-
-| Exportación           | Responsabilidad                                                    |
-| --------------------- | ------------------------------------------------------------------ |
-| AppointmentPagination | Adapta la paginación del recurso sin repetirla entre experiencias. |
-
-### AppointmentPagination
-
-```ts
-export function AppointmentPagination({
-  manager: m,
-}: {
-  manager: ReturnType<typeof useAppointments>;
-});
-```
-
-- @param props Administrador de consulta y página actual.
-- @returns Controles cuando existe respuesta; omite contenido mientras no hay datos.
-
-## src/components/organisms/AppointmentPaymentAction.tsx
-
-Ofrece registrar cobro solo con las capacidades vigentes.
-
-[Abrir fuente](../src/components/organisms/AppointmentPaymentAction.tsx)
-
-| Exportación              | Responsabilidad                                           |
-| ------------------------ | --------------------------------------------------------- |
-| AppointmentPaymentAction | Ofrece registrar cobro solo con las capacidades vigentes. |
-
-### AppointmentPaymentAction
-
-```ts
-export function AppointmentPaymentAction({
-  m,
-}: {
-  m: ReturnType<typeof useAppointmentDetail>;
-});
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentPaymentAction con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentPaymentDialog.tsx
-
-Recoge importe, medio y referencia para registrar un cobro idempotente.
-
-[Abrir fuente](../src/components/organisms/AppointmentPaymentDialog.tsx)
-
-| Exportación              | Responsabilidad                                                         |
-| ------------------------ | ----------------------------------------------------------------------- |
-| AppointmentPaymentDialog | Recoge importe, medio y referencia para registrar un cobro idempotente. |
-
-### AppointmentPaymentDialog
-
-```ts
-export function AppointmentPaymentDialog({
-  m,
-}: {
-  m: ReturnType<typeof useAppointmentDetail>;
-});
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentPaymentDialog con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentPayments.tsx
-
-Muestra cobros registrados y saldo de la proyección autorizada.
-
-[Abrir fuente](../src/components/organisms/AppointmentPayments.tsx)
-
-| Exportación         | Responsabilidad                                                 |
-| ------------------- | --------------------------------------------------------------- |
-| AppointmentPayments | Muestra cobros registrados y saldo de la proyección autorizada. |
-
-### AppointmentPayments
-
-```ts
-export function AppointmentPayments({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentPayments con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentReceiptDialog.tsx
-
-Presenta el comprobante histórico; no constituye factura fiscal.
-
-[Abrir fuente](../src/components/organisms/AppointmentReceiptDialog.tsx)
-
-| Exportación              | Responsabilidad                                                  |
-| ------------------------ | ---------------------------------------------------------------- |
-| AppointmentReceiptDialog | Presenta el comprobante histórico; no constituye factura fiscal. |
-
-### AppointmentReceiptDialog
-
-```ts
-export function AppointmentReceiptDialog({
-  m,
-}: {
-  m: ReturnType<typeof useAppointmentDetail>;
-});
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentReceiptDialog con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentResults.tsx
-
-Contenido de listado separado del ciclo de actualización de la pantalla.
-
-[Abrir fuente](../src/components/organisms/AppointmentResults.tsx)
-
-| Exportación        | Responsabilidad                                                          |
-| ------------------ | ------------------------------------------------------------------------ |
-| AppointmentResults | Contenido de listado separado del ciclo de actualización de la pantalla. |
-
-### AppointmentResults
-
-```ts
-export function AppointmentResults({
-  manager: m,
-}: {
-  manager: ReturnType<typeof useAppointments>;
-});
-```
-
-- @param props Recurso y filtros correspondientes al rol autenticado.
-- @returns Encabezado, filtros y lista paginada con acceso a una nueva reserva.
-
-## src/components/organisms/AppointmentStatusEditor.tsx
-
-Confirma reservas antiguas que quedaron pendientes antes de la confirmación automática.
-
-[Abrir fuente](../src/components/organisms/AppointmentStatusEditor.tsx)
-
-| Exportación             | Responsabilidad                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------- |
-| AppointmentStatusEditor | Confirma reservas antiguas que quedaron pendientes antes de la confirmación automática. |
-
-### AppointmentStatusEditor
-
-```ts
-export function AppointmentStatusEditor({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props - Gestor del detalle y su acción de confirmación.
-- @returns Botón de confirmación administrativa.
-
-## src/components/organisms/AppointmentStatusFilter.tsx
-
-Filtra la consulta por estado sin cambiar ningún turno.
-
-[Abrir fuente](../src/components/organisms/AppointmentStatusFilter.tsx)
-
-| Exportación             | Responsabilidad                                         |
-| ----------------------- | ------------------------------------------------------- |
-| AppointmentStatusFilter | Filtra la consulta por estado sin cambiar ningún turno. |
-
-### AppointmentStatusFilter
-
-```ts
-export function AppointmentStatusFilter({ m }: { m: ReturnType<typeof useAppointments> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de AppointmentStatusFilter con el contrato de propiedades declarado.
-
-## src/components/organisms/AppointmentVehicleAttachment.tsx
-
-El cliente completa el vehículo de su turno confirmado, con la categoría que eligió al reservar.
-
-[Abrir fuente](../src/components/organisms/AppointmentVehicleAttachment.tsx)
-
-| Exportación                  | Responsabilidad                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------ |
-| AppointmentVehicleAttachment | El cliente completa el vehículo de su turno confirmado, con la categoría que eligió al reservar. |
-
-### AppointmentVehicleAttachment
-
-```ts
-export function AppointmentVehicleAttachment({
-  appointment,
-  refresh,
-}: {
-  appointment: Appointment;
-  refresh: () => Promise<void>;
-});
-```
-
-- @param props Turno propio y recarga del detalle después de vincular el vehículo.
-- @returns Formulario exclusivo del cliente y opción de usar un vehículo propio existente.
-
-## src/components/organisms/AppointmentVehicleDetail.tsx
-
-Conserva la descripción del cliente junto al turno, separada de los servicios cotizados.
-
-[Abrir fuente](../src/components/organisms/AppointmentVehicleDetail.tsx)
-
-| Exportación              | Responsabilidad                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| AppointmentVehicleDetail | Conserva la descripción del cliente junto al turno, separada de los servicios cotizados. |
-
-### AppointmentVehicleDetail
-
-```ts
-export function AppointmentVehicleDetail({
-  m,
-}: {
-  m: ReturnType<typeof useAppointmentDetail>;
-});
-```
-
-- @param props - Gestor del detalle y sesión autorizada.
-- @returns Descripción editable por el cliente antes de empezar el lavado.
-
-## src/components/organisms/AppointmentWashReport.tsx
-
-Detalle del parte con acciones para el responsable, la administración o el titular.
-
-[Abrir fuente](../src/components/organisms/AppointmentWashReport.tsx)
-
-| Exportación           | Responsabilidad                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| AppointmentWashReport | Detalle del parte con acciones para el responsable, la administración o el titular. |
-
-### AppointmentWashReport
-
-```ts
-export function AppointmentWashReport({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props - Detalle del turno y acciones según el rol.
-- @returns Parte visible y acciones para la etapa actual.
-
-## src/components/organisms/AppointmentWashReview.tsx
-
-La decisión siempre identifica el parte revisado para evitar aprobar un envío posterior.
-
-[Abrir fuente](../src/components/organisms/AppointmentWashReview.tsx)
-
-| Exportación           | Responsabilidad                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| AppointmentWashReview | La decisión siempre identifica el parte revisado para evitar aprobar un envío posterior. |
-
-### AppointmentWashReview
-
-```ts
-export function AppointmentWashReview({
-  m,
-  submissionId,
-}: {
-  m: ReturnType<typeof useAppointmentDetail>;
-  submissionId: string;
-});
-```
-
-- @param props - Gestor del turno e identificador del parte inspeccionado.
-- @returns Controles para aprobar o devolver el lavado.
-
-## src/components/organisms/AppointmentWashSubmit.tsx
-
-El responsable explica qué hizo y deja el turno listo para una inspección.
-
-[Abrir fuente](../src/components/organisms/AppointmentWashSubmit.tsx)
-
-| Exportación           | Responsabilidad                                                            |
-| --------------------- | -------------------------------------------------------------------------- |
-| AppointmentWashSubmit | El responsable explica qué hizo y deja el turno listo para una inspección. |
-
-### AppointmentWashSubmit
-
-```ts
-export function AppointmentWashSubmit({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props - Gestor del turno que recibe el parte.
-- @returns Formulario para describir el trabajo.
-
-## src/components/organisms/BookingClientField.tsx
-
-Selecciona titular para una reserva asistida por administración.
-
-[Abrir fuente](../src/components/organisms/BookingClientField.tsx)
-
-| Exportación        | Responsabilidad                                                  |
-| ------------------ | ---------------------------------------------------------------- |
-| BookingClientField | Selecciona titular para una reserva asistida por administración. |
-
-### BookingClientField
-
-```ts
-export function BookingClientField({ b }: { b: ReturnType<typeof useBooking> });
-```
-
-- @param props - Propiedades tipadas: b.
-- @returns Vista de BookingClientField con el contrato de propiedades declarado.
-
-## src/components/organisms/BookingInvitation.tsx
-
-Composición de la acción principal del cliente, sin información comercial fija.
-
-[Abrir fuente](../src/components/organisms/BookingInvitation.tsx)
+[Abrir fuente](../src/components/organisms/BarraLateralNavegacion.tsx)
 
 | Exportación       | Responsabilidad                                                                 |
 | ----------------- | ------------------------------------------------------------------------------- |
-| BookingInvitation | Composición de la acción principal del cliente, sin información comercial fija. |
+| SidebarNavigation | Selección de destinos basada en rol y ruta, sin estado de navegación duplicado. |
 
-### BookingInvitation
-
-```ts
-export function BookingInvitation();
-```
-
-- @returns Acceso al flujo real de reserva e ilustración cuando hay ancho suficiente.
-
-## src/components/organisms/BookingInvitationCopy.tsx
-
-Contenido editorial de la portada de reserva, independiente de navegación e ilustración.
-
-[Abrir fuente](../src/components/organisms/BookingInvitationCopy.tsx)
-
-| Exportación           | Responsabilidad                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| BookingInvitationCopy | Contenido editorial de la portada de reserva, independiente de navegación e ilustración. |
-
-### BookingInvitationCopy
+### SidebarNavigation
 
 ```ts
-export function BookingInvitationCopy();
+export function SidebarNavigation();
 ```
 
-- @returns Jerarquía de texto con contraste sobre el fondo oscuro.
+- @returns Destinos de la sesión actual o ningún contenido mientras no haya usuario.
 
-## src/components/organisms/BookingSchedule.tsx
+## src/components/organisms/BienvenidaPanel.tsx
 
-Ofrece calendario y rueda sobre una sola cotización vigente.
+Presentación inicial del producto.
 
-[Abrir fuente](../src/components/organisms/BookingSchedule.tsx)
+[Abrir fuente](../src/components/organisms/BienvenidaPanel.tsx)
 
-| Exportación     | Responsabilidad                                              |
-| --------------- | ------------------------------------------------------------ |
-| BookingSchedule | Ofrece calendario y rueda sobre una sola cotización vigente. |
+| Exportación  | Responsabilidad                    |
+| ------------ | ---------------------------------- |
+| WelcomePanel | Presentación inicial del producto. |
 
-### BookingSchedule
+### WelcomePanel
 
 ```ts
-export function BookingSchedule({
-  b,
-  onSave,
-}: {
-  b: ReturnType<typeof useBooking>;
-  onSave: () => void;
-});
+export function WelcomePanel({ state, onRetry }: { state: HealthState; onRetry: () => void });
 ```
 
-- @param props Estado coordinado de la reserva.
-- @returns Segundo paso con horarios libres y explicación de atención.
+- @param props Estado de red y callback de reintento.
+- @returns Bienvenida y tarjeta de horario/conectividad.
 
-## src/components/organisms/BookingScheduleSave.tsx
-
-Agrega al resumen únicamente la hora elegida y todavía ofrecida por el servidor.
-
-[Abrir fuente](../src/components/organisms/BookingScheduleSave.tsx)
-
-| Exportación         | Responsabilidad                                                                  |
-| ------------------- | -------------------------------------------------------------------------------- |
-| BookingScheduleSave | Agrega al resumen únicamente la hora elegida y todavía ofrecida por el servidor. |
-
-### BookingScheduleSave
-
-```ts
-export function BookingScheduleSave({
-  b,
-  onSave,
-}: {
-  b: ReturnType<typeof useBooking>;
-  onSave: () => void;
-});
-```
-
-- @param props Estado vigente y acción de guardado/navegación al resumen.
-- @returns Guardar después de elegir una hora, o el aviso de guardado pendiente de reserva.
-
-## src/components/organisms/BookingServicesField.tsx
-
-Ofrece un lavado base y adicionales separados para el tipo cotizado.
-
-[Abrir fuente](../src/components/organisms/BookingServicesField.tsx)
-
-| Exportación          | Responsabilidad                                                      |
-| -------------------- | -------------------------------------------------------------------- |
-| BookingServicesField | Ofrece un lavado base y adicionales separados para el tipo cotizado. |
-
-### BookingServicesField
-
-```ts
-export function BookingServicesField({ b }: { b: Booking });
-```
-
-- @param props Estado de servicios y tipo seleccionados.
-- @returns Los selectores que corresponden a la categoría.
-
-## src/components/organisms/BookingSummary.tsx
-
-Confirma únicamente una cotización y un horario que siguen vigentes.
-
-[Abrir fuente](../src/components/organisms/BookingSummary.tsx)
-
-| Exportación    | Responsabilidad                                                      |
-| -------------- | -------------------------------------------------------------------- |
-| BookingSummary | Confirma únicamente una cotización y un horario que siguen vigentes. |
-
-### BookingSummary
-
-```ts
-export function BookingSummary({ b }: { b: ReturnType<typeof useBooking> });
-```
-
-- @param props Estado de la reserva, sin calcular importes fuera del servidor.
-- @returns Resumen visible antes de reservar y siguiente paso explicado.
-
-## src/components/organisms/BookingSummarySchedule.tsx
-
-Identifica el horario guardado; nunca anuncia que ya existe un turno antes de confirmar.
-
-[Abrir fuente](../src/components/organisms/BookingSummarySchedule.tsx)
-
-| Exportación            | Responsabilidad                                                                          |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| BookingSummarySchedule | Identifica el horario guardado; nunca anuncia que ya existe un turno antes de confirmar. |
-
-### BookingSummarySchedule
-
-```ts
-export function BookingSummarySchedule({ b }: { b: ReturnType<typeof useBooking> });
-```
-
-- @param props Borrador, hora guardada y última disponibilidad del servidor.
-- @returns Estado accesible del horario que se enviará al confirmar la reserva.
-
-## src/components/organisms/BookingTypeField.tsx
-
-Solicita solo la categoría que determina la cotización.
-
-[Abrir fuente](../src/components/organisms/BookingTypeField.tsx)
-
-| Exportación      | Responsabilidad                                         |
-| ---------------- | ------------------------------------------------------- |
-| BookingTypeField | Solicita solo la categoría que determina la cotización. |
-
-### BookingTypeField
-
-```ts
-export function BookingTypeField({ b }: { b: ReturnType<typeof useBooking> });
-```
-
-- @param props Tipos activos y estado del formulario.
-- @returns Selector de categoría sin patente ni datos del vehículo.
-
-## src/components/organisms/CancellationNoticeCard.tsx
+## src/components/organisms/CancelacionAvisoTarjeta.tsx
 
 Cancelación del equipo con contexto, motivo completo y dos acciones inequívocas.
 
-[Abrir fuente](../src/components/organisms/CancellationNoticeCard.tsx)
+[Abrir fuente](../src/components/organisms/CancelacionAvisoTarjeta.tsx)
 
 | Exportación            | Responsabilidad                                                                  |
 | ---------------------- | -------------------------------------------------------------------------------- |
@@ -3541,11 +2864,11 @@ export function CancellationNoticeCard({
 - @param props Aviso propio, estado ocupado y confirmación persistente de lectura.
 - @returns Tarjeta accesible; abrir el detalle no descarta el aviso.
 
-## src/components/organisms/ClientCancellationNotices.tsx
+## src/components/organisms/ClienteCancelacionAvisos.tsx
 
 Avisos visibles en Inicio hasta que el cliente confirme haberlos leído.
 
-[Abrir fuente](../src/components/organisms/ClientCancellationNotices.tsx)
+[Abrir fuente](../src/components/organisms/ClienteCancelacionAvisos.tsx)
 
 | Exportación               | Responsabilidad                                                         |
 | ------------------------- | ----------------------------------------------------------------------- |
@@ -3564,11 +2887,40 @@ export function ClientCancellationNotices({
 - @param props Consulta propia y acción persistente de lectura.
 - @returns Cancelaciones con motivo o un error recuperable, sin confundir fallo con lista vacía.
 
-## src/components/organisms/ClientQuickActions.tsx
+## src/components/organisms/ClienteMensajeTarjeta.tsx
+
+Muestra la conversación y, en devoluciones, el responsable y su descripción histórica.
+
+[Abrir fuente](../src/components/organisms/ClienteMensajeTarjeta.tsx)
+
+| Exportación         | Responsabilidad                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| CustomerMessageCard | Muestra la conversación y, en devoluciones, el responsable y su descripción histórica. |
+
+### CustomerMessageCard
+
+```ts
+export function CustomerMessageCard({
+  item,
+  admin,
+  busy,
+  reply,
+}: {
+  item: CustomerMessage;
+  admin: boolean;
+  busy: boolean;
+  reply: (id: string, text: string) => Promise<void>;
+});
+```
+
+- @param props - Mensaje, rol y acción de respuesta.
+- @returns Tarjeta con contexto del reclamo o devolución.
+
+## src/components/organisms/ClienteRapidoAcciones.tsx
 
 Tareas de preparación antes de reservar; no duplica consultas del catálogo.
 
-[Abrir fuente](../src/components/organisms/ClientQuickActions.tsx)
+[Abrir fuente](../src/components/organisms/ClienteRapidoAcciones.tsx)
 
 | Exportación        | Responsabilidad                                                             |
 | ------------------ | --------------------------------------------------------------------------- |
@@ -3582,11 +2934,11 @@ export function ClientQuickActions();
 
 - @returns Accesos a los vehículos propios y al catálogo vigente.
 
-## src/components/organisms/ClientVisitHeader.tsx
+## src/components/organisms/ClienteVisitaCabecera.tsx
 
 Limpieza confirmada del inicio propio sin cancelar las visitas del cliente.
 
-[Abrir fuente](../src/components/organisms/ClientVisitHeader.tsx)
+[Abrir fuente](../src/components/organisms/ClienteVisitaCabecera.tsx)
 
 | Exportación       | Responsabilidad                                                             |
 | ----------------- | --------------------------------------------------------------------------- |
@@ -3601,11 +2953,11 @@ export function ClientVisitHeader({ home: h }: { home: ReturnType<typeof useHome
 - @param props Recurso y acción persistente de la pantalla principal.
 - @returns Título con tacho pequeño y explicación de la confirmación.
 
-## src/components/organisms/ClientVisitList.tsx
+## src/components/organisms/ClienteVisitaLista.tsx
 
 Visitas autorizadas, con carga/error separados del estado vacío.
 
-[Abrir fuente](../src/components/organisms/ClientVisitList.tsx)
+[Abrir fuente](../src/components/organisms/ClienteVisitaLista.tsx)
 
 | Exportación     | Responsabilidad                                                  |
 | --------------- | ---------------------------------------------------------------- |
@@ -3620,11 +2972,11 @@ export function ClientVisitList({ home: h }: { home: ReturnType<typeof useHome> 
 - @param props Recurso del inicio y selección cronológica de hasta tres turnos.
 - @returns Lista navegable; un error de red nunca se presenta como ausencia de reservas.
 
-## src/components/organisms/CollectionState.tsx
+## src/components/organisms/ColeccionEstado.tsx
 
 Estados consistentes de lista: carga inicial, error recuperable y vacío.
 
-[Abrir fuente](../src/components/organisms/CollectionState.tsx)
+[Abrir fuente](../src/components/organisms/ColeccionEstado.tsx)
 
 | Exportación     | Responsabilidad                                                          |
 | --------------- | ------------------------------------------------------------------------ |
@@ -3652,106 +3004,96 @@ export function CollectionState({
 - @param props - Propiedades tipadas: loading, error, empty, emptyTitle, onRetry, children.
 - @returns Vista de CollectionState con el contrato de propiedades declarado.
 
-## src/components/organisms/CustomerMessageCard.tsx
+## src/components/organisms/ContrasenaRestablecerFormulario.tsx
 
-Muestra la conversación y, en devoluciones, el responsable y su descripción histórica.
+Campos de confirmación separados de la navegación y del enlace privado.
 
-[Abrir fuente](../src/components/organisms/CustomerMessageCard.tsx)
+[Abrir fuente](../src/components/organisms/ContrasenaRestablecerFormulario.tsx)
 
-| Exportación         | Responsabilidad                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| CustomerMessageCard | Muestra la conversación y, en devoluciones, el responsable y su descripción histórica. |
+| Exportación       | Responsabilidad                                                         |
+| ----------------- | ----------------------------------------------------------------------- |
+| PasswordResetForm | Campos de confirmación separados de la navegación y del enlace privado. |
 
-### CustomerMessageCard
+### PasswordResetForm
 
 ```ts
-export function CustomerMessageCard({
-  item,
-  admin,
+export function PasswordResetForm({
+  submit,
   busy,
-  reply,
 }: {
-  item: CustomerMessage;
-  admin: boolean;
+  submit: (values: Record<string, string>) => Promise<void>;
   busy: boolean;
-  reply: (id: string, text: string) => Promise<void>;
 });
 ```
 
-- @param props - Mensaje, rol y acción de respuesta.
-- @returns Tarjeta con contexto del reclamo o devolución.
+- @param props - Estado de envío y acción validada por el hook.
+- @returns Formulario de nueva contraseña sin HTTP propio.
 
-## src/components/organisms/DashboardHeading.tsx
+## src/components/organisms/DesplazamientoSuperficie.tsx
 
-Presentación del tablero y su acción prioritaria de ingreso presencial.
+Superficie acotada que mantiene los controles fuera del contenido desplazable.
 
-[Abrir fuente](../src/components/organisms/DashboardHeading.tsx)
+[Abrir fuente](../src/components/organisms/DesplazamientoSuperficie.tsx)
 
-| Exportación      | Responsabilidad                                                         |
-| ---------------- | ----------------------------------------------------------------------- |
-| DashboardHeading | Presentación del tablero y su acción prioritaria de ingreso presencial. |
+| Exportación   | Responsabilidad                                                                |
+| ------------- | ------------------------------------------------------------------------------ |
+| ScrollSurface | Superficie acotada que mantiene los controles fuera del contenido desplazable. |
 
-### DashboardHeading
-
-```ts
-export function DashboardHeading();
-```
-
-- @returns Saludo de la sesión y acceso al registro rápido de autos sin turno.
-
-## src/components/organisms/DashboardIndicators.tsx
-
-Métricas diarias y pendientes desde hoy; un recurso no disponible muestra un guion.
-
-[Abrir fuente](../src/components/organisms/DashboardIndicators.tsx)
-
-| Exportación         | Responsabilidad                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| DashboardIndicators | Métricas diarias y pendientes desde hoy; un recurso no disponible muestra un guion. |
-
-### DashboardIndicators
+### ScrollSurface
 
 ```ts
-export function DashboardIndicators({
-  report,
-  pending,
-}: {
-  report: ReturnType<typeof useDashboard>['report'];
-  pending: ReturnType<typeof useDashboard>['pending'];
-});
+export function ScrollSurface({
+  scrollRequest,
+  ...props
+}: ComponentProps<typeof ScrollView> & { scrollRequest?: ScrollRequest | undefined });
 ```
 
-- @param props Resumen diario y página de pendientes, consultados independientemente.
-- @returns Tres indicadores sin tendencias inventadas ni ceros de reemplazo.
+- @param props Propiedades del contenido desplazable, incluidos recarga y estilos.
+- @returns Una única región de scroll y botones flotantes comunes a todos los roles.
 
-## src/components/organisms/DashboardPending.tsx
+## src/components/organisms/DialogoCerrarSesion.tsx
 
-Turnos por atender del negocio; un fallo de consulta no se anuncia como lista vacía.
+La cuenta permanece abierta hasta confirmar; cancelar o cerrar el diálogo no revoca la sesión.
 
-[Abrir fuente](../src/components/organisms/DashboardPending.tsx)
+[Abrir fuente](../src/components/organisms/DialogoCerrarSesion.tsx)
 
-| Exportación      | Responsabilidad                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| DashboardPending | Turnos por atender del negocio; un fallo de consulta no se anuncia como lista vacía. |
+| Exportación   | Responsabilidad                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| SignOutDialog | La cuenta permanece abierta hasta confirmar; cancelar o cerrar el diálogo no revoca la sesión. |
 
-### DashboardPending
+### SignOutDialog
 
 ```ts
-export function DashboardPending({
-  resource: r,
-}: {
-  resource: ReturnType<typeof useDashboard>['pending'];
-});
+export function SignOutDialog({ exit }: { exit: ReturnType<typeof useSignOutConfirmation> });
 ```
 
-- @param props Recurso paginado de pendientes.
-- @returns Encabezado y resultados con enlace a la gestión completa.
+- @param props Estado y comandos de salida; compartidos por todos los roles y plataformas.
+- @returns Confirmación accesible con acción de salida, cancelación y errores de almacenamiento.
 
-## src/components/organisms/EmployeeAppointmentResults.tsx
+## src/components/organisms/EmpleadoTrabajoAccion.tsx
+
+Inicia el lavado; la finalización se compone por separado con el parte y el saldo.
+
+[Abrir fuente](../src/components/organisms/EmpleadoTrabajoAccion.tsx)
+
+| Exportación        | Responsabilidad                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| EmployeeWorkAction | Inicia el lavado; la finalización se compone por separado con el parte y el saldo. |
+
+### EmployeeWorkAction
+
+```ts
+export function EmployeeWorkAction({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props m contiene el comando y estado ocupado; AppointmentActions comprueba la visibilidad por rol/asignación.
+- @returns Botón Comenzar lavado; la API vuelve a validar responsable, vehículo y transición.
+
+## src/components/organisms/EmpleadoTurnoResultados.tsx
 
 Filtros y resultados compartidos por agenda e historial del equipo.
 
-[Abrir fuente](../src/components/organisms/EmployeeAppointmentResults.tsx)
+[Abrir fuente](../src/components/organisms/EmpleadoTurnoResultados.tsx)
 
 | Exportación                | Responsabilidad                                                     |
 | -------------------------- | ------------------------------------------------------------------- |
@@ -3770,49 +3112,11 @@ export function EmployeeAppointmentResults({
 - @param props Recurso operativo compartido por el equipo; un fallo del resumen no oculta sus turnos.
 - @returns Lista paginada con filtros y estados de red visibles.
 
-## src/components/organisms/EmployeePaidFinish.tsx
-
-El cobro completo habilita el cierre directo, conservando descripción y responsable.
-
-[Abrir fuente](../src/components/organisms/EmployeePaidFinish.tsx)
-
-| Exportación        | Responsabilidad                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| EmployeePaidFinish | El cobro completo habilita el cierre directo, conservando descripción y responsable. |
-
-### EmployeePaidFinish
-
-```ts
-export function EmployeePaidFinish({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props Detalle del turno con saldo y permisos vigentes.
-- @returns Formulario de finalización o explicación del saldo requerido.
-
-## src/components/organisms/EmployeeWorkAction.tsx
-
-Inicia el lavado; la finalización se compone por separado con el parte y el saldo.
-
-[Abrir fuente](../src/components/organisms/EmployeeWorkAction.tsx)
-
-| Exportación        | Responsabilidad                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| EmployeeWorkAction | Inicia el lavado; la finalización se compone por separado con el parte y el saldo. |
-
-### EmployeeWorkAction
-
-```ts
-export function EmployeeWorkAction({ m }: { m: ReturnType<typeof useAppointmentDetail> });
-```
-
-- @param props m contiene el comando y estado ocupado; AppointmentActions comprueba la visibilidad por rol/asignación.
-- @returns Botón Comenzar lavado; la API vuelve a validar responsable, vehículo y transición.
-
-## src/components/organisms/EntityForm.tsx
+## src/components/organisms/EntidadFormulario.tsx
 
 Formulario RHF + Zod con errores por campo y callback sin HTTP propio.
 
-[Abrir fuente](../src/components/organisms/EntityForm.tsx)
+[Abrir fuente](../src/components/organisms/EntidadFormulario.tsx)
 
 | Exportación | Responsabilidad                                                        |
 | ----------- | ---------------------------------------------------------------------- |
@@ -3839,11 +3143,265 @@ export function EntityForm({
 - @param props - Propiedades tipadas: fields, initialValues, onSubmit, busy, submitLabel.
 - @returns Vista de EntityForm con el contrato de propiedades declarado.
 
-## src/components/organisms/ModalContent.tsx
+## src/components/organisms/EspacioTrabajoBarraLateral.tsx
+
+Estructura lateral independiente del catálogo de destinos y de su selección.
+
+[Abrir fuente](../src/components/organisms/EspacioTrabajoBarraLateral.tsx)
+
+| Exportación      | Responsabilidad                                                              |
+| ---------------- | ---------------------------------------------------------------------------- |
+| WorkspaceSidebar | Estructura lateral independiente del catálogo de destinos y de su selección. |
+
+### WorkspaceSidebar
+
+```ts
+export function WorkspaceSidebar();
+```
+
+- @returns Marca, navegación y sesión sobre una superficie de alto contraste.
+
+## src/components/organisms/EspacioTrabajoCabecera.tsx
+
+Cabecera visual común; su área interactiva conserva su propio estado de menú.
+
+[Abrir fuente](../src/components/organisms/EspacioTrabajoCabecera.tsx)
+
+| Exportación     | Responsabilidad                                                               |
+| --------------- | ----------------------------------------------------------------------------- |
+| WorkspaceHeader | Cabecera visual común; su área interactiva conserva su propio estado de menú. |
+
+### WorkspaceHeader
+
+```ts
+export function WorkspaceHeader({ wide }: { wide: boolean });
+```
+
+- @param props Indica si la navegación lateral ya está visible.
+- @returns Marca o contexto del rol, sin duplicar cabeceras del navegador.
+
+## src/components/organisms/EspacioTrabajoCabeceraAcciones.tsx
+
+Área de interacción de cabecera, separada del posicionamiento visual.
+
+[Abrir fuente](../src/components/organisms/EspacioTrabajoCabeceraAcciones.tsx)
+
+| Exportación            | Responsabilidad                                                       |
+| ---------------------- | --------------------------------------------------------------------- |
+| WorkspaceHeaderActions | Área de interacción de cabecera, separada del posicionamiento visual. |
+
+### WorkspaceHeaderActions
+
+```ts
+export function WorkspaceHeaderActions({ wide }: { wide: boolean });
+```
+
+- @param props Indica si el escritorio ya dispone de una barra lateral.
+- @returns Identidad en escritorio o acceso al menú administrativo en móvil.
+
+## src/components/organisms/EspacioTrabajoMarco.tsx
+
+Estructura común independiente del contenido y de las consultas de cada pantalla.
+
+[Abrir fuente](../src/components/organisms/EspacioTrabajoMarco.tsx)
+
+| Exportación    | Responsabilidad                                                                   |
+| -------------- | --------------------------------------------------------------------------------- |
+| WorkspaceFrame | Estructura común independiente del contenido y de las consultas de cada pantalla. |
+
+### WorkspaceFrame
+
+```ts
+export function WorkspaceFrame({ children }: PropsWithChildren);
+```
+
+- @param props Contenido desplazable que la pantalla entrega al marco.
+- @returns Navegación adaptada al ancho; los invitados conservan un acceso limpio.
+
+## src/components/organisms/FinalizarLavadoCobrado.tsx
+
+El cobro completo habilita el cierre directo, conservando descripción y responsable.
+
+[Abrir fuente](../src/components/organisms/FinalizarLavadoCobrado.tsx)
+
+| Exportación        | Responsabilidad                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| EmployeePaidFinish | El cobro completo habilita el cierre directo, conservando descripción y responsable. |
+
+### EmployeePaidFinish
+
+```ts
+export function EmployeePaidFinish({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props Detalle del turno con saldo y permisos vigentes.
+- @returns Formulario de finalización o explicación del saldo requerido.
+
+## src/components/organisms/FormularioIngreso.tsx
+
+Valida email y contraseña y delega el acceso en useSignIn.
+
+[Abrir fuente](../src/components/organisms/FormularioIngreso.tsx)
+
+| Exportación | Responsabilidad                                            |
+| ----------- | ---------------------------------------------------------- |
+| SignInForm  | Valida email y contraseña y delega el acceso en useSignIn. |
+
+### SignInForm
+
+```ts
+export function SignInForm({ login }: { login: ReturnType<typeof useSignIn> });
+```
+
+- @param props - Propiedades tipadas: login.
+- @returns Vista de SignInForm con el contrato de propiedades declarado.
+
+## src/components/organisms/HorariosSelector.tsx
+
+Horarios y total provienen del backend; no calcula precios en el cliente.
+
+[Abrir fuente](../src/components/organisms/HorariosSelector.tsx)
+
+| Exportación      | Responsabilidad                                                           |
+| ---------------- | ------------------------------------------------------------------------- |
+| ScheduleSelector | Horarios y total provienen del backend; no calcula precios en el cliente. |
+
+### ScheduleSelector
+
+```ts
+export function ScheduleSelector({ booking: b }: { booking: ReturnType<typeof useBooking> });
+```
+
+- @param props - Propiedades tipadas: booking.
+- @returns Vista de ScheduleSelector con el contrato de propiedades declarado.
+
+## src/components/organisms/InformeResumen.tsx
+
+Compone indicadores, ingresos semanales y servicios desde un único reporte.
+
+[Abrir fuente](../src/components/organisms/InformeResumen.tsx)
+
+| Exportación   | Responsabilidad                                                             |
+| ------------- | --------------------------------------------------------------------------- |
+| ReportSummary | Compone indicadores, ingresos semanales y servicios desde un único reporte. |
+
+### ReportSummary
+
+```ts
+export function ReportSummary({ report }: { report: Report });
+```
+
+- @param props Reporte autorizado del período solicitado.
+- @returns Resumen contable y operativo, sin recalcular ni inferir cifras en la UI.
+
+## src/components/organisms/IngresoSinTurnoConfirmacion.tsx
+
+Distingue la estimación de disponibilidad del turno ya guardado.
+
+[Abrir fuente](../src/components/organisms/IngresoSinTurnoConfirmacion.tsx)
+
+| Exportación        | Responsabilidad                                                  |
+| ------------------ | ---------------------------------------------------------------- |
+| WalkInConfirmation | Distingue la estimación de disponibilidad del turno ya guardado. |
+
+### WalkInConfirmation
+
+```ts
+export function WalkInConfirmation({ m }: { m: ReturnType<typeof useWalkIn> });
+```
+
+- @param props Estado del registro rápido.
+- @returns Resumen con importe real y acciones de confirmación o siguiente ingreso.
+
+## src/components/organisms/IngresoSinTurnoServicios.tsx
+
+Reutiliza reglas de lavado único y adicionales por categoría, con precios visibles.
+
+[Abrir fuente](../src/components/organisms/IngresoSinTurnoServicios.tsx)
+
+| Exportación    | Responsabilidad                                                                     |
+| -------------- | ----------------------------------------------------------------------------------- |
+| WalkInServices | Reutiliza reglas de lavado único y adicionales por categoría, con precios visibles. |
+
+### WalkInServices
+
+```ts
+export function WalkInServices({ m }: { m: ReturnType<typeof useWalkIn> });
+```
+
+- @param props Catálogo y selección del ingreso.
+- @returns Servicios base y extras separados.
+
+## src/components/organisms/IngresoSinTurnoVehiculo.tsx
+
+Solicita solo patente y categoría; los datos de contacto son opcionales.
+
+[Abrir fuente](../src/components/organisms/IngresoSinTurnoVehiculo.tsx)
+
+| Exportación   | Responsabilidad                                                          |
+| ------------- | ------------------------------------------------------------------------ |
+| WalkInVehicle | Solicita solo patente y categoría; los datos de contacto son opcionales. |
+
+### WalkInVehicle
+
+```ts
+export function WalkInVehicle({ m }: { m: ReturnType<typeof useWalkIn> });
+```
+
+- @param props Estado del ingreso presencial.
+- @returns Campos del auto con detalles adicionales plegables.
+
+## src/components/organisms/IngresosPorSemana.tsx
+
+Compara semanas con cifras recalculadas por el servidor, sin metas ficticias.
+
+[Abrir fuente](../src/components/organisms/IngresosPorSemana.tsx)
+
+| Exportación   | Responsabilidad                                                               |
+| ------------- | ----------------------------------------------------------------------------- |
+| RevenueByWeek | Compara semanas con cifras recalculadas por el servidor, sin metas ficticias. |
+
+### RevenueByWeek
+
+```ts
+export function RevenueByWeek({ report }: { report: Report });
+```
+
+- @param props Reporte del período elegido; la primera y última semana pueden ser parciales.
+- @returns Barras de ingresos agrupadas de lunes a domingo.
+
+## src/components/organisms/LavadoDevolucionFormulario.tsx
+
+Captura una devolución del titular después de que se confirma el trabajo.
+
+[Abrir fuente](../src/components/organisms/LavadoDevolucionFormulario.tsx)
+
+| Exportación      | Responsabilidad                                                           |
+| ---------------- | ------------------------------------------------------------------------- |
+| WashFeedbackForm | Captura una devolución del titular después de que se confirma el trabajo. |
+
+### WashFeedbackForm
+
+```ts
+export function WashFeedbackForm({
+  appointmentId,
+  sent,
+  refresh,
+}: {
+  appointmentId: string;
+  sent: boolean;
+  refresh: () => Promise<void>;
+});
+```
+
+- @param props - Identificador del turno, estado del envío y recarga.
+- @returns Formulario o confirmación de envío previo.
+
+## src/components/organisms/ModalContenido.tsx
 
 Panel desplazable; los controles flotantes quedan fuera para no tapar el formulario.
 
-[Abrir fuente](../src/components/organisms/ModalContent.tsx)
+[Abrir fuente](../src/components/organisms/ModalContenido.tsx)
 
 | Exportación  | Responsabilidad                                                                      |
 | ------------ | ------------------------------------------------------------------------------------ |
@@ -3899,11 +3457,11 @@ export function ModalPanel({
 - @param props Visibilidad, título, contenido y cierre accesible.
 - @returns Modal con acciones en el borde inferior seguro de la pantalla.
 
-## src/components/organisms/OAuthLinkForm.tsx
+## src/components/organisms/OauthEnlaceFormulario.tsx
 
 Confirma la contraseña local una sola vez antes de unir ambas formas de ingreso.
 
-[Abrir fuente](../src/components/organisms/OAuthLinkForm.tsx)
+[Abrir fuente](../src/components/organisms/OauthEnlaceFormulario.tsx)
 
 | Exportación   | Responsabilidad                                                                  |
 | ------------- | -------------------------------------------------------------------------------- |
@@ -3926,212 +3484,11 @@ export function OAuthLinkForm({
 - @param props - Propiedades tipadas: onSubmit, busy, error.
 - @returns Vista de OAuthLinkForm con el contrato de propiedades declarado.
 
-## src/components/organisms/PasswordResetForm.tsx
-
-Campos de confirmación separados de la navegación y del enlace privado.
-
-[Abrir fuente](../src/components/organisms/PasswordResetForm.tsx)
-
-| Exportación       | Responsabilidad                                                         |
-| ----------------- | ----------------------------------------------------------------------- |
-| PasswordResetForm | Campos de confirmación separados de la navegación y del enlace privado. |
-
-### PasswordResetForm
-
-```ts
-export function PasswordResetForm({
-  submit,
-  busy,
-}: {
-  submit: (values: Record<string, string>) => Promise<void>;
-  busy: boolean;
-});
-```
-
-- @param props - Estado de envío y acción validada por el hook.
-- @returns Formulario de nueva contraseña sin HTTP propio.
-
-## src/components/organisms/PendingAppointments.tsx
-
-Solicitudes pendientes del tablero y acceso a la gestión completa.
-
-[Abrir fuente](../src/components/organisms/PendingAppointments.tsx)
-
-| Exportación         | Responsabilidad                                                    |
-| ------------------- | ------------------------------------------------------------------ |
-| PendingAppointments | Solicitudes pendientes del tablero y acceso a la gestión completa. |
-
-### PendingAppointments
-
-```ts
-export function PendingAppointments({
-  items,
-  loading,
-}: {
-  items: Appointment[];
-  loading: boolean;
-});
-```
-
-- @param props - Propiedades tipadas: items, loading.
-- @returns Vista de PendingAppointments con el contrato de propiedades declarado.
-
-## src/components/organisms/PopularServices.tsx
-
-Presenta frecuencias reales de servicios en el período consultado.
-
-[Abrir fuente](../src/components/organisms/PopularServices.tsx)
-
-| Exportación     | Responsabilidad                                                    |
-| --------------- | ------------------------------------------------------------------ |
-| PopularServices | Presenta frecuencias reales de servicios en el período consultado. |
-
-### PopularServices
-
-```ts
-export function PopularServices({ report }: { report: Report });
-```
-
-- @param props - Propiedades tipadas: report.
-- @returns Vista de PopularServices con el contrato de propiedades declarado.
-
-## src/components/organisms/ProfileHeader.tsx
-
-Cabecera común de Cliente, Empleado y Administrador con salida en la esquina superior derecha.
-
-[Abrir fuente](../src/components/organisms/ProfileHeader.tsx)
-
-| Exportación   | Responsabilidad                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| ProfileHeader | Cabecera común de Cliente, Empleado y Administrador con salida en la esquina superior derecha. |
-
-### ProfileHeader
-
-```ts
-export function ProfileHeader();
-```
-
-- @returns Título, botón accesible de puerta con flecha y diálogo de confirmación sin modificar formularios.
-
-## src/components/organisms/ProfileIdentity.tsx
-
-Identifica la sesión propia con nombre, email y avatar opcional.
-
-[Abrir fuente](../src/components/organisms/ProfileIdentity.tsx)
-
-| Exportación     | Responsabilidad                                                  |
-| --------------- | ---------------------------------------------------------------- |
-| ProfileIdentity | Identifica la sesión propia con nombre, email y avatar opcional. |
-
-### ProfileIdentity
-
-```ts
-export function ProfileIdentity({ p }: { p: ReturnType<typeof useProfile> });
-```
-
-- @param props - Propiedades tipadas: p.
-- @returns Vista de ProfileIdentity con el contrato de propiedades declarado.
-
-## src/components/organisms/ProfilePasswordForm.tsx
-
-Confirma la contraseña actual y solicita la nueva al servidor.
-
-[Abrir fuente](../src/components/organisms/ProfilePasswordForm.tsx)
-
-| Exportación         | Responsabilidad                                                |
-| ------------------- | -------------------------------------------------------------- |
-| ProfilePasswordForm | Confirma la contraseña actual y solicita la nueva al servidor. |
-
-### ProfilePasswordForm
-
-```ts
-export function ProfilePasswordForm({ p }: { p: ReturnType<typeof useProfile> });
-```
-
-- @param props - Propiedades tipadas: p.
-- @returns Vista de ProfilePasswordForm con el contrato de propiedades declarado.
-
-## src/components/organisms/RecoveryScreen.tsx
-
-Mantiene legibles los formularios de acceso en teléfono y escritorio.
-
-[Abrir fuente](../src/components/organisms/RecoveryScreen.tsx)
-
-| Exportación    | Responsabilidad                                                       |
-| -------------- | --------------------------------------------------------------------- |
-| RecoveryScreen | Mantiene legibles los formularios de acceso en teléfono y escritorio. |
-
-### RecoveryScreen
-
-```ts
-export function RecoveryScreen({ children }: PropsWithChildren);
-```
-
-- @param props - Contenido de recuperación o restablecimiento.
-- @returns Pantalla con controles flotantes y columna centrada.
-
-## src/components/organisms/ReportSummary.tsx
-
-Compone indicadores, ingresos semanales y servicios desde un único reporte.
-
-[Abrir fuente](../src/components/organisms/ReportSummary.tsx)
-
-| Exportación   | Responsabilidad                                                             |
-| ------------- | --------------------------------------------------------------------------- |
-| ReportSummary | Compone indicadores, ingresos semanales y servicios desde un único reporte. |
-
-### ReportSummary
-
-```ts
-export function ReportSummary({ report }: { report: Report });
-```
-
-- @param props Reporte autorizado del período solicitado.
-- @returns Resumen contable y operativo, sin recalcular ni inferir cifras en la UI.
-
-## src/components/organisms/RevenueByWeek.tsx
-
-Compara semanas con cifras recalculadas por el servidor, sin metas ficticias.
-
-[Abrir fuente](../src/components/organisms/RevenueByWeek.tsx)
-
-| Exportación   | Responsabilidad                                                               |
-| ------------- | ----------------------------------------------------------------------------- |
-| RevenueByWeek | Compara semanas con cifras recalculadas por el servidor, sin metas ficticias. |
-
-### RevenueByWeek
-
-```ts
-export function RevenueByWeek({ report }: { report: Report });
-```
-
-- @param props Reporte del período elegido; la primera y última semana pueden ser parciales.
-- @returns Barras de ingresos agrupadas de lunes a domingo.
-
-## src/components/organisms/ScheduleSelector.tsx
-
-Horarios y total provienen del backend; no calcula precios en el cliente.
-
-[Abrir fuente](../src/components/organisms/ScheduleSelector.tsx)
-
-| Exportación      | Responsabilidad                                                           |
-| ---------------- | ------------------------------------------------------------------------- |
-| ScheduleSelector | Horarios y total provienen del backend; no calcula precios en el cliente. |
-
-### ScheduleSelector
-
-```ts
-export function ScheduleSelector({ booking: b }: { booking: ReturnType<typeof useBooking> });
-```
-
-- @param props - Propiedades tipadas: booking.
-- @returns Vista de ScheduleSelector con el contrato de propiedades declarado.
-
-## src/components/organisms/Screen.tsx
+## src/components/organisms/Pantalla.tsx
 
 Marco de todos los roles con controles flotantes y actualización al regresar.
 
-[Abrir fuente](../src/components/organisms/Screen.tsx)
+[Abrir fuente](../src/components/organisms/Pantalla.tsx)
 
 | Exportación | Responsabilidad                                                               |
 | ----------- | ----------------------------------------------------------------------------- |
@@ -4160,11 +3517,11 @@ export function Screen({
 - @param props Contenido, recarga manual y sondeo visible opcional de agendas.
 - @returns Pantalla segura con ancho legible y una sola región desplazable.
 
-## src/components/organisms/ScreenContent.tsx
+## src/components/organisms/PantallaContenido.tsx
 
 Contenido común con espacio reservado para los controles flotantes.
 
-[Abrir fuente](../src/components/organisms/ScreenContent.tsx)
+[Abrir fuente](../src/components/organisms/PantallaContenido.tsx)
 
 | Exportación   | Responsabilidad                                                     |
 | ------------- | ------------------------------------------------------------------- |
@@ -4186,33 +3543,399 @@ export function ScreenContent({
 - @param props Contenido y recarga manual opcional de la pantalla.
 - @returns Una sola región de scroll dentro del marco del usuario.
 
-## src/components/organisms/ScrollSurface.tsx
+## src/components/organisms/PantallaRecuperacion.tsx
 
-Superficie acotada que mantiene los controles fuera del contenido desplazable.
+Mantiene legibles los formularios de acceso en teléfono y escritorio.
 
-[Abrir fuente](../src/components/organisms/ScrollSurface.tsx)
+[Abrir fuente](../src/components/organisms/PantallaRecuperacion.tsx)
 
-| Exportación   | Responsabilidad                                                                |
-| ------------- | ------------------------------------------------------------------------------ |
-| ScrollSurface | Superficie acotada que mantiene los controles fuera del contenido desplazable. |
+| Exportación    | Responsabilidad                                                       |
+| -------------- | --------------------------------------------------------------------- |
+| RecoveryScreen | Mantiene legibles los formularios de acceso en teléfono y escritorio. |
 
-### ScrollSurface
+### RecoveryScreen
 
 ```ts
-export function ScrollSurface({
-  scrollRequest,
-  ...props
-}: ComponentProps<typeof ScrollView> & { scrollRequest?: ScrollRequest | undefined });
+export function RecoveryScreen({ children }: PropsWithChildren);
 ```
 
-- @param props Propiedades del contenido desplazable, incluidos recarga y estilos.
-- @returns Una única región de scroll y botones flotantes comunes a todos los roles.
+- @param props - Contenido de recuperación o restablecimiento.
+- @returns Pantalla con controles flotantes y columna centrada.
 
-## src/components/organisms/ServiceCollection.tsx
+## src/components/organisms/PendientesTurnos.tsx
+
+Solicitudes pendientes del tablero y acceso a la gestión completa.
+
+[Abrir fuente](../src/components/organisms/PendientesTurnos.tsx)
+
+| Exportación         | Responsabilidad                                                    |
+| ------------------- | ------------------------------------------------------------------ |
+| PendingAppointments | Solicitudes pendientes del tablero y acceso a la gestión completa. |
+
+### PendingAppointments
+
+```ts
+export function PendingAppointments({
+  items,
+  loading,
+}: {
+  items: Appointment[];
+  loading: boolean;
+});
+```
+
+- @param props - Propiedades tipadas: items, loading.
+- @returns Vista de PendingAppointments con el contrato de propiedades declarado.
+
+## src/components/organisms/PerfilCabecera.tsx
+
+Cabecera común de Cliente, Empleado y Administrador con salida en la esquina superior derecha.
+
+[Abrir fuente](../src/components/organisms/PerfilCabecera.tsx)
+
+| Exportación   | Responsabilidad                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| ProfileHeader | Cabecera común de Cliente, Empleado y Administrador con salida en la esquina superior derecha. |
+
+### ProfileHeader
+
+```ts
+export function ProfileHeader();
+```
+
+- @returns Título, botón accesible de puerta con flecha y diálogo de confirmación sin modificar formularios.
+
+## src/components/organisms/PerfilContrasenaFormulario.tsx
+
+Confirma la contraseña actual y solicita la nueva al servidor.
+
+[Abrir fuente](../src/components/organisms/PerfilContrasenaFormulario.tsx)
+
+| Exportación         | Responsabilidad                                                |
+| ------------------- | -------------------------------------------------------------- |
+| ProfilePasswordForm | Confirma la contraseña actual y solicita la nueva al servidor. |
+
+### ProfilePasswordForm
+
+```ts
+export function ProfilePasswordForm({ p }: { p: ReturnType<typeof useProfile> });
+```
+
+- @param props - Propiedades tipadas: p.
+- @returns Vista de ProfilePasswordForm con el contrato de propiedades declarado.
+
+## src/components/organisms/PerfilIdentidad.tsx
+
+Identifica la sesión propia con nombre, email y avatar opcional.
+
+[Abrir fuente](../src/components/organisms/PerfilIdentidad.tsx)
+
+| Exportación     | Responsabilidad                                                  |
+| --------------- | ---------------------------------------------------------------- |
+| ProfileIdentity | Identifica la sesión propia con nombre, email y avatar opcional. |
+
+### ProfileIdentity
+
+```ts
+export function ProfileIdentity({ p }: { p: ReturnType<typeof useProfile> });
+```
+
+- @param props - Propiedades tipadas: p.
+- @returns Vista de ProfileIdentity con el contrato de propiedades declarado.
+
+## src/components/organisms/PresentacionIngreso.tsx
+
+Presentación de acceso que comparte la identidad del resto de la aplicación.
+
+[Abrir fuente](../src/components/organisms/PresentacionIngreso.tsx)
+
+| Exportación        | Responsabilidad                                                              |
+| ------------------ | ---------------------------------------------------------------------------- |
+| SignInPresentation | Presentación de acceso que comparte la identidad del resto de la aplicación. |
+
+### SignInPresentation
+
+```ts
+export function SignInPresentation();
+```
+
+- @returns Marca, promesa concreta y una ilustración vectorial sin recursos de terceros.
+
+## src/components/organisms/ReservaClienteCampo.tsx
+
+Selecciona titular para una reserva asistida por administración.
+
+[Abrir fuente](../src/components/organisms/ReservaClienteCampo.tsx)
+
+| Exportación        | Responsabilidad                                                  |
+| ------------------ | ---------------------------------------------------------------- |
+| BookingClientField | Selecciona titular para una reserva asistida por administración. |
+
+### BookingClientField
+
+```ts
+export function BookingClientField({ b }: { b: ReturnType<typeof useBooking> });
+```
+
+- @param props - Propiedades tipadas: b.
+- @returns Vista de BookingClientField con el contrato de propiedades declarado.
+
+## src/components/organisms/ReservaHorarios.tsx
+
+Ofrece calendario y rueda sobre una sola cotización vigente.
+
+[Abrir fuente](../src/components/organisms/ReservaHorarios.tsx)
+
+| Exportación     | Responsabilidad                                              |
+| --------------- | ------------------------------------------------------------ |
+| BookingSchedule | Ofrece calendario y rueda sobre una sola cotización vigente. |
+
+### BookingSchedule
+
+```ts
+export function BookingSchedule({
+  b,
+  onSave,
+}: {
+  b: ReturnType<typeof useBooking>;
+  onSave: () => void;
+});
+```
+
+- @param props Estado coordinado de la reserva.
+- @returns Segundo paso con horarios libres y explicación de atención.
+
+## src/components/organisms/ReservaHorariosGuardar.tsx
+
+Agrega al resumen únicamente la hora elegida y todavía ofrecida por el servidor.
+
+[Abrir fuente](../src/components/organisms/ReservaHorariosGuardar.tsx)
+
+| Exportación         | Responsabilidad                                                                  |
+| ------------------- | -------------------------------------------------------------------------------- |
+| BookingScheduleSave | Agrega al resumen únicamente la hora elegida y todavía ofrecida por el servidor. |
+
+### BookingScheduleSave
+
+```ts
+export function BookingScheduleSave({
+  b,
+  onSave,
+}: {
+  b: ReturnType<typeof useBooking>;
+  onSave: () => void;
+});
+```
+
+- @param props Estado vigente y acción de guardado/navegación al resumen.
+- @returns Guardar después de elegir una hora, o el aviso de guardado pendiente de reserva.
+
+## src/components/organisms/ReservaInvitacion.tsx
+
+Composición de la acción principal del cliente, sin información comercial fija.
+
+[Abrir fuente](../src/components/organisms/ReservaInvitacion.tsx)
+
+| Exportación       | Responsabilidad                                                                 |
+| ----------------- | ------------------------------------------------------------------------------- |
+| BookingInvitation | Composición de la acción principal del cliente, sin información comercial fija. |
+
+### BookingInvitation
+
+```ts
+export function BookingInvitation();
+```
+
+- @returns Acceso al flujo real de reserva e ilustración cuando hay ancho suficiente.
+
+## src/components/organisms/ReservaInvitacionCopiar.tsx
+
+Contenido editorial de la portada de reserva, independiente de navegación e ilustración.
+
+[Abrir fuente](../src/components/organisms/ReservaInvitacionCopiar.tsx)
+
+| Exportación           | Responsabilidad                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| BookingInvitationCopy | Contenido editorial de la portada de reserva, independiente de navegación e ilustración. |
+
+### BookingInvitationCopy
+
+```ts
+export function BookingInvitationCopy();
+```
+
+- @returns Jerarquía de texto con contraste sobre el fondo oscuro.
+
+## src/components/organisms/ReservaResumen.tsx
+
+Confirma únicamente una cotización y un horario que siguen vigentes.
+
+[Abrir fuente](../src/components/organisms/ReservaResumen.tsx)
+
+| Exportación    | Responsabilidad                                                      |
+| -------------- | -------------------------------------------------------------------- |
+| BookingSummary | Confirma únicamente una cotización y un horario que siguen vigentes. |
+
+### BookingSummary
+
+```ts
+export function BookingSummary({ b }: { b: ReturnType<typeof useBooking> });
+```
+
+- @param props Estado de la reserva, sin calcular importes fuera del servidor.
+- @returns Resumen visible antes de reservar y siguiente paso explicado.
+
+## src/components/organisms/ReservaResumenHorarios.tsx
+
+Identifica el horario guardado; nunca anuncia que ya existe un turno antes de confirmar.
+
+[Abrir fuente](../src/components/organisms/ReservaResumenHorarios.tsx)
+
+| Exportación            | Responsabilidad                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| BookingSummarySchedule | Identifica el horario guardado; nunca anuncia que ya existe un turno antes de confirmar. |
+
+### BookingSummarySchedule
+
+```ts
+export function BookingSummarySchedule({ b }: { b: ReturnType<typeof useBooking> });
+```
+
+- @param props Borrador, hora guardada y última disponibilidad del servidor.
+- @returns Estado accesible del horario que se enviará al confirmar la reserva.
+
+## src/components/organisms/ReservaServiciosCampo.tsx
+
+Ofrece un lavado base y adicionales separados para el tipo cotizado.
+
+[Abrir fuente](../src/components/organisms/ReservaServiciosCampo.tsx)
+
+| Exportación          | Responsabilidad                                                      |
+| -------------------- | -------------------------------------------------------------------- |
+| BookingServicesField | Ofrece un lavado base y adicionales separados para el tipo cotizado. |
+
+### BookingServicesField
+
+```ts
+export function BookingServicesField({ b }: { b: Booking });
+```
+
+- @param props Estado de servicios y tipo seleccionados.
+- @returns Los selectores que corresponden a la categoría.
+
+## src/components/organisms/ReservaTipoCampo.tsx
+
+Solicita solo la categoría que determina la cotización.
+
+[Abrir fuente](../src/components/organisms/ReservaTipoCampo.tsx)
+
+| Exportación      | Responsabilidad                                         |
+| ---------------- | ------------------------------------------------------- |
+| BookingTypeField | Solicita solo la categoría que determina la cotización. |
+
+### BookingTypeField
+
+```ts
+export function BookingTypeField({ b }: { b: ReturnType<typeof useBooking> });
+```
+
+- @param props Tipos activos y estado del formulario.
+- @returns Selector de categoría sin patente ni datos del vehículo.
+
+## src/components/organisms/ResumenEncabezado.tsx
+
+Presentación del tablero y su acción prioritaria de ingreso presencial.
+
+[Abrir fuente](../src/components/organisms/ResumenEncabezado.tsx)
+
+| Exportación      | Responsabilidad                                                         |
+| ---------------- | ----------------------------------------------------------------------- |
+| DashboardHeading | Presentación del tablero y su acción prioritaria de ingreso presencial. |
+
+### DashboardHeading
+
+```ts
+export function DashboardHeading();
+```
+
+- @returns Saludo de la sesión y acceso al registro rápido de autos sin turno.
+
+## src/components/organisms/ResumenIndicadores.tsx
+
+Métricas diarias y pendientes desde hoy; un recurso no disponible muestra un guion.
+
+[Abrir fuente](../src/components/organisms/ResumenIndicadores.tsx)
+
+| Exportación         | Responsabilidad                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| DashboardIndicators | Métricas diarias y pendientes desde hoy; un recurso no disponible muestra un guion. |
+
+### DashboardIndicators
+
+```ts
+export function DashboardIndicators({
+  report,
+  pending,
+}: {
+  report: ReturnType<typeof useDashboard>['report'];
+  pending: ReturnType<typeof useDashboard>['pending'];
+});
+```
+
+- @param props Resumen diario y página de pendientes, consultados independientemente.
+- @returns Tres indicadores sin tendencias inventadas ni ceros de reemplazo.
+
+## src/components/organisms/ResumenPendientes.tsx
+
+Turnos por atender del negocio; un fallo de consulta no se anuncia como lista vacía.
+
+[Abrir fuente](../src/components/organisms/ResumenPendientes.tsx)
+
+| Exportación      | Responsabilidad                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| DashboardPending | Turnos por atender del negocio; un fallo de consulta no se anuncia como lista vacía. |
+
+### DashboardPending
+
+```ts
+export function DashboardPending({
+  resource: r,
+}: {
+  resource: ReturnType<typeof useDashboard>['pending'];
+});
+```
+
+- @param props Recurso paginado de pendientes.
+- @returns Encabezado y resultados con enlace a la gestión completa.
+
+## src/components/organisms/SemanalActividad.tsx
+
+Muestra semanas del mes y demanda de servicios con actualización automática.
+
+[Abrir fuente](../src/components/organisms/SemanalActividad.tsx)
+
+| Exportación    | Responsabilidad                                                              |
+| -------------- | ---------------------------------------------------------------------------- |
+| WeeklyActivity | Muestra semanas del mes y demanda de servicios con actualización automática. |
+
+### WeeklyActivity
+
+```ts
+export function WeeklyActivity({
+  resource: r,
+}: {
+  resource: ReturnType<typeof useDashboard>['week'];
+});
+```
+
+- @param props Recurso contable del mes actual.
+- @returns Gráficos de barras y estado de consulta.
+
+## src/components/organisms/ServicioColeccion.tsx
 
 Cuadrícula de catálogo con acciones administrativas cuando están habilitadas.
 
-[Abrir fuente](../src/components/organisms/ServiceCollection.tsx)
+[Abrir fuente](../src/components/organisms/ServicioColeccion.tsx)
 
 | Exportación       | Responsabilidad                                                               |
 | ----------------- | ----------------------------------------------------------------------------- |
@@ -4235,30 +3958,11 @@ export function ServiceCollection({
 - @param props - Propiedades tipadas: c, admin, typeId.
 - @returns Vista de ServiceCollection con el contrato de propiedades declarado.
 
-## src/components/organisms/ServiceDeleteDialog.tsx
-
-Confirma la baja lógica del servicio preservando contratos anteriores.
-
-[Abrir fuente](../src/components/organisms/ServiceDeleteDialog.tsx)
-
-| Exportación         | Responsabilidad                                                        |
-| ------------------- | ---------------------------------------------------------------------- |
-| ServiceDeleteDialog | Confirma la baja lógica del servicio preservando contratos anteriores. |
-
-### ServiceDeleteDialog
-
-```ts
-export function ServiceDeleteDialog({ c }: { c: ReturnType<typeof useCatalog> });
-```
-
-- @param props - Propiedades tipadas: c.
-- @returns Vista de ServiceDeleteDialog con el contrato de propiedades declarado.
-
-## src/components/organisms/ServiceEditDialog.tsx
+## src/components/organisms/ServicioEditarDialogo.tsx
 
 Edita descripción y duración del servicio, separadas de sus precios.
 
-[Abrir fuente](../src/components/organisms/ServiceEditDialog.tsx)
+[Abrir fuente](../src/components/organisms/ServicioEditarDialogo.tsx)
 
 | Exportación       | Responsabilidad                                                      |
 | ----------------- | -------------------------------------------------------------------- |
@@ -4273,11 +3977,11 @@ export function ServiceEditDialog({ c }: { c: ReturnType<typeof useCatalog> });
 - @param props - Propiedades tipadas: c.
 - @returns Vista de ServiceEditDialog con el contrato de propiedades declarado.
 
-## src/components/organisms/ServiceEditors.tsx
+## src/components/organisms/ServicioEditores.tsx
 
 Edición de servicio, tarifa por tipo y confirmación de baja lógica.
 
-[Abrir fuente](../src/components/organisms/ServiceEditors.tsx)
+[Abrir fuente](../src/components/organisms/ServicioEditores.tsx)
 
 | Exportación    | Responsabilidad                                                     |
 | -------------- | ------------------------------------------------------------------- |
@@ -4292,11 +3996,30 @@ export function ServiceEditors({ catalog: c }: { catalog: ReturnType<typeof useC
 - @param props - Propiedades tipadas: catalog.
 - @returns Vista de ServiceEditors con el contrato de propiedades declarado.
 
-## src/components/organisms/ServicePriceDialog.tsx
+## src/components/organisms/ServicioEliminarDialogo.tsx
+
+Confirma la baja lógica del servicio preservando contratos anteriores.
+
+[Abrir fuente](../src/components/organisms/ServicioEliminarDialogo.tsx)
+
+| Exportación         | Responsabilidad                                                        |
+| ------------------- | ---------------------------------------------------------------------- |
+| ServiceDeleteDialog | Confirma la baja lógica del servicio preservando contratos anteriores. |
+
+### ServiceDeleteDialog
+
+```ts
+export function ServiceDeleteDialog({ c }: { c: ReturnType<typeof useCatalog> });
+```
+
+- @param props - Propiedades tipadas: c.
+- @returns Vista de ServiceDeleteDialog con el contrato de propiedades declarado.
+
+## src/components/organisms/ServicioPrecioDialogo.tsx
 
 Edita una tarifa para la pareja servicio/tipo de vehículo.
 
-[Abrir fuente](../src/components/organisms/ServicePriceDialog.tsx)
+[Abrir fuente](../src/components/organisms/ServicioPrecioDialogo.tsx)
 
 | Exportación        | Responsabilidad                                            |
 | ------------------ | ---------------------------------------------------------- |
@@ -4311,85 +4034,11 @@ export function ServicePriceDialog({ c }: { c: ReturnType<typeof useCatalog> });
 - @param props - Propiedades tipadas: c.
 - @returns Vista de ServicePriceDialog con el contrato de propiedades declarado.
 
-## src/components/organisms/SidebarNavigation.tsx
-
-Selección de destinos basada en rol y ruta, sin estado de navegación duplicado.
-
-[Abrir fuente](../src/components/organisms/SidebarNavigation.tsx)
-
-| Exportación       | Responsabilidad                                                                 |
-| ----------------- | ------------------------------------------------------------------------------- |
-| SidebarNavigation | Selección de destinos basada en rol y ruta, sin estado de navegación duplicado. |
-
-### SidebarNavigation
-
-```ts
-export function SidebarNavigation();
-```
-
-- @returns Destinos de la sesión actual o ningún contenido mientras no haya usuario.
-
-## src/components/organisms/SignInForm.tsx
-
-Valida email y contraseña y delega el acceso en useSignIn.
-
-[Abrir fuente](../src/components/organisms/SignInForm.tsx)
-
-| Exportación | Responsabilidad                                            |
-| ----------- | ---------------------------------------------------------- |
-| SignInForm  | Valida email y contraseña y delega el acceso en useSignIn. |
-
-### SignInForm
-
-```ts
-export function SignInForm({ login }: { login: ReturnType<typeof useSignIn> });
-```
-
-- @param props - Propiedades tipadas: login.
-- @returns Vista de SignInForm con el contrato de propiedades declarado.
-
-## src/components/organisms/SignInPresentation.tsx
-
-Presentación de acceso que comparte la identidad del resto de la aplicación.
-
-[Abrir fuente](../src/components/organisms/SignInPresentation.tsx)
-
-| Exportación        | Responsabilidad                                                              |
-| ------------------ | ---------------------------------------------------------------------------- |
-| SignInPresentation | Presentación de acceso que comparte la identidad del resto de la aplicación. |
-
-### SignInPresentation
-
-```ts
-export function SignInPresentation();
-```
-
-- @returns Marca, promesa concreta y una ilustración vectorial sin recursos de terceros.
-
-## src/components/organisms/SignOutDialog.tsx
-
-La cuenta permanece abierta hasta confirmar; cancelar o cerrar el diálogo no revoca la sesión.
-
-[Abrir fuente](../src/components/organisms/SignOutDialog.tsx)
-
-| Exportación   | Responsabilidad                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| SignOutDialog | La cuenta permanece abierta hasta confirmar; cancelar o cerrar el diálogo no revoca la sesión. |
-
-### SignOutDialog
-
-```ts
-export function SignOutDialog({ exit }: { exit: ReturnType<typeof useSignOutConfirmation> });
-```
-
-- @param props Estado y comandos de salida; compartidos por todos los roles y plataformas.
-- @returns Confirmación accesible con acción de salida, cancelación y errores de almacenamiento.
-
-## src/components/organisms/SocialLoginButton.tsx
+## src/components/organisms/SocialIngresoBoton.tsx
 
 Botón OAuth de un proveedor configurado, con su propia solicitud PKCE.
 
-[Abrir fuente](../src/components/organisms/SocialLoginButton.tsx)
+[Abrir fuente](../src/components/organisms/SocialIngresoBoton.tsx)
 
 | Exportación       | Responsabilidad                                                        |
 | ----------------- | ---------------------------------------------------------------------- |
@@ -4404,11 +4053,11 @@ export function SocialLoginButton({ provider }: { provider: keyof typeof labels 
 - @param props - Propiedades tipadas: provider.
 - @returns Vista de SocialLoginButton con el contrato de propiedades declarado.
 
-## src/components/organisms/SocialLogins.tsx
+## src/components/organisms/SocialIngresos.tsx
 
 Muestra proveedores y deshabilita los que el negocio todavía no configuró.
 
-[Abrir fuente](../src/components/organisms/SocialLogins.tsx)
+[Abrir fuente](../src/components/organisms/SocialIngresos.tsx)
 
 | Exportación  | Responsabilidad                                                            |
 | ------------ | -------------------------------------------------------------------------- |
@@ -4422,11 +4071,563 @@ export function SocialLogins();
 
 - @returns Vista de SocialLogins con el contrato de propiedades declarado.
 
-## src/components/organisms/UserCollection.tsx
+## src/components/organisms/SolicitadosServicios.tsx
+
+Presenta frecuencias reales de servicios en el período consultado.
+
+[Abrir fuente](../src/components/organisms/SolicitadosServicios.tsx)
+
+| Exportación     | Responsabilidad                                                    |
+| --------------- | ------------------------------------------------------------------ |
+| PopularServices | Presenta frecuencias reales de servicios en el período consultado. |
+
+### PopularServices
+
+```ts
+export function PopularServices({ report }: { report: Report });
+```
+
+- @param props - Propiedades tipadas: report.
+- @returns Vista de PopularServices con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoAcciones.tsx
+
+Acciones del rol visible; el servidor vuelve a validarlas con propiedad/asignación.
+
+[Abrir fuente](../src/components/organisms/TurnoAcciones.tsx)
+
+| Exportación        | Responsabilidad                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| AppointmentActions | Acciones del rol visible; el servidor vuelve a validarlas con propiedad/asignación. |
+
+### AppointmentActions
+
+```ts
+export function AppointmentActions({
+  manager: m,
+}: {
+  manager: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props - Propiedades tipadas: manager.
+- @returns Vista de AppointmentActions con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoAgendaPredefinidos.tsx
+
+Accesos de una pulsación que aplican un conjunto coherente de filtros.
+
+[Abrir fuente](../src/components/organisms/TurnoAgendaPredefinidos.tsx)
+
+| Exportación              | Responsabilidad                                                        |
+| ------------------------ | ---------------------------------------------------------------------- |
+| AppointmentAgendaPresets | Accesos de una pulsación que aplican un conjunto coherente de filtros. |
+
+### AppointmentAgendaPresets
+
+```ts
+export function AppointmentAgendaPresets({ m }: { m: ReturnType<typeof useAppointments> });
+```
+
+- @param props Agenda del equipo o del administrador.
+- @returns Hoy, todas las fechas y las dos bandejas de administración.
+
+## src/components/organisms/TurnoAvanzadosFiltros.tsx
+
+Mantiene los filtros de administración disponibles sin ocultar los resultados.
+
+[Abrir fuente](../src/components/organisms/TurnoAvanzadosFiltros.tsx)
+
+| Exportación                | Responsabilidad                                                                |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| AppointmentAdvancedFilters | Mantiene los filtros de administración disponibles sin ocultar los resultados. |
+
+### AppointmentAdvancedFilters
+
+```ts
+export function AppointmentAdvancedFilters({ m }: { m: ReturnType<typeof useAppointments> });
+```
+
+- @param props Estado y operaciones de la agenda administrativa.
+- @returns Controles desplegables con cantidad de filtros activos.
+
+## src/components/organisms/TurnoCancelacionDialogo.tsx
+
+Solicita motivo y confirma la cancelación mediante el comando del turno.
+
+[Abrir fuente](../src/components/organisms/TurnoCancelacionDialogo.tsx)
+
+| Exportación                   | Responsabilidad                                                          |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| AppointmentCancellationDialog | Solicita motivo y confirma la cancelación mediante el comando del turno. |
+
+### AppointmentCancellationDialog
+
+```ts
+export function AppointmentCancellationDialog({
+  m,
+}: {
+  m: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentCancellationDialog con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoClienteFiltro.tsx
+
+Selector administrativo de titular; no se ofrece a otros roles.
+
+[Abrir fuente](../src/components/organisms/TurnoClienteFiltro.tsx)
+
+| Exportación             | Responsabilidad                                                 |
+| ----------------------- | --------------------------------------------------------------- |
+| AppointmentClientFilter | Selector administrativo de titular; no se ofrece a otros roles. |
+
+### AppointmentClientFilter
+
+```ts
+export function AppointmentClientFilter({ m }: { m: ReturnType<typeof useAppointments> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentClientFilter con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoCobroAccion.tsx
+
+Ofrece registrar cobro solo con las capacidades vigentes.
+
+[Abrir fuente](../src/components/organisms/TurnoCobroAccion.tsx)
+
+| Exportación              | Responsabilidad                                           |
+| ------------------------ | --------------------------------------------------------- |
+| AppointmentPaymentAction | Ofrece registrar cobro solo con las capacidades vigentes. |
+
+### AppointmentPaymentAction
+
+```ts
+export function AppointmentPaymentAction({
+  m,
+}: {
+  m: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentPaymentAction con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoCobroDialogo.tsx
+
+Recoge importe, medio y referencia para registrar un cobro idempotente.
+
+[Abrir fuente](../src/components/organisms/TurnoCobroDialogo.tsx)
+
+| Exportación              | Responsabilidad                                                         |
+| ------------------------ | ----------------------------------------------------------------------- |
+| AppointmentPaymentDialog | Recoge importe, medio y referencia para registrar un cobro idempotente. |
+
+### AppointmentPaymentDialog
+
+```ts
+export function AppointmentPaymentDialog({
+  m,
+}: {
+  m: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentPaymentDialog con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoCobros.tsx
+
+Muestra cobros registrados y saldo de la proyección autorizada.
+
+[Abrir fuente](../src/components/organisms/TurnoCobros.tsx)
+
+| Exportación         | Responsabilidad                                                 |
+| ------------------- | --------------------------------------------------------------- |
+| AppointmentPayments | Muestra cobros registrados y saldo de la proyección autorizada. |
+
+### AppointmentPayments
+
+```ts
+export function AppointmentPayments({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentPayments con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoComprobanteDialogo.tsx
+
+Presenta el comprobante histórico; no constituye factura fiscal.
+
+[Abrir fuente](../src/components/organisms/TurnoComprobanteDialogo.tsx)
+
+| Exportación              | Responsabilidad                                                  |
+| ------------------------ | ---------------------------------------------------------------- |
+| AppointmentReceiptDialog | Presenta el comprobante histórico; no constituye factura fiscal. |
+
+### AppointmentReceiptDialog
+
+```ts
+export function AppointmentReceiptDialog({
+  m,
+}: {
+  m: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentReceiptDialog con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoDialogos.tsx
+
+Confirmaciones, cobro y comprobante histórico sin exponer datos de otros turnos.
+
+[Abrir fuente](../src/components/organisms/TurnoDialogos.tsx)
+
+| Exportación        | Responsabilidad                                                                  |
+| ------------------ | -------------------------------------------------------------------------------- |
+| AppointmentDialogs | Confirmaciones, cobro y comprobante histórico sin exponer datos de otros turnos. |
+
+### AppointmentDialogs
+
+```ts
+export function AppointmentDialogs({
+  manager: m,
+}: {
+  manager: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props - Propiedades tipadas: manager.
+- @returns Vista de AppointmentDialogs con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoEmpleadoFiltro.tsx
+
+Selector administrativo de empleado para restringir la consulta de turnos.
+
+[Abrir fuente](../src/components/organisms/TurnoEmpleadoFiltro.tsx)
+
+| Exportación               | Responsabilidad                                                            |
+| ------------------------- | -------------------------------------------------------------------------- |
+| AppointmentEmployeeFilter | Selector administrativo de empleado para restringir la consulta de turnos. |
+
+### AppointmentEmployeeFilter
+
+```ts
+export function AppointmentEmployeeFilter({ m }: { m: ReturnType<typeof useAppointments> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentEmployeeFilter con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoEstadoEditor.tsx
+
+Confirma reservas antiguas que quedaron pendientes antes de la confirmación automática.
+
+[Abrir fuente](../src/components/organisms/TurnoEstadoEditor.tsx)
+
+| Exportación             | Responsabilidad                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| AppointmentStatusEditor | Confirma reservas antiguas que quedaron pendientes antes de la confirmación automática. |
+
+### AppointmentStatusEditor
+
+```ts
+export function AppointmentStatusEditor({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props - Gestor del detalle y su acción de confirmación.
+- @returns Botón de confirmación administrativa.
+
+## src/components/organisms/TurnoEstadoFiltro.tsx
+
+Filtra la consulta por estado sin cambiar ningún turno.
+
+[Abrir fuente](../src/components/organisms/TurnoEstadoFiltro.tsx)
+
+| Exportación             | Responsabilidad                                         |
+| ----------------------- | ------------------------------------------------------- |
+| AppointmentStatusFilter | Filtra la consulta por estado sin cambiar ningún turno. |
+
+### AppointmentStatusFilter
+
+```ts
+export function AppointmentStatusFilter({ m }: { m: ReturnType<typeof useAppointments> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentStatusFilter con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoFiltros.tsx
+
+Filtros por experiencia; cliente no puede seleccionar titulares ajenos.
+
+[Abrir fuente](../src/components/organisms/TurnoFiltros.tsx)
+
+| Exportación        | Responsabilidad                                                         |
+| ------------------ | ----------------------------------------------------------------------- |
+| AppointmentFilters | Filtros por experiencia; cliente no puede seleccionar titulares ajenos. |
+
+### AppointmentFilters
+
+```ts
+export function AppointmentFilters({
+  manager: m,
+}: {
+  manager: ReturnType<typeof useAppointments>;
+});
+```
+
+- @param props - Propiedades tipadas: manager.
+- @returns Vista de AppointmentFilters con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoInformacion.tsx
+
+Presenta el contrato del lavado sin modificar la reserva.
+
+[Abrir fuente](../src/components/organisms/TurnoInformacion.tsx)
+
+| Exportación            | Responsabilidad                                           |
+| ---------------------- | --------------------------------------------------------- |
+| AppointmentInformation | Presenta el contrato del lavado sin modificar la reserva. |
+
+### AppointmentInformation
+
+```ts
+export function AppointmentInformation({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentInformation con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoLavadoEnviar.tsx
+
+El responsable explica qué hizo y deja el turno listo para una inspección.
+
+[Abrir fuente](../src/components/organisms/TurnoLavadoEnviar.tsx)
+
+| Exportación           | Responsabilidad                                                            |
+| --------------------- | -------------------------------------------------------------------------- |
+| AppointmentWashSubmit | El responsable explica qué hizo y deja el turno listo para una inspección. |
+
+### AppointmentWashSubmit
+
+```ts
+export function AppointmentWashSubmit({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props - Gestor del turno que recibe el parte.
+- @returns Formulario para describir el trabajo.
+
+## src/components/organisms/TurnoLavadoInforme.tsx
+
+Detalle del parte con acciones para el responsable, la administración o el titular.
+
+[Abrir fuente](../src/components/organisms/TurnoLavadoInforme.tsx)
+
+| Exportación           | Responsabilidad                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| AppointmentWashReport | Detalle del parte con acciones para el responsable, la administración o el titular. |
+
+### AppointmentWashReport
+
+```ts
+export function AppointmentWashReport({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props - Detalle del turno y acciones según el rol.
+- @returns Parte visible y acciones para la etapa actual.
+
+## src/components/organisms/TurnoLavadoRevision.tsx
+
+La decisión siempre identifica el parte revisado para evitar aprobar un envío posterior.
+
+[Abrir fuente](../src/components/organisms/TurnoLavadoRevision.tsx)
+
+| Exportación           | Responsabilidad                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| AppointmentWashReview | La decisión siempre identifica el parte revisado para evitar aprobar un envío posterior. |
+
+### AppointmentWashReview
+
+```ts
+export function AppointmentWashReview({
+  m,
+  submissionId,
+}: {
+  m: ReturnType<typeof useAppointmentDetail>;
+  submissionId: string;
+});
+```
+
+- @param props - Gestor del turno e identificador del parte inspeccionado.
+- @returns Controles para aprobar o devolver el lavado.
+
+## src/components/organisms/TurnoLista.tsx
+
+Compone la página actual y distingue carga, error y ausencia de turnos.
+
+[Abrir fuente](../src/components/organisms/TurnoLista.tsx)
+
+| Exportación     | Responsabilidad                                                         |
+| --------------- | ----------------------------------------------------------------------- |
+| AppointmentList | Compone la página actual y distingue carga, error y ausencia de turnos. |
+
+### AppointmentList
+
+```ts
+export function AppointmentList({ m }: { m: ReturnType<typeof useAppointments> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentList con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoObservaciones.tsx
+
+Lista observaciones de trabajo y conecta la carga de una nueva nota.
+
+[Abrir fuente](../src/components/organisms/TurnoObservaciones.tsx)
+
+| Exportación      | Responsabilidad                                                      |
+| ---------------- | -------------------------------------------------------------------- |
+| AppointmentNotes | Lista observaciones de trabajo y conecta la carga de una nueva nota. |
+
+### AppointmentNotes
+
+```ts
+export function AppointmentNotes({ m }: { m: ReturnType<typeof useAppointmentDetail> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de AppointmentNotes con el contrato de propiedades declarado.
+
+## src/components/organisms/TurnoPaginacion.tsx
+
+Adapta la paginación del recurso sin repetirla entre experiencias.
+
+[Abrir fuente](../src/components/organisms/TurnoPaginacion.tsx)
+
+| Exportación           | Responsabilidad                                                    |
+| --------------------- | ------------------------------------------------------------------ |
+| AppointmentPagination | Adapta la paginación del recurso sin repetirla entre experiencias. |
+
+### AppointmentPagination
+
+```ts
+export function AppointmentPagination({
+  manager: m,
+}: {
+  manager: ReturnType<typeof useAppointments>;
+});
+```
+
+- @param props Administrador de consulta y página actual.
+- @returns Controles cuando existe respuesta; omite contenido mientras no hay datos.
+
+## src/components/organisms/TurnoResultados.tsx
+
+Contenido de listado separado del ciclo de actualización de la pantalla.
+
+[Abrir fuente](../src/components/organisms/TurnoResultados.tsx)
+
+| Exportación        | Responsabilidad                                                          |
+| ------------------ | ------------------------------------------------------------------------ |
+| AppointmentResults | Contenido de listado separado del ciclo de actualización de la pantalla. |
+
+### AppointmentResults
+
+```ts
+export function AppointmentResults({
+  manager: m,
+}: {
+  manager: ReturnType<typeof useAppointments>;
+});
+```
+
+- @param props Recurso y filtros correspondientes al rol autenticado.
+- @returns Encabezado, filtros y lista paginada con acceso a una nueva reserva.
+
+## src/components/organisms/TurnoTarjeta.tsx
+
+Resumen compartido por los tres roles; no amplía los datos recibidos de la API.
+
+[Abrir fuente](../src/components/organisms/TurnoTarjeta.tsx)
+
+| Exportación     | Responsabilidad                                                                 |
+| --------------- | ------------------------------------------------------------------------------- |
+| AppointmentCard | Resumen compartido por los tres roles; no amplía los datos recibidos de la API. |
+
+### AppointmentCard
+
+```ts
+export function AppointmentCard({
+  appointment: a,
+  onPress,
+}: {
+  appointment: Appointment;
+  onPress: () => void;
+});
+```
+
+- @param props Turno autorizado y callback que abre su detalle.
+- @returns Un objetivo táctil con fecha, estado, vehículo y total condicionado a permisos.
+
+## src/components/organisms/TurnoVehiculoDetalle.tsx
+
+Conserva la descripción del cliente junto al turno, separada de los servicios cotizados.
+
+[Abrir fuente](../src/components/organisms/TurnoVehiculoDetalle.tsx)
+
+| Exportación              | Responsabilidad                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| AppointmentVehicleDetail | Conserva la descripción del cliente junto al turno, separada de los servicios cotizados. |
+
+### AppointmentVehicleDetail
+
+```ts
+export function AppointmentVehicleDetail({
+  m,
+}: {
+  m: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props - Gestor del detalle y sesión autorizada.
+- @returns Descripción editable por el cliente antes de empezar el lavado.
+
+## src/components/organisms/TurnoVehiculoVinculacion.tsx
+
+El cliente completa el vehículo de su turno confirmado, con la categoría que eligió al reservar.
+
+[Abrir fuente](../src/components/organisms/TurnoVehiculoVinculacion.tsx)
+
+| Exportación                  | Responsabilidad                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| AppointmentVehicleAttachment | El cliente completa el vehículo de su turno confirmado, con la categoría que eligió al reservar. |
+
+### AppointmentVehicleAttachment
+
+```ts
+export function AppointmentVehicleAttachment({
+  appointment,
+  refresh,
+}: {
+  appointment: Appointment;
+  refresh: () => Promise<void>;
+});
+```
+
+- @param props Turno propio y recarga del detalle después de vincular el vehículo.
+- @returns Formulario exclusivo del cliente y opción de usar un vehículo propio existente.
+
+## src/components/organisms/UsuarioColeccion.tsx
 
 Presenta la página autorizada de usuarios y los estados de consulta.
 
-[Abrir fuente](../src/components/organisms/UserCollection.tsx)
+[Abrir fuente](../src/components/organisms/UsuarioColeccion.tsx)
 
 | Exportación    | Responsabilidad                                                      |
 | -------------- | -------------------------------------------------------------------- |
@@ -4441,30 +4642,11 @@ export function UserCollection({ m }: { m: ReturnType<typeof useUsers> });
 - @param props - Propiedades tipadas: m.
 - @returns Vista de UserCollection con el contrato de propiedades declarado.
 
-## src/components/organisms/UserDeleteDialog.tsx
-
-Confirma la baja lógica de una cuenta conservando su historial.
-
-[Abrir fuente](../src/components/organisms/UserDeleteDialog.tsx)
-
-| Exportación      | Responsabilidad                                                 |
-| ---------------- | --------------------------------------------------------------- |
-| UserDeleteDialog | Confirma la baja lógica de una cuenta conservando su historial. |
-
-### UserDeleteDialog
-
-```ts
-export function UserDeleteDialog({ m }: { m: ReturnType<typeof useUsers> });
-```
-
-- @param props - Propiedades tipadas: m.
-- @returns Vista de UserDeleteDialog con el contrato de propiedades declarado.
-
-## src/components/organisms/UserEditDialog.tsx
+## src/components/organisms/UsuarioEditarDialogo.tsx
 
 Comparte campos de creación y edición de cuentas administradas.
 
-[Abrir fuente](../src/components/organisms/UserEditDialog.tsx)
+[Abrir fuente](../src/components/organisms/UsuarioEditarDialogo.tsx)
 
 | Exportación    | Responsabilidad                                                 |
 | -------------- | --------------------------------------------------------------- |
@@ -4479,11 +4661,30 @@ export function UserEditDialog({ m }: { m: ReturnType<typeof useUsers> });
 - @param props - Propiedades tipadas: m.
 - @returns Vista de UserEditDialog con el contrato de propiedades declarado.
 
-## src/components/organisms/UserRoleFilter.tsx
+## src/components/organisms/UsuarioEliminarDialogo.tsx
+
+Confirma la baja lógica de una cuenta conservando su historial.
+
+[Abrir fuente](../src/components/organisms/UsuarioEliminarDialogo.tsx)
+
+| Exportación      | Responsabilidad                                                 |
+| ---------------- | --------------------------------------------------------------- |
+| UserDeleteDialog | Confirma la baja lógica de una cuenta conservando su historial. |
+
+### UserDeleteDialog
+
+```ts
+export function UserDeleteDialog({ m }: { m: ReturnType<typeof useUsers> });
+```
+
+- @param props - Propiedades tipadas: m.
+- @returns Vista de UserDeleteDialog con el contrato de propiedades declarado.
+
+## src/components/organisms/UsuarioRolFiltro.tsx
 
 Filtra cuentas por rol sin modificar sus permisos.
 
-[Abrir fuente](../src/components/organisms/UserRoleFilter.tsx)
+[Abrir fuente](../src/components/organisms/UsuarioRolFiltro.tsx)
 
 | Exportación    | Responsabilidad                                    |
 | -------------- | -------------------------------------------------- |
@@ -4498,11 +4699,11 @@ export function UserRoleFilter({ m }: { m: ReturnType<typeof useUsers> });
 - @param props - Propiedades tipadas: m.
 - @returns Vista de UserRoleFilter con el contrato de propiedades declarado.
 
-## src/components/organisms/UserTable.tsx
+## src/components/organisms/UsuarioTabla.tsx
 
 Usuarios como filas adaptables a tarjetas en teléfono.
 
-[Abrir fuente](../src/components/organisms/UserTable.tsx)
+[Abrir fuente](../src/components/organisms/UsuarioTabla.tsx)
 
 | Exportación | Responsabilidad                                        |
 | ----------- | ------------------------------------------------------ |
@@ -4525,11 +4726,11 @@ export function UserTable({
 - @param props - Propiedades tipadas: users, onEdit, onDelete.
 - @returns Vista de UserTable con el contrato de propiedades declarado.
 
-## src/components/organisms/VehicleCollection.tsx
+## src/components/organisms/VehiculoColeccion.tsx
 
 Cuadrícula de vehículos autorizados con edición y baja confirmada.
 
-[Abrir fuente](../src/components/organisms/VehicleCollection.tsx)
+[Abrir fuente](../src/components/organisms/VehiculoColeccion.tsx)
 
 | Exportación       | Responsabilidad                                                    |
 | ----------------- | ------------------------------------------------------------------ |
@@ -4544,30 +4745,11 @@ export function VehicleCollection({ m }: { m: ReturnType<typeof useVehicles> });
 - @param props - Propiedades tipadas: m.
 - @returns Vista de VehicleCollection con el contrato de propiedades declarado.
 
-## src/components/organisms/VehicleDeleteDialog.tsx
-
-Confirma la baja lógica; el servidor rechaza trabajos pendientes.
-
-[Abrir fuente](../src/components/organisms/VehicleDeleteDialog.tsx)
-
-| Exportación         | Responsabilidad                                                   |
-| ------------------- | ----------------------------------------------------------------- |
-| VehicleDeleteDialog | Confirma la baja lógica; el servidor rechaza trabajos pendientes. |
-
-### VehicleDeleteDialog
-
-```ts
-export function VehicleDeleteDialog({ manager }: { manager: ReturnType<typeof useVehicles> });
-```
-
-- @param props - Propiedades tipadas: manager.
-- @returns Vista de VehicleDeleteDialog con el contrato de propiedades declarado.
-
-## src/components/organisms/VehicleEditDialog.tsx
+## src/components/organisms/VehiculoEditarDialogo.tsx
 
 Formulario del vehículo con titular controlado por rol y servidor.
 
-[Abrir fuente](../src/components/organisms/VehicleEditDialog.tsx)
+[Abrir fuente](../src/components/organisms/VehiculoEditarDialogo.tsx)
 
 | Exportación       | Responsabilidad                                                    |
 | ----------------- | ------------------------------------------------------------------ |
@@ -4582,11 +4764,11 @@ export function VehicleEditDialog({ manager }: { manager: ReturnType<typeof useV
 - @param props - Propiedades tipadas: manager.
 - @returns Vista de VehicleEditDialog con el contrato de propiedades declarado.
 
-## src/components/organisms/VehicleEditor.tsx
+## src/components/organisms/VehiculoEditor.tsx
 
 Formularios y confirmación de baja con datos del vehículo seleccionado.
 
-[Abrir fuente](../src/components/organisms/VehicleEditor.tsx)
+[Abrir fuente](../src/components/organisms/VehiculoEditor.tsx)
 
 | Exportación   | Responsabilidad                                                         |
 | ------------- | ----------------------------------------------------------------------- |
@@ -4601,11 +4783,30 @@ export function VehicleEditor({ manager }: { manager: ReturnType<typeof useVehic
 - @param props - Propiedades tipadas: manager.
 - @returns Vista de VehicleEditor con el contrato de propiedades declarado.
 
-## src/components/organisms/VehicleTypeDialog.tsx
+## src/components/organisms/VehiculoEliminarDialogo.tsx
+
+Confirma la baja lógica; el servidor rechaza trabajos pendientes.
+
+[Abrir fuente](../src/components/organisms/VehiculoEliminarDialogo.tsx)
+
+| Exportación         | Responsabilidad                                                   |
+| ------------------- | ----------------------------------------------------------------- |
+| VehicleDeleteDialog | Confirma la baja lógica; el servidor rechaza trabajos pendientes. |
+
+### VehicleDeleteDialog
+
+```ts
+export function VehicleDeleteDialog({ manager }: { manager: ReturnType<typeof useVehicles> });
+```
+
+- @param props - Propiedades tipadas: manager.
+- @returns Vista de VehicleDeleteDialog con el contrato de propiedades declarado.
+
+## src/components/organisms/VehiculoTipoDialogo.tsx
 
 Formulario administrativo de categorías utilizadas por las tarifas.
 
-[Abrir fuente](../src/components/organisms/VehicleTypeDialog.tsx)
+[Abrir fuente](../src/components/organisms/VehiculoTipoDialogo.tsx)
 
 | Exportación       | Responsabilidad                                                     |
 | ----------------- | ------------------------------------------------------------------- |
@@ -4620,11 +4821,11 @@ export function VehicleTypeDialog({ m }: { m: ReturnType<typeof useVehicleTypes>
 - @param props - Propiedades tipadas: m.
 - @returns Vista de VehicleTypeDialog con el contrato de propiedades declarado.
 
-## src/components/organisms/VehicleTypeManager.tsx
+## src/components/organisms/VehiculoTipoGestor.tsx
 
 Categorías registradas y formularios administrativos sin exponer SQL ni identificadores técnicos.
 
-[Abrir fuente](../src/components/organisms/VehicleTypeManager.tsx)
+[Abrir fuente](../src/components/organisms/VehiculoTipoGestor.tsx)
 
 | Exportación        | Responsabilidad                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------- |
@@ -4639,349 +4840,52 @@ export function VehicleTypeManager({ onChanged }: { onChanged?: () => Promise<vo
 - @param props Recarga opcional de vehículos cuando se modifica el catálogo.
 - @returns Vista de VehicleTypeManager con el contrato de propiedades declarado.
 
-## src/components/organisms/WalkInConfirmation.tsx
-
-Distingue la estimación de disponibilidad del turno ya guardado.
-
-[Abrir fuente](../src/components/organisms/WalkInConfirmation.tsx)
-
-| Exportación        | Responsabilidad                                                  |
-| ------------------ | ---------------------------------------------------------------- |
-| WalkInConfirmation | Distingue la estimación de disponibilidad del turno ya guardado. |
-
-### WalkInConfirmation
-
-```ts
-export function WalkInConfirmation({ m }: { m: ReturnType<typeof useWalkIn> });
-```
-
-- @param props Estado del registro rápido.
-- @returns Resumen con importe real y acciones de confirmación o siguiente ingreso.
-
-## src/components/organisms/WalkInServices.tsx
-
-Reutiliza reglas de lavado único y adicionales por categoría, con precios visibles.
-
-[Abrir fuente](../src/components/organisms/WalkInServices.tsx)
-
-| Exportación    | Responsabilidad                                                                     |
-| -------------- | ----------------------------------------------------------------------------------- |
-| WalkInServices | Reutiliza reglas de lavado único y adicionales por categoría, con precios visibles. |
-
-### WalkInServices
-
-```ts
-export function WalkInServices({ m }: { m: ReturnType<typeof useWalkIn> });
-```
-
-- @param props Catálogo y selección del ingreso.
-- @returns Servicios base y extras separados.
-
-## src/components/organisms/WalkInVehicle.tsx
-
-Solicita solo patente y categoría; los datos de contacto son opcionales.
-
-[Abrir fuente](../src/components/organisms/WalkInVehicle.tsx)
-
-| Exportación   | Responsabilidad                                                          |
-| ------------- | ------------------------------------------------------------------------ |
-| WalkInVehicle | Solicita solo patente y categoría; los datos de contacto son opcionales. |
-
-### WalkInVehicle
-
-```ts
-export function WalkInVehicle({ m }: { m: ReturnType<typeof useWalkIn> });
-```
-
-- @param props Estado del ingreso presencial.
-- @returns Campos del auto con detalles adicionales plegables.
-
-## src/components/organisms/WashFeedbackForm.tsx
-
-Captura una devolución del titular después de que se confirma el trabajo.
-
-[Abrir fuente](../src/components/organisms/WashFeedbackForm.tsx)
-
-| Exportación      | Responsabilidad                                                           |
-| ---------------- | ------------------------------------------------------------------------- |
-| WashFeedbackForm | Captura una devolución del titular después de que se confirma el trabajo. |
-
-### WashFeedbackForm
-
-```ts
-export function WashFeedbackForm({
-  appointmentId,
-  sent,
-  refresh,
-}: {
-  appointmentId: string;
-  sent: boolean;
-  refresh: () => Promise<void>;
-});
-```
-
-- @param props - Identificador del turno, estado del envío y recarga.
-- @returns Formulario o confirmación de envío previo.
-
-## src/components/organisms/WeeklyActivity.tsx
-
-Muestra semanas del mes y demanda de servicios con actualización automática.
-
-[Abrir fuente](../src/components/organisms/WeeklyActivity.tsx)
-
-| Exportación    | Responsabilidad                                                              |
-| -------------- | ---------------------------------------------------------------------------- |
-| WeeklyActivity | Muestra semanas del mes y demanda de servicios con actualización automática. |
-
-### WeeklyActivity
-
-```ts
-export function WeeklyActivity({
-  resource: r,
-}: {
-  resource: ReturnType<typeof useDashboard>['week'];
-});
-```
-
-- @param props Recurso contable del mes actual.
-- @returns Gráficos de barras y estado de consulta.
-
-## src/components/organisms/WelcomePanel.tsx
-
-Presentación inicial del producto.
-
-[Abrir fuente](../src/components/organisms/WelcomePanel.tsx)
-
-| Exportación  | Responsabilidad                    |
-| ------------ | ---------------------------------- |
-| WelcomePanel | Presentación inicial del producto. |
-
-### WelcomePanel
-
-```ts
-export function WelcomePanel({ state, onRetry }: { state: HealthState; onRetry: () => void });
-```
-
-- @param props Estado de red y callback de reintento.
-- @returns Bienvenida y tarjeta de horario/conectividad.
-
-## src/components/organisms/WorkspaceFrame.tsx
-
-Estructura común independiente del contenido y de las consultas de cada pantalla.
-
-[Abrir fuente](../src/components/organisms/WorkspaceFrame.tsx)
-
-| Exportación    | Responsabilidad                                                                   |
-| -------------- | --------------------------------------------------------------------------------- |
-| WorkspaceFrame | Estructura común independiente del contenido y de las consultas de cada pantalla. |
-
-### WorkspaceFrame
-
-```ts
-export function WorkspaceFrame({ children }: PropsWithChildren);
-```
-
-- @param props Contenido desplazable que la pantalla entrega al marco.
-- @returns Navegación adaptada al ancho; los invitados conservan un acceso limpio.
-
-## src/components/organisms/WorkspaceHeader.tsx
-
-Cabecera visual común; su área interactiva conserva su propio estado de menú.
-
-[Abrir fuente](../src/components/organisms/WorkspaceHeader.tsx)
-
-| Exportación     | Responsabilidad                                                               |
-| --------------- | ----------------------------------------------------------------------------- |
-| WorkspaceHeader | Cabecera visual común; su área interactiva conserva su propio estado de menú. |
-
-### WorkspaceHeader
-
-```ts
-export function WorkspaceHeader({ wide }: { wide: boolean });
-```
-
-- @param props Indica si la navegación lateral ya está visible.
-- @returns Marca o contexto del rol, sin duplicar cabeceras del navegador.
-
-## src/components/organisms/WorkspaceHeaderActions.tsx
-
-Área de interacción de cabecera, separada del posicionamiento visual.
-
-[Abrir fuente](../src/components/organisms/WorkspaceHeaderActions.tsx)
-
-| Exportación            | Responsabilidad                                                       |
-| ---------------------- | --------------------------------------------------------------------- |
-| WorkspaceHeaderActions | Área de interacción de cabecera, separada del posicionamiento visual. |
-
-### WorkspaceHeaderActions
-
-```ts
-export function WorkspaceHeaderActions({ wide }: { wide: boolean });
-```
-
-- @param props Indica si el escritorio ya dispone de una barra lateral.
-- @returns Identidad en escritorio o acceso al menú administrativo en móvil.
-
-## src/components/organisms/WorkspaceSidebar.tsx
-
-Estructura lateral independiente del catálogo de destinos y de su selección.
-
-[Abrir fuente](../src/components/organisms/WorkspaceSidebar.tsx)
-
-| Exportación      | Responsabilidad                                                              |
-| ---------------- | ---------------------------------------------------------------------------- |
-| WorkspaceSidebar | Estructura lateral independiente del catálogo de destinos y de su selección. |
-
-### WorkspaceSidebar
-
-```ts
-export function WorkspaceSidebar();
-```
-
-- @returns Marca, navegación y sesión sobre una superficie de alto contraste.
-
-## src/constants/appointmentFields.ts
-
-Motivo obligatorio visible al cliente y conservado con la cancelación.
-
-[Abrir fuente](../src/constants/appointmentFields.ts)
-
-| Exportación           | Responsabilidad                                                        |
-| --------------------- | ---------------------------------------------------------------------- |
-| cancellationFields    | Motivo obligatorio visible al cliente y conservado con la cancelación. |
-| appointmentNoteFields | Observación del equipo, atribuida en el servidor a quien la escribe.   |
-
-## src/constants/authFields.ts
+## src/constants/camposAutenticacion.ts
 
 Campos de acceso sin selector de rol.
 
-[Abrir fuente](../src/constants/authFields.ts)
+[Abrir fuente](../src/constants/camposAutenticacion.ts)
 
 | Exportación    | Responsabilidad                                               |
 | -------------- | ------------------------------------------------------------- |
 | loginFields    | Campos de acceso sin selector de rol.                         |
 | registerFields | El registro público siempre crea Cliente; el rol no se envía. |
 
-## src/constants/business.ts
-
-Roles que puede emitir y validar el contrato del sistema.
-
-[Abrir fuente](../src/constants/business.ts)
-
-| Exportación        | Responsabilidad                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| ROLES              | Roles que puede emitir y validar el contrato del sistema.                            |
-| APPOINTMENT_STATUS | Estados persistidos del turno; los servicios controlan las transiciones autorizadas. |
-
-## src/constants/iconPaths.ts
-
-Trazos originales sobre una grilla de 24 unidades, compartidos por web y nativo.
-
-[Abrir fuente](../src/constants/iconPaths.ts)
-
-| Exportación | Responsabilidad                                                                  |
-| ----------- | -------------------------------------------------------------------------------- |
-| iconPaths   | Trazos originales sobre una grilla de 24 unidades, compartidos por web y nativo. |
-
-## src/constants/paymentFields.ts
+## src/constants/camposCobro.ts
 
 Un cobro se registra en centavos en la API; el formulario recibe pesos argentinos.
 
-[Abrir fuente](../src/constants/paymentFields.ts)
+[Abrir fuente](../src/constants/camposCobro.ts)
 
 | Exportación   | Responsabilidad                                                                    |
 | ------------- | ---------------------------------------------------------------------------------- |
 | paymentFields | Un cobro se registra en centavos en la API; el formulario recibe pesos argentinos. |
 
-## src/constants/profileFields.ts
-
-Campos editables del perfil; el rol y el correo no se incluyen.
-
-[Abrir fuente](../src/constants/profileFields.ts)
-
-| Exportación   | Responsabilidad                                                 |
-| ------------- | --------------------------------------------------------------- |
-| profileFields | Campos editables del perfil; el rol y el correo no se incluyen. |
-
-## src/constants/recoveryFields.ts
-
-Solicitud sin campos de rol, retorno ni información privada adicional.
-
-[Abrir fuente](../src/constants/recoveryFields.ts)
-
-| Exportación    | Responsabilidad                                                          |
-| -------------- | ------------------------------------------------------------------------ |
-| recoveryFields | Solicitud sin campos de rol, retorno ni información privada adicional.   |
-| resetFields    | El servidor valida también longitud por bytes y el token de un solo uso. |
-
-## src/constants/roleNavigation.ts
-
-Un único catálogo alimenta el menú móvil y la barra lateral.
-
-[Abrir fuente](../src/constants/roleNavigation.ts)
-
-| Exportación    | Responsabilidad                                                                         |
-| -------------- | --------------------------------------------------------------------------------------- |
-| roleNavigation | Un único catálogo alimenta el menú móvil y la barra lateral.                            |
-| roleLabels     | Etiquetas humanas para identificar la experiencia, sin exponer nombres internos de rol. |
-
-## src/constants/rootRoutes.ts
-
-Acceso necesario para cada pantalla; el backend valida además cada recurso.
-
-[Abrir fuente](../src/constants/rootRoutes.ts)
-
-| Exportación | Responsabilidad                                                             |
-| ----------- | --------------------------------------------------------------------------- |
-| RouteAccess | Acceso necesario para cada pantalla; el backend valida además cada recurso. |
-| rootRoutes  | Catálogo de rutas del stack raíz, independiente del estado de sesión.       |
-
-## src/constants/serviceFields.ts
-
-Campos reutilizados por alta y edición de servicios.
-
-[Abrir fuente](../src/constants/serviceFields.ts)
-
-| Exportación   | Responsabilidad                                      |
-| ------------- | ---------------------------------------------------- |
-| serviceFields | Campos reutilizados por alta y edición de servicios. |
-
-## src/constants/settingsFields.ts
+## src/constants/camposConfiguracion.ts
 
 Configuración inicial de horarios, cancelación y capacidad.
 
-[Abrir fuente](../src/constants/settingsFields.ts)
+[Abrir fuente](../src/constants/camposConfiguracion.ts)
 
 | Exportación    | Responsabilidad                                             |
 | -------------- | ----------------------------------------------------------- |
 | settingsFields | Configuración inicial de horarios, cancelación y capacidad. |
 
-## src/constants/socialProviders.ts
+## src/constants/camposServicio.ts
 
-Proveedores admitidos; su disponibilidad real depende de credenciales privadas del backend.
+Campos reutilizados por alta y edición de servicios.
 
-[Abrir fuente](../src/constants/socialProviders.ts)
+[Abrir fuente](../src/constants/camposServicio.ts)
 
-| Exportación          | Responsabilidad                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| socialProviders      | Proveedores admitidos; su disponibilidad real depende de credenciales privadas del backend. |
-| socialProviderLabels | Etiquetas comunes para los botones habilitados y estados no disponibles.                    |
+| Exportación   | Responsabilidad                                      |
+| ------------- | ---------------------------------------------------- |
+| serviceFields | Campos reutilizados por alta y edición de servicios. |
 
-## src/constants/timeWheel.ts
-
-Alto fijo para alinear la selección central y el ajuste de cada plataforma.
-
-[Abrir fuente](../src/constants/timeWheel.ts)
-
-| Exportación      | Responsabilidad                                                             |
-| ---------------- | --------------------------------------------------------------------------- |
-| WHEEL_ROW_HEIGHT | Alto fijo para alinear la selección central y el ajuste de cada plataforma. |
-
-## src/constants/userFields.ts
+## src/constants/camposUsuario.ts
 
 Roles y etiquetas compartidos por los filtros y el editor administrativo.
 
-[Abrir fuente](../src/constants/userFields.ts)
+[Abrir fuente](../src/constants/camposUsuario.ts)
 
 | Exportación          | Responsabilidad                                                           |
 | -------------------- | ------------------------------------------------------------------------- |
@@ -4989,11 +4893,107 @@ Roles y etiquetas compartidos por los filtros y el editor administrativo.
 | userIdentityFields   | Campos de identidad comunes a creación y edición de usuarios.             |
 | userPermissionFields | Permisos de cuentas existentes, validados nuevamente por el backend.      |
 
-## src/context/AuthContext.tsx
+## src/constants/iconoRutas.ts
+
+Trazos originales sobre una grilla de 24 unidades, compartidos por web y nativo.
+
+[Abrir fuente](../src/constants/iconoRutas.ts)
+
+| Exportación | Responsabilidad                                                                  |
+| ----------- | -------------------------------------------------------------------------------- |
+| iconPaths   | Trazos originales sobre una grilla de 24 unidades, compartidos por web y nativo. |
+
+## src/constants/negocio.ts
+
+Roles que puede emitir y validar el contrato del sistema.
+
+[Abrir fuente](../src/constants/negocio.ts)
+
+| Exportación        | Responsabilidad                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| ROLES              | Roles que puede emitir y validar el contrato del sistema.                            |
+| APPOINTMENT_STATUS | Estados persistidos del turno; los servicios controlan las transiciones autorizadas. |
+
+## src/constants/perfilCampos.ts
+
+Campos editables del perfil; el rol y el correo no se incluyen.
+
+[Abrir fuente](../src/constants/perfilCampos.ts)
+
+| Exportación   | Responsabilidad                                                 |
+| ------------- | --------------------------------------------------------------- |
+| profileFields | Campos editables del perfil; el rol y el correo no se incluyen. |
+
+## src/constants/raizRutas.ts
+
+Acceso necesario para cada pantalla; el backend valida además cada recurso.
+
+[Abrir fuente](../src/constants/raizRutas.ts)
+
+| Exportación | Responsabilidad                                                             |
+| ----------- | --------------------------------------------------------------------------- |
+| RouteAccess | Acceso necesario para cada pantalla; el backend valida además cada recurso. |
+| rootRoutes  | Catálogo de rutas del stack raíz, independiente del estado de sesión.       |
+
+## src/constants/recuperacionCampos.ts
+
+Solicitud sin campos de rol, retorno ni información privada adicional.
+
+[Abrir fuente](../src/constants/recuperacionCampos.ts)
+
+| Exportación    | Responsabilidad                                                          |
+| -------------- | ------------------------------------------------------------------------ |
+| recoveryFields | Solicitud sin campos de rol, retorno ni información privada adicional.   |
+| resetFields    | El servidor valida también longitud por bytes y el token de un solo uso. |
+
+## src/constants/rolNavegacion.ts
+
+Un único catálogo alimenta el menú móvil y la barra lateral.
+
+[Abrir fuente](../src/constants/rolNavegacion.ts)
+
+| Exportación    | Responsabilidad                                                                         |
+| -------------- | --------------------------------------------------------------------------------------- |
+| roleNavigation | Un único catálogo alimenta el menú móvil y la barra lateral.                            |
+| roleLabels     | Etiquetas humanas para identificar la experiencia, sin exponer nombres internos de rol. |
+
+## src/constants/socialProveedores.ts
+
+Proveedores admitidos; su disponibilidad real depende de credenciales privadas del backend.
+
+[Abrir fuente](../src/constants/socialProveedores.ts)
+
+| Exportación          | Responsabilidad                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| socialProviders      | Proveedores admitidos; su disponibilidad real depende de credenciales privadas del backend. |
+| socialProviderLabels | Etiquetas comunes para los botones habilitados y estados no disponibles.                    |
+
+## src/constants/tiempoRueda.ts
+
+Alto fijo para alinear la selección central y el ajuste de cada plataforma.
+
+[Abrir fuente](../src/constants/tiempoRueda.ts)
+
+| Exportación      | Responsabilidad                                                             |
+| ---------------- | --------------------------------------------------------------------------- |
+| WHEEL_ROW_HEIGHT | Alto fijo para alinear la selección central y el ajuste de cada plataforma. |
+
+## src/constants/turnoCampos.ts
+
+Motivo obligatorio visible al cliente y conservado con la cancelación.
+
+[Abrir fuente](../src/constants/turnoCampos.ts)
+
+| Exportación           | Responsabilidad                                                        |
+| --------------------- | ---------------------------------------------------------------------- |
+| cancellationFields    | Motivo obligatorio visible al cliente y conservado con la cancelación. |
+| appointmentNoteFields | Observación del equipo, atribuida en el servidor a quien la escribe.   |
+
+## src/context/ContextoAutenticacion.tsx
 
 Contexto de sesión compartido por las experiencias de los tres roles.
 
-[Abrir fuente](../src/context/AuthContext.tsx)
+[Abrir fuente](../src/context/ContextoAutenticacion.tsx)
 
 | Exportación  | Responsabilidad                                                                     |
 | ------------ | ----------------------------------------------------------------------------------- |
@@ -5009,11 +5009,11 @@ export function AuthProvider({ children }: PropsWithChildren);
 - @param props - Propiedades tipadas: children.
 - @returns Vista de AuthProvider con el contrato de propiedades declarado.
 
-## src/context/ThemeContext.tsx
+## src/context/ContextoTema.tsx
 
 Preferencia manual o seguimiento del sistema.
 
-[Abrir fuente](../src/context/ThemeContext.tsx)
+[Abrir fuente](../src/context/ContextoTema.tsx)
 
 | Exportación   | Responsabilidad                                                        |
 | ------------- | ---------------------------------------------------------------------- |
@@ -5030,34 +5030,11 @@ export function ThemeProvider({ children }: PropsWithChildren);
 - @param props - Propiedades tipadas: children.
 - @returns Vista de ThemeProvider con el contrato de propiedades declarado.
 
-## src/hooks/appointmentCommands.ts
-
-Traduce acciones del detalle a comandos; la API vuelve a comprobar cada permiso.
-
-[Abrir fuente](../src/hooks/appointmentCommands.ts)
-
-| Exportación         | Responsabilidad                                                                  |
-| ------------------- | -------------------------------------------------------------------------------- |
-| appointmentCommands | Traduce acciones del detalle a comandos; la API vuelve a comprobar cada permiso. |
-
-### appointmentCommands
-
-```ts
-export function appointmentCommands(
-  flags: ReturnType<typeof useAppointmentFlags>,
-  mutate: ReturnType<typeof useAppointmentMutation>['mutate'],
-);
-```
-
-- @param flags Selección de responsable y controles locales de diálogos/formularios, no permisos de seguridad.
-- @param mutate Envía el comando, conserva mensajes y consulta el estado confirmado.
-- @returns Comandos de asignación, cancelación con motivo, inicio, confirmación y nota; cerrar un diálogo requiere éxito.
-
-## src/hooks/profileCommands.ts
+## src/hooks/perfilComandos.ts
 
 Operaciones propias; cambiar contraseña revoca sesiones e inicia nuevamente el acceso.
 
-[Abrir fuente](../src/hooks/profileCommands.ts)
+[Abrir fuente](../src/hooks/perfilComandos.ts)
 
 | Exportación     | Responsabilidad                                                                        |
 | --------------- | -------------------------------------------------------------------------------------- |
@@ -5076,11 +5053,34 @@ export function profileCommands(
 - @param action - Estado y ejecutor de la acción remota.
 - @returns `{ save: (v: Record<string, string>) => Promise<void>; changePassword: (v: Record<string, string>) => Promise<void>; }`.
 
-## src/hooks/useAction.ts
+## src/hooks/turnoComandos.ts
+
+Traduce acciones del detalle a comandos; la API vuelve a comprobar cada permiso.
+
+[Abrir fuente](../src/hooks/turnoComandos.ts)
+
+| Exportación         | Responsabilidad                                                                  |
+| ------------------- | -------------------------------------------------------------------------------- |
+| appointmentCommands | Traduce acciones del detalle a comandos; la API vuelve a comprobar cada permiso. |
+
+### appointmentCommands
+
+```ts
+export function appointmentCommands(
+  flags: ReturnType<typeof useAppointmentFlags>,
+  mutate: ReturnType<typeof useAppointmentMutation>['mutate'],
+);
+```
+
+- @param flags Selección de responsable y controles locales de diálogos/formularios, no permisos de seguridad.
+- @param mutate Envía el comando, conserva mensajes y consulta el estado confirmado.
+- @returns Comandos de asignación, cancelación con motivo, inicio, confirmación y nota; cerrar un diálogo requiere éxito.
+
+## src/hooks/useAccion.ts
 
 Ejecuta una acción y publica carga/error/resultado sin propagar errores a la vista.
 
-[Abrir fuente](../src/hooks/useAction.ts)
+[Abrir fuente](../src/hooks/useAccion.ts)
 
 | Exportación | Responsabilidad                                                                     |
 | ----------- | ----------------------------------------------------------------------------------- |
@@ -5094,11 +5094,38 @@ export function useAction();
 
 - @returns busy, error, message, run y clear; run devuelve undefined si captura un rechazo.
 
-## src/hooks/useAgendaList.ts
+## src/hooks/useActualizarAlRegresar.ts
+
+Actualiza al regresar a la ruta/app y, opcionalmente, mientras se usa una agenda.
+
+[Abrir fuente](../src/hooks/useActualizarAlRegresar.ts)
+
+| Exportación        | Responsabilidad                                                                   |
+| ------------------ | --------------------------------------------------------------------------------- |
+| useRefreshOnReturn | Actualiza al regresar a la ruta/app y, opcionalmente, mientras se usa una agenda. |
+
+### useRefreshOnReturn
+
+```ts
+export function useRefreshOnReturn(
+  refresh?: () => void | Promise<void>,
+  busy = false,
+  interval = 0,
+  revalidate?: (trigger: RefreshTrigger) => void | Promise<void>,
+);
+```
+
+- @param refresh Recarga vigente; las vistas estáticas no instalan listeners.
+- @param busy Evita solapar la carga o mutación de la pantalla.
+- @param interval Milisegundos entre consultas visibles; cero deshabilita el sondeo.
+- @param revalidate Recarga silenciosa opcional que conserva la lista del mismo filtro.
+- @returns void; elimina listeners/timer al salir y nunca consulta con la app oculta.
+
+## src/hooks/useAgendaLista.ts
 
 Traduce filtros visuales a la consulta; el servidor decide la visibilidad efectiva.
 
-[Abrir fuente](../src/hooks/useAgendaList.ts)
+[Abrir fuente](../src/hooks/useAgendaLista.ts)
 
 | Exportación   | Responsabilidad                                                                     |
 | ------------- | ----------------------------------------------------------------------------------- |
@@ -5117,11 +5144,11 @@ export function useAgendaList(
 - @param filters Fecha, estado y opciones administrativas vigentes.
 - @returns Lista paginada que nunca mezcla resultados de fechas diferentes.
 
-## src/hooks/useAgendaResources.ts
+## src/hooks/useAgendaRecursos.ts
 
 Recursos auxiliares de agenda, habilitados únicamente para la experiencia correspondiente.
 
-[Abrir fuente](../src/hooks/useAgendaResources.ts)
+[Abrir fuente](../src/hooks/useAgendaRecursos.ts)
 
 | Exportación        | Responsabilidad                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------ |
@@ -5136,110 +5163,103 @@ export function useAgendaResources(mode: 'client' | 'employee' | 'admin');
 - @param mode Experiencia que determina qué opciones puede pedir la interfaz.
 - @returns Opciones administrativas con sus estados independientes.
 
-## src/hooks/useApiHealth.ts
+## src/hooks/useAsistencia.ts
 
-Consulta el backend y cancela la solicitud al desmontar.
+Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada.
 
-[Abrir fuente](../src/hooks/useApiHealth.ts)
+[Abrir fuente](../src/hooks/useAsistencia.ts)
 
-| Exportación  | Responsabilidad                                          |
-| ------------ | -------------------------------------------------------- |
-| useApiHealth | Consulta el backend y cancela la solicitud al desmontar. |
+| Exportación   | Responsabilidad                                                           |
+| ------------- | ------------------------------------------------------------------------- |
+| useAttendance | Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada. |
 
-### useApiHealth
-
-```ts
-export function useApiHealth();
-```
-
-- @returns Estado de conectividad y acción retry; captura errores de red.
-
-## src/hooks/useAppointmentDetail.ts
-
-Compone datos, selección y acciones del detalle de turno con ownership en la API.
-
-[Abrir fuente](../src/hooks/useAppointmentDetail.ts)
-
-| Exportación          | Responsabilidad                                                                   |
-| -------------------- | --------------------------------------------------------------------------------- |
-| useAppointmentDetail | Compone datos, selección y acciones del detalle de turno con ownership en la API. |
-
-### useAppointmentDetail
+### useAttendance
 
 ```ts
-export function useAppointmentDetail(id: string);
+export function useAttendance();
 ```
 
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @returns Detalle, permisos de controles, diálogos y comandos de estado/cobro; los errores de escritura no borran el turno.
+- @returns Fecha seleccionada, plantel y acción de fichaje.
 
-## src/hooks/useAppointmentFiltersState.ts
+## src/hooks/useAutenticacion.ts
 
-Filtros locales; no sustituyen las restricciones de propiedad aplicadas por la API.
+Accede a sesión verificada. @throws Error si falta AuthProvider.
 
-[Abrir fuente](../src/hooks/useAppointmentFiltersState.ts)
+[Abrir fuente](../src/hooks/useAutenticacion.ts)
 
-| Exportación                | Responsabilidad                                                                     |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| useAppointmentFiltersState | Filtros locales; no sustituyen las restricciones de propiedad aplicadas por la API. |
+| Exportación | Responsabilidad                                                  |
+| ----------- | ---------------------------------------------------------------- |
+| useAuth     | Accede a sesión verificada. @throws Error si falta AuthProvider. |
 
-### useAppointmentFiltersState
+### useAuth
 
 ```ts
-export function useAppointmentFiltersState(
-  mode: 'client' | 'employee' | 'admin',
-  history: boolean,
-);
+export function useAuth();
 ```
 
-- @param mode - Experiencia o preferencia seleccionada dentro de su unión de tipos.
-- @param history - Selecciona trabajos anteriores en lugar de próximas visitas.
-- @returns Filtros y setters de fecha, texto, estado, titular y responsable para construir la clave de consulta.
+- @returns Contexto vigente de usuario, restauración y acciones de sesión.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/hooks/useAppointmentFlags.ts
+## src/hooks/useBuscarSeleccionar.ts
 
-Separa la selección de responsable y los diálogos del estado remoto del turno.
+Maneja la búsqueda y cierra el diálogo al elegir una opción.
 
-[Abrir fuente](../src/hooks/useAppointmentFlags.ts)
+[Abrir fuente](../src/hooks/useBuscarSeleccionar.ts)
 
-| Exportación         | Responsabilidad                                                                |
-| ------------------- | ------------------------------------------------------------------------------ |
-| useAppointmentFlags | Separa la selección de responsable y los diálogos del estado remoto del turno. |
+| Exportación     | Responsabilidad                                              |
+| --------------- | ------------------------------------------------------------ |
+| useSearchSelect | Maneja la búsqueda y cierra el diálogo al elegir una opción. |
 
-### useAppointmentFlags
+### useSearchSelect
 
 ```ts
-export function useAppointmentFlags(appointment: Appointment | null);
+export function useSearchSelect(onChange: (value: string) => void);
 ```
 
-- @param appointment Detalle autorizado; solo cambiar employeeId remoto resincroniza la selección.
-- @returns Selección, apertura de diálogos y revisión del formulario de notas; una recarga idéntica no borra el borrador.
+- @param onChange Publica el identificador seleccionado.
+- @returns Estado y operaciones del selector, independientes de la vista.
 
-## src/hooks/useAppointmentMutation.ts
+## src/hooks/useCancelacionAvisos.ts
 
-Envía un comando del turno y consulta el resultado persistido solo después del éxito.
+Consulta avisos propios y confirma su lectura en el servidor.
 
-[Abrir fuente](../src/hooks/useAppointmentMutation.ts)
+[Abrir fuente](../src/hooks/useCancelacionAvisos.ts)
 
-| Exportación            | Responsabilidad                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| useAppointmentMutation | Envía un comando del turno y consulta el resultado persistido solo después del éxito. |
+| Exportación            | Responsabilidad                                               |
+| ---------------------- | ------------------------------------------------------------- |
+| useCancellationNotices | Consulta avisos propios y confirma su lectura en el servidor. |
 
-### useAppointmentMutation
+### useCancellationNotices
 
 ```ts
-export function useAppointmentMutation(id: string, refresh: () => Promise<void>);
+export function useCancellationNotices();
 ```
 
-- @param id Turno de la ruta actual; el backend vuelve a comprobar acceso y reglas del recurso.
-- @param refresh Consulta los recursos afectados para que precio, responsable, saldo y estado coincidan con SQL.
-- @returns action y mutate(method, path, body, success?): un fallo devuelve undefined y conserva el detalle.
+- @returns Lista persistente, estado de la acción y confirmación sin ocultar errores de red.
 
-## src/hooks/useAppointmentPayment.ts
+## src/hooks/useCatalogo.ts
+
+Compone consulta, edición de servicio y edición de tarifa como responsabilidades separadas.
+
+[Abrir fuente](../src/hooks/useCatalogo.ts)
+
+| Exportación | Responsabilidad                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| useCatalog  | Compone consulta, edición de servicio y edición de tarifa como responsabilidades separadas. |
+
+### useCatalog
+
+```ts
+export function useCatalog();
+```
+
+- @returns Catálogo, edición/baja de servicios y diálogo de tarifa por categoría, con errores de lectura y escritura separados.
+
+## src/hooks/useCobroTurno.ts
 
 Mantiene la misma clave al reintentar un pago y la renueva solo tras su confirmación.
 
-[Abrir fuente](../src/hooks/useAppointmentPayment.ts)
+[Abrir fuente](../src/hooks/useCobroTurno.ts)
 
 | Exportación           | Responsabilidad                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------- |
@@ -5258,127 +5278,65 @@ export function useAppointmentPayment(
 - @param close - Cierra el diálogo después de una operación confirmada.
 - @returns Callback de formulario que convierte pesos a centavos y conserva la clave al reintentar.
 
-## src/hooks/useAppointmentResources.ts
+## src/hooks/useConexionAviso.ts
 
-Consultas del detalle; los recursos administrativos no se solicitan para otros roles.
+Evita parpadeos en conexiones rápidas y explica esperas prolongadas en la app.
 
-[Abrir fuente](../src/hooks/useAppointmentResources.ts)
+[Abrir fuente](../src/hooks/useConexionAviso.ts)
 
-| Exportación             | Responsabilidad                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| useAppointmentResources | Consultas del detalle; los recursos administrativos no se solicitan para otros roles. |
+| Exportación         | Responsabilidad                                                                |
+| ------------------- | ------------------------------------------------------------------------------ |
+| useConnectionNotice | Evita parpadeos en conexiones rápidas y explica esperas prolongadas en la app. |
 
-### useAppointmentResources
-
-```ts
-export function useAppointmentResources(id: string, user: User | null, receiptOpen: boolean);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param user - Perfil vigente; nunca incluye una contraseña legible.
-- @param receiptOpen - Indica si debe consultarse y mostrarse el comprobante.
-- @returns Consultas separadas de turno, pagos, comprobante, ajustes y empleados, más su recarga coordinada.
-
-## src/hooks/useAppointmentVehicle.ts
-
-Carga los vehículos del titular y confirma el vínculo sin volver a reservar el horario.
-
-[Abrir fuente](../src/hooks/useAppointmentVehicle.ts)
-
-| Exportación           | Responsabilidad                                                                         |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| useAppointmentVehicle | Carga los vehículos del titular y confirma el vínculo sin volver a reservar el horario. |
-
-### useAppointmentVehicle
+### useConnectionNotice
 
 ```ts
-export function useAppointmentVehicle(appointment: Appointment, refresh: () => Promise<void>);
+export function useConnectionNotice();
 ```
 
-- @param appointment Turno confirmado cuyo tipo quedó registrado al reservar.
-- @param refresh Actualiza el detalle con la patente asignada.
-- @returns Vehículos propios compatibles y comandos del cliente para vincular o registrar.
+- @returns true después de dos segundos de espera continua.
 
-## src/hooks/useAppointments.ts
+## src/hooks/useConfiguracion.ts
 
-Coordina filtros, página y opciones; el servidor aplica propiedad y asignaciones.
+Configuración operativa con horario local y capacidad simultánea.
 
-[Abrir fuente](../src/hooks/useAppointments.ts)
+[Abrir fuente](../src/hooks/useConfiguracion.ts)
 
-| Exportación     | Responsabilidad                                                                   |
-| --------------- | --------------------------------------------------------------------------------- |
-| useAppointments | Coordina filtros, página y opciones; el servidor aplica propiedad y asignaciones. |
+| Exportación | Responsabilidad                                                   |
+| ----------- | ----------------------------------------------------------------- |
+| useSettings | Configuración operativa con horario local y capacidad simultánea. |
 
-### useAppointments
+### useSettings
 
 ```ts
-export function useAppointments(mode: 'client' | 'employee' | 'admin', initialHistory = false);
+export function useSettings();
 ```
 
-- @param mode Experiencia que determina los filtros visibles, sin conceder permisos.
-- @param initialHistory Abre trabajos anteriores en lugar de próximos turnos.
-- @returns Lista paginada, filtros y opciones administrativas con recarga conjunta.
+- @returns Configuración vigente, formulario y guardado; la pantalla no calcula capacidad ni valida reservas por su cuenta.
 
-## src/hooks/useAttendance.ts
+## src/hooks/useConfirmacionCerrarSesion.ts
 
-Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada.
+Pide confirmación antes de borrar la sesión persistente de cualquiera de los tres roles.
 
-[Abrir fuente](../src/hooks/useAttendance.ts)
+[Abrir fuente](../src/hooks/useConfirmacionCerrarSesion.ts)
 
-| Exportación   | Responsabilidad                                                           |
-| ------------- | ------------------------------------------------------------------------- |
-| useAttendance | Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada. |
+| Exportación            | Responsabilidad                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| useSignOutConfirmation | Pide confirmación antes de borrar la sesión persistente de cualquiera de los tres roles. |
 
-### useAttendance
+### useSignOutConfirmation
 
 ```ts
-export function useAttendance();
+export function useSignOutConfirmation();
 ```
 
-- @returns Fecha seleccionada, plantel y acción de fichaje.
+- @returns Visibilidad, acciones de apertura/cierre y confirmación con carga/error sin envíos duplicados.
 
-## src/hooks/useAuth.ts
-
-Accede a sesión verificada. @throws Error si falta AuthProvider.
-
-[Abrir fuente](../src/hooks/useAuth.ts)
-
-| Exportación | Responsabilidad                                                  |
-| ----------- | ---------------------------------------------------------------- |
-| useAuth     | Accede a sesión verificada. @throws Error si falta AuthProvider. |
-
-### useAuth
-
-```ts
-export function useAuth();
-```
-
-- @returns Contexto vigente de usuario, restauración y acciones de sesión.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-## src/hooks/useBooking.ts
-
-Compone selección, consulta y confirmación sin lógica de negocio dentro de la pantalla.
-
-[Abrir fuente](../src/hooks/useBooking.ts)
-
-| Exportación | Responsabilidad                                                                         |
-| ----------- | --------------------------------------------------------------------------------------- |
-| useBooking  | Compone selección, consulta y confirmación sin lógica de negocio dentro de la pantalla. |
-
-### useBooking
-
-```ts
-export function useBooking();
-```
-
-- @returns Selección, cotización vigente, horarios libres, confirmación y sondeo; canSubmit se desactiva ante carga o error.
-
-## src/hooks/useBookingConfirmation.ts
+## src/hooks/useConfirmacionReserva.ts
 
 Guardar solo prepara el resumen; confirmar envía el turno y vuelve a validar en el servidor.
 
-[Abrir fuente](../src/hooks/useBookingConfirmation.ts)
+[Abrir fuente](../src/hooks/useConfirmacionReserva.ts)
 
 | Exportación            | Responsabilidad                                                                              |
 | ---------------------- | -------------------------------------------------------------------------------------------- |
@@ -5399,69 +5357,11 @@ export function useBookingConfirmation(
 - @param admin Permite incluir el titular de una reserva asistida.
 - @returns Acciones separadas y permisos calculados sobre la disponibilidad actual.
 
-## src/hooks/useBookingOptions.ts
-
-Recursos y recarga de los selectores, separados de la cotización dependiente.
-
-[Abrir fuente](../src/hooks/useBookingOptions.ts)
-
-| Exportación       | Responsabilidad                                                               |
-| ----------------- | ----------------------------------------------------------------------------- |
-| useBookingOptions | Recursos y recarga de los selectores, separados de la cotización dependiente. |
-
-### useBookingOptions
-
-```ts
-export function useBookingOptions(admin: boolean);
-```
-
-- @param admin Habilita lectura de clientes, validada además en servidor.
-- @returns Recursos actuales y recarga conjunta.
-
-## src/hooks/useBookingResources.ts
-
-Cotiza por categoría y recarga las opciones vigentes cuando se vuelve al formulario.
-
-[Abrir fuente](../src/hooks/useBookingResources.ts)
-
-| Exportación         | Responsabilidad                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| useBookingResources | Cotiza por categoría y recarga las opciones vigentes cuando se vuelve al formulario. |
-
-### useBookingResources
-
-```ts
-export function useBookingResources(s: ReturnType<typeof useBookingSelection>, admin: boolean);
-```
-
-- @param s Selección local de la reserva.
-- @param admin Habilita reserva asistida, sujeta a permisos del servidor.
-- @returns Opciones y disponibilidad del filtro actual, con recarga conjunta.
-
-## src/hooks/useBookingSelection.ts
-
-Cada cambio de titular, categoría, servicios o día invalida el inicio elegido.
-
-[Abrir fuente](../src/hooks/useBookingSelection.ts)
-
-| Exportación         | Responsabilidad                                                                |
-| ------------------- | ------------------------------------------------------------------------------ |
-| useBookingSelection | Cada cambio de titular, categoría, servicios o día invalida el inicio elegido. |
-
-### useBookingSelection
-
-```ts
-export function useBookingSelection(clientId: string);
-```
-
-- @param clientId Titular inicial. En una reserva asistida se elige en el formulario.
-- @returns Hora en borrador y hora guardada por separado, sin requerir un vehículo particular.
-
-## src/hooks/useBookingSubmit.ts
+## src/hooks/useConfirmarReserva.ts
 
 Envía la intención de reserva sin confiar en el precio de la interfaz.
 
-[Abrir fuente](../src/hooks/useBookingSubmit.ts)
+[Abrir fuente](../src/hooks/useConfirmarReserva.ts)
 
 | Exportación      | Responsabilidad                                                        |
 | ---------------- | ---------------------------------------------------------------------- |
@@ -5484,121 +5384,114 @@ export function useBookingSubmit(
 - @param ready Solo true para un horario de la cotización vigente.
 - @returns Estado de acción y submit; navega solo después de confirmar.
 
-## src/hooks/useBookingSummaryNavigation.ts
+## src/hooks/useConsulta.ts
 
-Tras guardar, muestra el resumen superior en escritorio y la tarjeta final en teléfono.
+Mantiene datos de un recurso sin publicar respuestas de filtros anteriores o vistas desmontadas.
 
-[Abrir fuente](../src/hooks/useBookingSummaryNavigation.ts)
+[Abrir fuente](../src/hooks/useConsulta.ts)
 
-| Exportación                 | Responsabilidad                                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| useBookingSummaryNavigation | Tras guardar, muestra el resumen superior en escritorio y la tarjeta final en teléfono. |
+| Exportación | Responsabilidad                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| useQuery    | Mantiene datos de un recurso sin publicar respuestas de filtros anteriores o vistas desmontadas. |
 
-### useBookingSummaryNavigation
-
-```ts
-export function useBookingSummaryNavigation(booking: ReturnType<typeof useBooking>);
-```
-
-- @param booking Acción validada que guarda la hora sin enviar una reserva.
-- @returns Solicitud de scroll y callback exclusivo del botón Guardar.
-
-## src/hooks/useCancellationNotices.ts
-
-Consulta avisos propios y confirma su lectura en el servidor.
-
-[Abrir fuente](../src/hooks/useCancellationNotices.ts)
-
-| Exportación            | Responsabilidad                                               |
-| ---------------------- | ------------------------------------------------------------- |
-| useCancellationNotices | Consulta avisos propios y confirma su lectura en el servidor. |
-
-### useCancellationNotices
+### useQuery
 
 ```ts
-export function useCancellationNotices();
+export function useQuery<T>(key: string, enabled: boolean, load: () => Promise<T>);
 ```
 
-- @returns Lista persistente, estado de la acción y confirmación sin ocultar errores de red.
+- @param key Identidad estable del recurso y filtros; cambiarla descarta la proyección anterior.
+- @param enabled Impide consultas cuando faltan datos mínimos, como fecha o categoría de reserva.
+- @param load Función estable de lectura; el transporte controla errores y renovación de sesión.
+- @returns Estado vigente, refresh para carga explícita y revalidate para consulta silenciosa del mismo filtro.
 
-## src/hooks/useCatalog.ts
+## src/hooks/useDatosRemotos.ts
 
-Compone consulta, edición de servicio y edición de tarifa como responsabilidades separadas.
+Consulta un recurso sin conservar resultados de filtros anteriores.
 
-[Abrir fuente](../src/hooks/useCatalog.ts)
+[Abrir fuente](../src/hooks/useDatosRemotos.ts)
 
-| Exportación | Responsabilidad                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| useCatalog  | Compone consulta, edición de servicio y edición de tarifa como responsabilidades separadas. |
+| Exportación   | Responsabilidad                                                     |
+| ------------- | ------------------------------------------------------------------- |
+| useRemoteData | Consulta un recurso sin conservar resultados de filtros anteriores. |
 
-### useCatalog
+### useRemoteData
 
 ```ts
-export function useCatalog();
+export function useRemoteData<T>(path: string, query: Query = {}, enabled = true);
 ```
 
-- @returns Catálogo, edición/baja de servicios y diálogo de tarifa por categoría, con errores de lectura y escritura separados.
+- @param path Recurso relativo de la API versionada.
+- @param query Filtros serializables.
+- @param enabled false cancela lógicamente la consulta y oculta resultados.
+- @returns data, loading, error y refresh correspondientes a los filtros actuales.
 
-## src/hooks/useConnectionNotice.ts
+## src/hooks/useDesplazamientoControles.ts
 
-Evita parpadeos en conexiones rápidas y explica esperas prolongadas en la app.
+Vincula los botones a su propia región; no desplaza la ventana ni otros diálogos.
 
-[Abrir fuente](../src/hooks/useConnectionNotice.ts)
+[Abrir fuente](../src/hooks/useDesplazamientoControles.ts)
 
-| Exportación         | Responsabilidad                                                                |
-| ------------------- | ------------------------------------------------------------------------------ |
-| useConnectionNotice | Evita parpadeos en conexiones rápidas y explica esperas prolongadas en la app. |
+| Exportación       | Responsabilidad                                                                   |
+| ----------------- | --------------------------------------------------------------------------------- |
+| useScrollControls | Vincula los botones a su propia región; no desplaza la ventana ni otros diálogos. |
 
-### useConnectionNotice
+### useScrollControls
 
 ```ts
-export function useConnectionNotice();
+export function useScrollControls();
 ```
 
-- @returns true después de dos segundos de espera continua.
+- @returns Ref, visibilidad y manejadores de medidas/desplazamiento para ScrollView.
 
-## src/hooks/useCustomerMessages.ts
+## src/hooks/useDesplazamientoSolicitud.ts
 
-Lista y mutaciones de atención; la API decide la bandeja permitida por rol.
+Un identificador nuevo representa un gesto explícito, nunca una recarga automática.
 
-[Abrir fuente](../src/hooks/useCustomerMessages.ts)
+[Abrir fuente](../src/hooks/useDesplazamientoSolicitud.ts)
 
-| Exportación         | Responsabilidad                                                             |
-| ------------------- | --------------------------------------------------------------------------- |
-| useCustomerMessages | Lista y mutaciones de atención; la API decide la bandeja permitida por rol. |
+| Exportación      | Responsabilidad                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| ScrollRequest    | Un identificador nuevo representa un gesto explícito, nunca una recarga automática.  |
+| useScrollRequest | Lleva al resumen dentro del scroll existente, sin mover ventanas ni diálogos ajenos. |
 
-### useCustomerMessages
+### useScrollRequest
 
 ```ts
-export function useCustomerMessages(admin: boolean);
+export function useScrollRequest(
+  ref: RefObject<ComponentRef<typeof ScrollView> | null>,
+  request?: ScrollRequest,
+);
 ```
 
-- @param admin - Selecciona el filtro administrativo de la bandeja.
-- @returns Lista paginada, filtros y acciones de atención.
+- @param ref Región desplazable propietaria de la pantalla.
+- @param request Solicitud nueva de navegación dentro del contenido, si la hubo.
+- @returns void; no desplaza por cambios de datos, sondeo o renderizados posteriores.
 
-## src/hooks/useDashboard.ts
+## src/hooks/useDetalleTurno.ts
 
-Datos del tablero; refresca resumen y solicitudes como una sola acción de pantalla.
+Compone datos, selección y acciones del detalle de turno con ownership en la API.
 
-[Abrir fuente](../src/hooks/useDashboard.ts)
+[Abrir fuente](../src/hooks/useDetalleTurno.ts)
 
-| Exportación  | Responsabilidad                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| useDashboard | Datos del tablero; refresca resumen y solicitudes como una sola acción de pantalla. |
+| Exportación          | Responsabilidad                                                                   |
+| -------------------- | --------------------------------------------------------------------------------- |
+| useAppointmentDetail | Compone datos, selección y acciones del detalle de turno con ownership en la API. |
 
-### useDashboard
+### useAppointmentDetail
 
 ```ts
-export function useDashboard();
+export function useAppointmentDetail(id: string);
 ```
 
-- @returns Usuario, reporte diario, pendientes desde hoy, semanas del mes y recarga conjunta.
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @returns Detalle, permisos de controles, diálogos y comandos de estado/cobro; los errores de escritura no borran el turno.
 
-## src/hooks/useDebouncedValue.ts
+## src/hooks/useDiferidoValor.ts
 
 Evita una solicitud de búsqueda por cada tecla sin retrasar la escritura visible.
 
-[Abrir fuente](../src/hooks/useDebouncedValue.ts)
+[Abrir fuente](../src/hooks/useDiferidoValor.ts)
 
 | Exportación       | Responsabilidad                                                                   |
 | ----------------- | --------------------------------------------------------------------------------- |
@@ -5614,11 +5507,11 @@ export function useDebouncedValue<T>(value: T, delay = 300);
 - @param delay - Espera en milisegundos antes de publicar el valor estabilizado.
 - @returns Último valor que se mantuvo estable durante el intervalo pedido.
 
-## src/hooks/useEditorState.ts
+## src/hooks/useEditorEstado.ts
 
 Mantiene exclusivamente la selección y apertura de un editor de entidad.
 
-[Abrir fuente](../src/hooks/useEditorState.ts)
+[Abrir fuente](../src/hooks/useEditorEstado.ts)
 
 | Exportación    | Responsabilidad                                                          |
 | -------------- | ------------------------------------------------------------------------ |
@@ -5632,11 +5525,11 @@ export function useEditorState<T>();
 
 - @returns Entidad seleccionada y controles para abrir alta/edición, cerrar y solicitar/cancelar el diálogo de baja.
 
-## src/hooks/useEntityManager.ts
+## src/hooks/useEntidadGestor.ts
 
 Une una colección paginada con el editor reutilizable; preserva error de lectura separado.
 
-[Abrir fuente](../src/hooks/useEntityManager.ts)
+[Abrir fuente](../src/hooks/useEntidadGestor.ts)
 
 | Exportación      | Responsabilidad                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------ |
@@ -5659,48 +5552,11 @@ export function useEntityManager<T extends { id: string }>(
 - @param saveOperation - Guardado especializado que sustituye al estándar cuando el contrato lo requiere.
 - @returns Lista paginada, editor y fetchError separado del error de escritura.
 
-## src/hooks/useHome.ts
-
-Próximas tres visitas propias, ordenadas cronológicamente.
-
-[Abrir fuente](../src/hooks/useHome.ts)
-
-| Exportación | Responsabilidad                                            |
-| ----------- | ---------------------------------------------------------- |
-| useHome     | Próximas tres visitas propias, ordenadas cronológicamente. |
-
-### useHome
-
-```ts
-export function useHome();
-```
-
-- @returns Usuario, recurso paginado y las próximas tres visitas ordenadas por inicio.
-
-## src/hooks/useHomeClear.ts
-
-Limpia solo el inicio después de confirmar; Mis turnos y la operación conservan los datos.
-
-[Abrir fuente](../src/hooks/useHomeClear.ts)
-
-| Exportación  | Responsabilidad                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------ |
-| useHomeClear | Limpia solo el inicio después de confirmar; Mis turnos y la operación conservan los datos. |
-
-### useHomeClear
-
-```ts
-export function useHomeClear(refresh: () => Promise<void>);
-```
-
-- @param refresh Recarga las tarjetas al confirmar el servidor.
-- @returns Diálogo, estado de envío y limpieza persistente propia.
-
-## src/hooks/useInputFocus.ts
+## src/hooks/useEntradaFoco.ts
 
 Mejora el foco sin reemplazar los eventos de React Hook Form ni del control nativo.
 
-[Abrir fuente](../src/hooks/useInputFocus.ts)
+[Abrir fuente](../src/hooks/useEntradaFoco.ts)
 
 | Exportación   | Responsabilidad                                                                     |
 | ------------- | ----------------------------------------------------------------------------------- |
@@ -5715,11 +5571,297 @@ export function useInputFocus(props: TextInputProps);
 - @param props Eventos originales del campo controlado.
 - @returns Estado visual y eventos que conservan la validación al abandonar el campo.
 
-## src/hooks/useOptions.ts
+## src/hooks/useEspacioTrabajoDistribucion.ts
+
+Resuelve densidad y navegación a partir del espacio real, también al girar el teléfono.
+
+[Abrir fuente](../src/hooks/useEspacioTrabajoDistribucion.ts)
+
+| Exportación        | Responsabilidad                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| useWorkspaceLayout | Resuelve densidad y navegación a partir del espacio real, también al girar el teléfono. |
+
+### useWorkspaceLayout
+
+```ts
+export function useWorkspaceLayout();
+```
+
+- @returns Breakpoints compartidos; nunca fija ni bloquea la orientación del dispositivo.
+
+## src/hooks/useEstadoApi.ts
+
+Consulta el backend y cancela la solicitud al desmontar.
+
+[Abrir fuente](../src/hooks/useEstadoApi.ts)
+
+| Exportación  | Responsabilidad                                          |
+| ------------ | -------------------------------------------------------- |
+| useApiHealth | Consulta el backend y cancela la solicitud al desmontar. |
+
+### useApiHealth
+
+```ts
+export function useApiHealth();
+```
+
+- @returns Estado de conectividad y acción retry; captura errores de red.
+
+## src/hooks/useInformes.ts
+
+Reporte por período calendario local y fecha elegida.
+
+[Abrir fuente](../src/hooks/useInformes.ts)
+
+| Exportación | Responsabilidad                                       |
+| ----------- | ----------------------------------------------------- |
+| useReports  | Reporte por período calendario local y fecha elegida. |
+
+### useReports
+
+```ts
+export function useReports();
+```
+
+- @returns Período/fecha seleccionados, respuesta agregada del servidor y carga/error del reporte.
+
+## src/hooks/useIngreso.ts
+
+Conecta formulario con registro/login y guarda refresh de forma segura.
+
+[Abrir fuente](../src/hooks/useIngreso.ts)
+
+| Exportación | Responsabilidad                                                         |
+| ----------- | ----------------------------------------------------------------------- |
+| useSignIn   | Conecta formulario con registro/login y guarda refresh de forma segura. |
+
+### useSignIn
+
+```ts
+export function useSignIn(signUp = false);
+```
+
+- @param signUp - Distingue el contrato de registro del de acceso.
+- @returns Estado ocupado/error y envío de acceso o registro que guarda la sesión y abre la portada del rol.
+
+## src/hooks/useIngresoSinTurno.ts
+
+Compone selección, cotización y guardado del ingreso presencial sin mezclar responsabilidades.
+
+[Abrir fuente](../src/hooks/useIngresoSinTurno.ts)
+
+| Exportación | Responsabilidad                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| useWalkIn   | Compone selección, cotización y guardado del ingreso presencial sin mezclar responsabilidades. |
+
+### useWalkIn
+
+```ts
+export function useWalkIn();
+```
+
+- @returns Modelo del formulario administrativo con resultado confirmado.
+
+## src/hooks/useIngresoSinTurnoAcciones.ts
+
+Conserva el mismo UUID al reintentar; el servidor devuelve el turno ya guardado.
+
+[Abrir fuente](../src/hooks/useIngresoSinTurnoAcciones.ts)
+
+| Exportación      | Responsabilidad                                                                  |
+| ---------------- | -------------------------------------------------------------------------------- |
+| useWalkInActions | Conserva el mismo UUID al reintentar; el servidor devuelve el turno ya guardado. |
+
+### useWalkInActions
+
+```ts
+export function useWalkInActions(
+  selection: ReturnType<typeof useWalkInSelection>,
+  ready: boolean,
+  refresh: () => Promise<void>,
+);
+```
+
+- @param selection Datos presenciales y clave del formulario.
+- @param ready Selección cotizable de servicios.
+- @param refresh Recarga disponibilidad después del intento.
+- @returns Guardado, confirmación persistida y comienzo de otro ingreso.
+
+## src/hooks/useIngresoSinTurnoRecursos.ts
+
+Actualiza catálogo y disponibilidad sin descartar el texto que se está escribiendo.
+
+[Abrir fuente](../src/hooks/useIngresoSinTurnoRecursos.ts)
+
+| Exportación        | Responsabilidad                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| useWalkInResources | Actualiza catálogo y disponibilidad sin descartar el texto que se está escribiendo. |
+
+### useWalkInResources
+
+```ts
+export function useWalkInResources(selection: ReturnType<typeof useWalkInSelection>);
+```
+
+- @param selection Categoría y servicios elegidos en el registro rápido.
+- @returns Recursos cotizados y recarga coordinada.
+
+## src/hooks/useIngresoSinTurnoSeleccion.ts
+
+Conserva una clave de reintento hasta confirmar o comenzar otro ingreso.
+
+[Abrir fuente](../src/hooks/useIngresoSinTurnoSeleccion.ts)
+
+| Exportación        | Responsabilidad                                                          |
+| ------------------ | ------------------------------------------------------------------------ |
+| useWalkInSelection | Conserva una clave de reintento hasta confirmar o comenzar otro ingreso. |
+
+### useWalkInSelection
+
+```ts
+export function useWalkInSelection();
+```
+
+- @returns Selección mínima, datos opcionales y acciones locales.
+
+## src/hooks/useIngresoSocial.ts
+
+Inicia AuthSession con PKCE; la API intercambia el código y emite su propia sesión.
+
+[Abrir fuente](../src/hooks/useIngresoSocial.ts)
+
+| Exportación    | Responsabilidad                                                                     |
+| -------------- | ----------------------------------------------------------------------------------- |
+| useSocialLogin | Inicia AuthSession con PKCE; la API intercambia el código y emite su propia sesión. |
+
+### useSocialLogin
+
+```ts
+export function useSocialLogin(provider: 'google' | 'discord' | 'github');
+```
+
+- @param provider - Google, Discord o GitHub; la API comprueba configuración y estado de un solo uso.
+- @returns Acción de ingreso nativo y confirmación de vinculación local, con estado de red y error.
+
+## src/hooks/useIngresoSocial.web.ts
+
+Estado del botón web; la confirmación de vinculación ocurre en la ruta de retorno.
+
+[Abrir fuente](../src/hooks/useIngresoSocial.web.ts)
+
+| Exportación    | Responsabilidad                                                                    |
+| -------------- | ---------------------------------------------------------------------------------- |
+| useSocialLogin | Estado del botón web; la confirmación de vinculación ocurre en la ruta de retorno. |
+
+### useSocialLogin
+
+```ts
+export function useSocialLogin(provider: 'google' | 'discord' | 'github');
+```
+
+- @param provider - Google, Discord o GitHub; la API comprueba configuración y estado de un solo uso.
+- @returns Estado y acción que inicia el ingreso en esta pestaña; la ruta OAuth consume el retorno.
+
+## src/hooks/useInicio.ts
+
+Próximas tres visitas propias, ordenadas cronológicamente.
+
+[Abrir fuente](../src/hooks/useInicio.ts)
+
+| Exportación | Responsabilidad                                            |
+| ----------- | ---------------------------------------------------------- |
+| useHome     | Próximas tres visitas propias, ordenadas cronológicamente. |
+
+### useHome
+
+```ts
+export function useHome();
+```
+
+- @returns Usuario, recurso paginado y las próximas tres visitas ordenadas por inicio.
+
+## src/hooks/useInicioLimpiar.ts
+
+Limpia solo el inicio después de confirmar; Mis turnos y la operación conservan los datos.
+
+[Abrir fuente](../src/hooks/useInicioLimpiar.ts)
+
+| Exportación  | Responsabilidad                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| useHomeClear | Limpia solo el inicio después de confirmar; Mis turnos y la operación conservan los datos. |
+
+### useHomeClear
+
+```ts
+export function useHomeClear(refresh: () => Promise<void>);
+```
+
+- @param refresh Recarga las tarjetas al confirmar el servidor.
+- @returns Diálogo, estado de envío y limpieza persistente propia.
+
+## src/hooks/useLavadoDevolucion.ts
+
+Envía una devolución ligada al turno; el servidor recupera el parte y su autor.
+
+[Abrir fuente](../src/hooks/useLavadoDevolucion.ts)
+
+| Exportación     | Responsabilidad                                                                 |
+| --------------- | ------------------------------------------------------------------------------- |
+| useWashFeedback | Envía una devolución ligada al turno; el servidor recupera el parte y su autor. |
+
+### useWashFeedback
+
+```ts
+export function useWashFeedback(appointmentId: string, refresh: () => Promise<void>);
+```
+
+- @param appointmentId - Turno finalizado sobre el que se envía la devolución.
+- @param refresh - Vuelve a consultar el detalle tras confirmar el envío.
+- @returns Estado del envío y función para enviar el texto.
+
+## src/hooks/useMensajesCliente.ts
+
+Lista y mutaciones de atención; la API decide la bandeja permitida por rol.
+
+[Abrir fuente](../src/hooks/useMensajesCliente.ts)
+
+| Exportación         | Responsabilidad                                                             |
+| ------------------- | --------------------------------------------------------------------------- |
+| useCustomerMessages | Lista y mutaciones de atención; la API decide la bandeja permitida por rol. |
+
+### useCustomerMessages
+
+```ts
+export function useCustomerMessages(admin: boolean);
+```
+
+- @param admin - Selecciona el filtro administrativo de la bandeja.
+- @returns Lista paginada, filtros y acciones de atención.
+
+## src/hooks/useNavegacionResumenReserva.ts
+
+Tras guardar, muestra el resumen superior en escritorio y la tarjeta final en teléfono.
+
+[Abrir fuente](../src/hooks/useNavegacionResumenReserva.ts)
+
+| Exportación                 | Responsabilidad                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| useBookingSummaryNavigation | Tras guardar, muestra el resumen superior en escritorio y la tarjeta final en teléfono. |
+
+### useBookingSummaryNavigation
+
+```ts
+export function useBookingSummaryNavigation(booking: ReturnType<typeof useBooking>);
+```
+
+- @param booking Acción validada que guarda la hora sin enviar una reserva.
+- @returns Solicitud de scroll y callback exclusivo del botón Guardar.
+
+## src/hooks/useOpciones.ts
 
 Carga todas las páginas de un selector y permite actualizarlo al volver a la pantalla.
 
-[Abrir fuente](../src/hooks/useOptions.ts)
+[Abrir fuente](../src/hooks/useOpciones.ts)
 
 | Exportación | Responsabilidad                                                                        |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -5736,11 +5878,30 @@ export function useOptions<T>(path: string, query: Query = {}, enabled = true);
 - @param enabled false evita solicitar opciones ajenas al rol.
 - @returns Opciones actuales, loading, error y refresh.
 
-## src/hooks/usePagedList.ts
+## src/hooks/useOpcionesReserva.ts
+
+Recursos y recarga de los selectores, separados de la cotización dependiente.
+
+[Abrir fuente](../src/hooks/useOpcionesReserva.ts)
+
+| Exportación       | Responsabilidad                                                               |
+| ----------------- | ----------------------------------------------------------------------------- |
+| useBookingOptions | Recursos y recarga de los selectores, separados de la cotización dependiente. |
+
+### useBookingOptions
+
+```ts
+export function useBookingOptions(admin: boolean);
+```
+
+- @param admin Habilita lectura de clientes, validada además en servidor.
+- @returns Recursos actuales y recarga conjunta.
+
+## src/hooks/usePaginadaLista.ts
 
 Lista paginada con filtro y navegación entre páginas para no truncar datos.
 
-[Abrir fuente](../src/hooks/usePagedList.ts)
+[Abrir fuente](../src/hooks/usePaginadaLista.ts)
 
 | Exportación  | Responsabilidad                                                             |
 | ------------ | --------------------------------------------------------------------------- |
@@ -5756,11 +5917,47 @@ export function usePagedList<T>(path: string, filters: Query = {});
 - @param filters - Filtros que restringen los datos solicitados.
 - @returns Recurso de consulta, página actual y setPage; los filtros reinician la página.
 
-## src/hooks/usePasswordRecovery.ts
+## src/hooks/usePerfil.ts
+
+Perfil propio con formularios, sesión y comandos separados por responsabilidad.
+
+[Abrir fuente](../src/hooks/usePerfil.ts)
+
+| Exportación | Responsabilidad                                                                 |
+| ----------- | ------------------------------------------------------------------------------- |
+| useProfile  | Perfil propio con formularios, sesión y comandos separados por responsabilidad. |
+
+### useProfile
+
+```ts
+export function useProfile();
+```
+
+- @returns Perfil propio, campos iniciales y comandos de guardado y contraseña; la cabecera gestiona la salida.
+
+## src/hooks/useProveedoresSociales.ts
+
+Consulta proveedores y permite reintentar si Render estaba despertando.
+
+[Abrir fuente](../src/hooks/useProveedoresSociales.ts)
+
+| Exportación        | Responsabilidad                                                         |
+| ------------------ | ----------------------------------------------------------------------- |
+| useSocialProviders | Consulta proveedores y permite reintentar si Render estaba despertando. |
+
+### useSocialProviders
+
+```ts
+export function useSocialProviders();
+```
+
+- @returns Proveedores recibidos, estado busy/error y refresh para reintentar.
+
+## src/hooks/useRecuperarContrasena.ts
 
 Coordina el formulario de solicitud sin revelar si el correo está registrado.
 
-[Abrir fuente](../src/hooks/usePasswordRecovery.ts)
+[Abrir fuente](../src/hooks/useRecuperarContrasena.ts)
 
 | Exportación         | Responsabilidad                                                                 |
 | ------------------- | ------------------------------------------------------------------------------- |
@@ -5784,152 +5981,11 @@ export function usePasswordReset(token: string);
 - @param token - Secreto de recuperación mantenido en memoria.
 - @returns Estado y operación del formulario de nueva contraseña.
 
-## src/hooks/useProfile.ts
-
-Perfil propio con formularios, sesión y comandos separados por responsabilidad.
-
-[Abrir fuente](../src/hooks/useProfile.ts)
-
-| Exportación | Responsabilidad                                                                 |
-| ----------- | ------------------------------------------------------------------------------- |
-| useProfile  | Perfil propio con formularios, sesión y comandos separados por responsabilidad. |
-
-### useProfile
-
-```ts
-export function useProfile();
-```
-
-- @returns Perfil propio, campos iniciales y comandos de guardado y contraseña; la cabecera gestiona la salida.
-
-## src/hooks/useQuery.ts
-
-Mantiene datos de un recurso sin publicar respuestas de filtros anteriores o vistas desmontadas.
-
-[Abrir fuente](../src/hooks/useQuery.ts)
-
-| Exportación | Responsabilidad                                                                                  |
-| ----------- | ------------------------------------------------------------------------------------------------ |
-| useQuery    | Mantiene datos de un recurso sin publicar respuestas de filtros anteriores o vistas desmontadas. |
-
-### useQuery
-
-```ts
-export function useQuery<T>(key: string, enabled: boolean, load: () => Promise<T>);
-```
-
-- @param key Identidad estable del recurso y filtros; cambiarla descarta la proyección anterior.
-- @param enabled Impide consultas cuando faltan datos mínimos, como fecha o categoría de reserva.
-- @param load Función estable de lectura; el transporte controla errores y renovación de sesión.
-- @returns Estado vigente, refresh para carga explícita y revalidate para consulta silenciosa del mismo filtro.
-
-## src/hooks/useRefreshOnReturn.ts
-
-Actualiza al regresar a la ruta/app y, opcionalmente, mientras se usa una agenda.
-
-[Abrir fuente](../src/hooks/useRefreshOnReturn.ts)
-
-| Exportación        | Responsabilidad                                                                   |
-| ------------------ | --------------------------------------------------------------------------------- |
-| useRefreshOnReturn | Actualiza al regresar a la ruta/app y, opcionalmente, mientras se usa una agenda. |
-
-### useRefreshOnReturn
-
-```ts
-export function useRefreshOnReturn(
-  refresh?: () => void | Promise<void>,
-  busy = false,
-  interval = 0,
-  revalidate?: (trigger: RefreshTrigger) => void | Promise<void>,
-);
-```
-
-- @param refresh Recarga vigente; las vistas estáticas no instalan listeners.
-- @param busy Evita solapar la carga o mutación de la pantalla.
-- @param interval Milisegundos entre consultas visibles; cero deshabilita el sondeo.
-- @param revalidate Recarga silenciosa opcional que conserva la lista del mismo filtro.
-- @returns void; elimina listeners/timer al salir y nunca consulta con la app oculta.
-
-## src/hooks/useRemoteData.ts
-
-Consulta un recurso sin conservar resultados de filtros anteriores.
-
-[Abrir fuente](../src/hooks/useRemoteData.ts)
-
-| Exportación   | Responsabilidad                                                     |
-| ------------- | ------------------------------------------------------------------- |
-| useRemoteData | Consulta un recurso sin conservar resultados de filtros anteriores. |
-
-### useRemoteData
-
-```ts
-export function useRemoteData<T>(path: string, query: Query = {}, enabled = true);
-```
-
-- @param path Recurso relativo de la API versionada.
-- @param query Filtros serializables.
-- @param enabled false cancela lógicamente la consulta y oculta resultados.
-- @returns data, loading, error y refresh correspondientes a los filtros actuales.
-
-## src/hooks/useReports.ts
-
-Reporte por período calendario local y fecha elegida.
-
-[Abrir fuente](../src/hooks/useReports.ts)
-
-| Exportación | Responsabilidad                                       |
-| ----------- | ----------------------------------------------------- |
-| useReports  | Reporte por período calendario local y fecha elegida. |
-
-### useReports
-
-```ts
-export function useReports();
-```
-
-- @returns Período/fecha seleccionados, respuesta agregada del servidor y carga/error del reporte.
-
-## src/hooks/useResetToken.ts
-
-Variante nativa: un enlace web puede abrir la pantalla de recuperación.
-
-[Abrir fuente](../src/hooks/useResetToken.ts)
-
-| Exportación   | Responsabilidad                                                         |
-| ------------- | ----------------------------------------------------------------------- |
-| useResetToken | Variante nativa: un enlace web puede abrir la pantalla de recuperación. |
-
-### useResetToken
-
-```ts
-export function useResetToken();
-```
-
-- @returns Secreto en memoria, sin escribirlo en el almacenamiento del dispositivo.
-
-## src/hooks/useResetToken.web.ts
-
-Retira el fragmento del historial después de capturarlo en memoria.
-
-[Abrir fuente](../src/hooks/useResetToken.web.ts)
-
-| Exportación   | Responsabilidad                                                     |
-| ------------- | ------------------------------------------------------------------- |
-| useResetToken | Retira el fragmento del historial después de capturarlo en memoria. |
-
-### useResetToken
-
-```ts
-export function useResetToken();
-```
-
-- @returns Token efímero; recargar exige volver a abrir el enlace del correo.
-
-## src/hooks/useResourceEditor.ts
+## src/hooks/useRecursoEditor.ts
 
 Compone selección, confirmaciones y persistencia para editores sin duplicar el ABML.
 
-[Abrir fuente](../src/hooks/useResourceEditor.ts)
+[Abrir fuente](../src/hooks/useRecursoEditor.ts)
 
 | Exportación       | Responsabilidad                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------ |
@@ -5952,11 +6008,106 @@ export function useResourceEditor<T extends { id: string }>(
 - @param saveOperation - Guardado especializado que sustituye al estándar cuando el contrato lo requiere.
 - @returns Selección del editor, diálogos y comandos de guardado/baja.
 
-## src/hooks/useRestoreDestination.ts
+## src/hooks/useRecursosReserva.ts
+
+Cotiza por categoría y recarga las opciones vigentes cuando se vuelve al formulario.
+
+[Abrir fuente](../src/hooks/useRecursosReserva.ts)
+
+| Exportación         | Responsabilidad                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| useBookingResources | Cotiza por categoría y recarga las opciones vigentes cuando se vuelve al formulario. |
+
+### useBookingResources
+
+```ts
+export function useBookingResources(s: ReturnType<typeof useBookingSelection>, admin: boolean);
+```
+
+- @param s Selección local de la reserva.
+- @param admin Habilita reserva asistida, sujeta a permisos del servidor.
+- @returns Opciones y disponibilidad del filtro actual, con recarga conjunta.
+
+## src/hooks/useRecursosTurno.ts
+
+Consultas del detalle; los recursos administrativos no se solicitan para otros roles.
+
+[Abrir fuente](../src/hooks/useRecursosTurno.ts)
+
+| Exportación             | Responsabilidad                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| useAppointmentResources | Consultas del detalle; los recursos administrativos no se solicitan para otros roles. |
+
+### useAppointmentResources
+
+```ts
+export function useAppointmentResources(id: string, user: User | null, receiptOpen: boolean);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param user - Perfil vigente; nunca incluye una contraseña legible.
+- @param receiptOpen - Indica si debe consultarse y mostrarse el comprobante.
+- @returns Consultas separadas de turno, pagos, comprobante, ajustes y empleados, más su recarga coordinada.
+
+## src/hooks/useReserva.ts
+
+Compone selección, consulta y confirmación sin lógica de negocio dentro de la pantalla.
+
+[Abrir fuente](../src/hooks/useReserva.ts)
+
+| Exportación | Responsabilidad                                                                         |
+| ----------- | --------------------------------------------------------------------------------------- |
+| useBooking  | Compone selección, consulta y confirmación sin lógica de negocio dentro de la pantalla. |
+
+### useBooking
+
+```ts
+export function useBooking();
+```
+
+- @returns Selección, cotización vigente, horarios libres, confirmación y sondeo; canSubmit se desactiva ante carga o error.
+
+## src/hooks/useRestablecerToken.ts
+
+Variante nativa: un enlace web puede abrir la pantalla de recuperación.
+
+[Abrir fuente](../src/hooks/useRestablecerToken.ts)
+
+| Exportación   | Responsabilidad                                                         |
+| ------------- | ----------------------------------------------------------------------- |
+| useResetToken | Variante nativa: un enlace web puede abrir la pantalla de recuperación. |
+
+### useResetToken
+
+```ts
+export function useResetToken();
+```
+
+- @returns Secreto en memoria, sin escribirlo en el almacenamiento del dispositivo.
+
+## src/hooks/useRestablecerToken.web.ts
+
+Retira el fragmento del historial después de capturarlo en memoria.
+
+[Abrir fuente](../src/hooks/useRestablecerToken.web.ts)
+
+| Exportación   | Responsabilidad                                                     |
+| ------------- | ------------------------------------------------------------------- |
+| useResetToken | Retira el fragmento del historial después de capturarlo en memoria. |
+
+### useResetToken
+
+```ts
+export function useResetToken();
+```
+
+- @returns Token efímero; recargar exige volver a abrir el enlace del correo.
+
+## src/hooks/useRestaurarDestino.ts
 
 Conserva el enlace solicitado mientras las guardas esperan la sesión.
 
-[Abrir fuente](../src/hooks/useRestoreDestination.ts)
+[Abrir fuente](../src/hooks/useRestaurarDestino.ts)
 
 | Exportación           | Responsabilidad                                                       |
 | --------------------- | --------------------------------------------------------------------- |
@@ -5971,72 +6122,85 @@ export function useRestoreDestination(restoring: boolean);
 - @param restoring true durante la restauración o su reintento.
 - @returns Ruta pública de espera con el destino interno original.
 
-## src/hooks/useScrollControls.ts
+## src/hooks/useRestaurarSesion.ts
 
-Vincula los botones a su propia región; no desplaza la ventana ni otros diálogos.
+Conserva credenciales ante una caída de conexión y permite reintentar el arranque.
 
-[Abrir fuente](../src/hooks/useScrollControls.ts)
+[Abrir fuente](../src/hooks/useRestaurarSesion.ts)
 
-| Exportación       | Responsabilidad                                                                   |
-| ----------------- | --------------------------------------------------------------------------------- |
-| useScrollControls | Vincula los botones a su propia región; no desplaza la ventana ni otros diálogos. |
+| Exportación       | Responsabilidad                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| useSessionRestore | Conserva credenciales ante una caída de conexión y permite reintentar el arranque. |
 
-### useScrollControls
-
-```ts
-export function useScrollControls();
-```
-
-- @returns Ref, visibilidad y manejadores de medidas/desplazamiento para ScrollView.
-
-## src/hooks/useScrollRequest.ts
-
-Un identificador nuevo representa un gesto explícito, nunca una recarga automática.
-
-[Abrir fuente](../src/hooks/useScrollRequest.ts)
-
-| Exportación      | Responsabilidad                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| ScrollRequest    | Un identificador nuevo representa un gesto explícito, nunca una recarga automática.  |
-| useScrollRequest | Lleva al resumen dentro del scroll existente, sin mover ventanas ni diálogos ajenos. |
-
-### useScrollRequest
+### useSessionRestore
 
 ```ts
-export function useScrollRequest(
-  ref: RefObject<ComponentRef<typeof ScrollView> | null>,
-  request?: ScrollRequest,
-);
+export function useSessionRestore();
 ```
 
-- @param ref Región desplazable propietaria de la pantalla.
-- @param request Solicitud nueva de navegación dentro del contenido, si la hubo.
-- @returns void; no desplaza por cambios de datos, sondeo o renderizados posteriores.
+- @returns Estado de arranque, error recuperable y retryRestore.
 
-## src/hooks/useSearchSelect.ts
+## src/hooks/useResumen.ts
 
-Maneja la búsqueda y cierra el diálogo al elegir una opción.
+Datos del tablero; refresca resumen y solicitudes como una sola acción de pantalla.
 
-[Abrir fuente](../src/hooks/useSearchSelect.ts)
+[Abrir fuente](../src/hooks/useResumen.ts)
 
-| Exportación     | Responsabilidad                                              |
-| --------------- | ------------------------------------------------------------ |
-| useSearchSelect | Maneja la búsqueda y cierra el diálogo al elegir una opción. |
+| Exportación  | Responsabilidad                                                                     |
+| ------------ | ----------------------------------------------------------------------------------- |
+| useDashboard | Datos del tablero; refresca resumen y solicitudes como una sola acción de pantalla. |
 
-### useSearchSelect
+### useDashboard
 
 ```ts
-export function useSearchSelect(onChange: (value: string) => void);
+export function useDashboard();
 ```
 
-- @param onChange Publica el identificador seleccionado.
-- @returns Estado y operaciones del selector, independientes de la vista.
+- @returns Usuario, reporte diario, pendientes desde hoy, semanas del mes y recarga conjunta.
 
-## src/hooks/useServicePrice.ts
+## src/hooks/useRetornoOAuthWeb.ts
+
+Consume el retorno web una vez, validando state/PKCE antes de guardar sesión.
+
+[Abrir fuente](../src/hooks/useRetornoOAuthWeb.ts)
+
+| Exportación       | Responsabilidad                                                               |
+| ----------------- | ----------------------------------------------------------------------------- |
+| useWebOAuthReturn | Consume el retorno web una vez, validando state/PKCE antes de guardar sesión. |
+
+### useWebOAuthReturn
+
+```ts
+export function useWebOAuthReturn();
+```
+
+- @returns Estado de canje y formulario de vinculación; valida state y vencimiento antes de consumir el código.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+
+## src/hooks/useSeleccionReserva.ts
+
+Cada cambio de titular, categoría, servicios o día invalida el inicio elegido.
+
+[Abrir fuente](../src/hooks/useSeleccionReserva.ts)
+
+| Exportación         | Responsabilidad                                                                |
+| ------------------- | ------------------------------------------------------------------------------ |
+| useBookingSelection | Cada cambio de titular, categoría, servicios o día invalida el inicio elegido. |
+
+### useBookingSelection
+
+```ts
+export function useBookingSelection(clientId: string);
+```
+
+- @param clientId Titular inicial. En una reserva asistida se elige en el formulario.
+- @returns Hora en borrador y hora guardada por separado, sin requerir un vehículo particular.
+
+## src/hooks/useServicioPrecio.ts
 
 Administra la tarifa por tipo de vehículo, independientemente del formulario de servicio.
 
-[Abrir fuente](../src/hooks/useServicePrice.ts)
+[Abrir fuente](../src/hooks/useServicioPrecio.ts)
 
 | Exportación     | Responsabilidad                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------- |
@@ -6051,29 +6215,11 @@ export function useServicePrice(refresh: () => Promise<void>);
 - @param refresh - Vuelve a consultar recursos después de una operación confirmada.
 - @returns Servicio seleccionado, diálogo, error y guardado que recarga el catálogo después de confirmar.
 
-## src/hooks/useSessionRestore.ts
-
-Conserva credenciales ante una caída de conexión y permite reintentar el arranque.
-
-[Abrir fuente](../src/hooks/useSessionRestore.ts)
-
-| Exportación       | Responsabilidad                                                                    |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| useSessionRestore | Conserva credenciales ante una caída de conexión y permite reintentar el arranque. |
-
-### useSessionRestore
-
-```ts
-export function useSessionRestore();
-```
-
-- @returns Estado de arranque, error recuperable y retryRestore.
-
-## src/hooks/useSessionSync.ts
+## src/hooks/useSincronizarSesion.ts
 
 Comparte cierre y cambios de cuenta; una rotación ajena actualiza el refresh sin crear un bucle de red.
 
-[Abrir fuente](../src/hooks/useSessionSync.ts)
+[Abrir fuente](../src/hooks/useSincronizarSesion.ts)
 
 | Exportación    | Responsabilidad                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------- |
@@ -6088,66 +6234,11 @@ export function useSessionSync(restore: () => void);
 - @param restore Reinicia la restauración cuando otra pestaña elige una cuenta diferente.
 - @returns void; retira el listener al desmontarse. Nativo usa un adaptador sin pestañas.
 
-## src/hooks/useSettings.ts
-
-Configuración operativa con horario local y capacidad simultánea.
-
-[Abrir fuente](../src/hooks/useSettings.ts)
-
-| Exportación | Responsabilidad                                                   |
-| ----------- | ----------------------------------------------------------------- |
-| useSettings | Configuración operativa con horario local y capacidad simultánea. |
-
-### useSettings
-
-```ts
-export function useSettings();
-```
-
-- @returns Configuración vigente, formulario y guardado; la pantalla no calcula capacidad ni valida reservas por su cuenta.
-
-## src/hooks/useSignIn.ts
-
-Conecta formulario con registro/login y guarda refresh de forma segura.
-
-[Abrir fuente](../src/hooks/useSignIn.ts)
-
-| Exportación | Responsabilidad                                                         |
-| ----------- | ----------------------------------------------------------------------- |
-| useSignIn   | Conecta formulario con registro/login y guarda refresh de forma segura. |
-
-### useSignIn
-
-```ts
-export function useSignIn(signUp = false);
-```
-
-- @param signUp - Distingue el contrato de registro del de acceso.
-- @returns Estado ocupado/error y envío de acceso o registro que guarda la sesión y abre la portada del rol.
-
-## src/hooks/useSignOutConfirmation.ts
-
-Pide confirmación antes de borrar la sesión persistente de cualquiera de los tres roles.
-
-[Abrir fuente](../src/hooks/useSignOutConfirmation.ts)
-
-| Exportación            | Responsabilidad                                                                          |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| useSignOutConfirmation | Pide confirmación antes de borrar la sesión persistente de cualquiera de los tres roles. |
-
-### useSignOutConfirmation
-
-```ts
-export function useSignOutConfirmation();
-```
-
-- @returns Visibilidad, acciones de apertura/cierre y confirmación con carga/error sin envíos duplicados.
-
-## src/hooks/useSocialExchange.ts
+## src/hooks/useSocialCanje.ts
 
 Canje compartido por web/APK; la contraseña se conserva solo mientras se envía.
 
-[Abrir fuente](../src/hooks/useSocialExchange.ts)
+[Abrir fuente](../src/hooks/useSocialCanje.ts)
 
 | Exportación       | Responsabilidad                                                                 |
 | ----------------- | ------------------------------------------------------------------------------- |
@@ -6161,67 +6252,11 @@ export function useSocialExchange();
 
 - @returns Canje, confirmación local, cancelación y estado de vinculación requerida.
 
-## src/hooks/useSocialLogin.ts
-
-Inicia AuthSession con PKCE; la API intercambia el código y emite su propia sesión.
-
-[Abrir fuente](../src/hooks/useSocialLogin.ts)
-
-| Exportación    | Responsabilidad                                                                     |
-| -------------- | ----------------------------------------------------------------------------------- |
-| useSocialLogin | Inicia AuthSession con PKCE; la API intercambia el código y emite su propia sesión. |
-
-### useSocialLogin
-
-```ts
-export function useSocialLogin(provider: 'google' | 'discord' | 'github');
-```
-
-- @param provider - Google, Discord o GitHub; la API comprueba configuración y estado de un solo uso.
-- @returns Acción de ingreso nativo y confirmación de vinculación local, con estado de red y error.
-
-## src/hooks/useSocialLogin.web.ts
-
-Estado del botón web; la confirmación de vinculación ocurre en la ruta de retorno.
-
-[Abrir fuente](../src/hooks/useSocialLogin.web.ts)
-
-| Exportación    | Responsabilidad                                                                    |
-| -------------- | ---------------------------------------------------------------------------------- |
-| useSocialLogin | Estado del botón web; la confirmación de vinculación ocurre en la ruta de retorno. |
-
-### useSocialLogin
-
-```ts
-export function useSocialLogin(provider: 'google' | 'discord' | 'github');
-```
-
-- @param provider - Google, Discord o GitHub; la API comprueba configuración y estado de un solo uso.
-- @returns Estado y acción que inicia el ingreso en esta pestaña; la ruta OAuth consume el retorno.
-
-## src/hooks/useSocialProviders.ts
-
-Consulta proveedores y permite reintentar si Render estaba despertando.
-
-[Abrir fuente](../src/hooks/useSocialProviders.ts)
-
-| Exportación        | Responsabilidad                                                         |
-| ------------------ | ----------------------------------------------------------------------- |
-| useSocialProviders | Consulta proveedores y permite reintentar si Render estaba despertando. |
-
-### useSocialProviders
-
-```ts
-export function useSocialProviders();
-```
-
-- @returns Proveedores recibidos, estado busy/error y refresh para reintentar.
-
-## src/hooks/useSocialResponse.ts
+## src/hooks/useSocialRespuesta.ts
 
 Completa retornos nativos y muestra también cancelaciones y errores del proveedor.
 
-[Abrir fuente](../src/hooks/useSocialResponse.ts)
+[Abrir fuente](../src/hooks/useSocialRespuesta.ts)
 
 | Exportación       | Responsabilidad                                                                    |
 | ----------------- | ---------------------------------------------------------------------------------- |
@@ -6243,11 +6278,11 @@ export function useSocialResponse(
 - @returns No devuelve un valor: sincroniza el retorno con el canje y el estado de error compartido.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/hooks/useTheme.ts
+## src/hooks/useTema.ts
 
 Retorna tema y selector. @throws Error fuera de ThemeProvider.
 
-[Abrir fuente](../src/hooks/useTheme.ts)
+[Abrir fuente](../src/hooks/useTema.ts)
 
 | Exportación | Responsabilidad                                                |
 | ----------- | -------------------------------------------------------------- |
@@ -6262,11 +6297,11 @@ export function useTheme();
 - @returns Modo elegido, paleta resuelta y operación para persistir la preferencia.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/hooks/useTimeWheel.ts
+## src/hooks/useTiempoRueda.ts
 
 Sincroniza arrastre, rueda del mouse y botones sin inventar horas libres.
 
-[Abrir fuente](../src/hooks/useTimeWheel.ts)
+[Abrir fuente](../src/hooks/useTiempoRueda.ts)
 
 | Exportación  | Responsabilidad                                                           |
 | ------------ | ------------------------------------------------------------------------- |
@@ -6287,11 +6322,93 @@ export function useTimeWheel(
 - @param onChange Publica únicamente una opción todavía disponible.
 - @returns Filas, referencia del scroll y controles accesibles.
 
-## src/hooks/useUsers.ts
+## src/hooks/useTurnoCambio.ts
+
+Envía un comando del turno y consulta el resultado persistido solo después del éxito.
+
+[Abrir fuente](../src/hooks/useTurnoCambio.ts)
+
+| Exportación            | Responsabilidad                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| useAppointmentMutation | Envía un comando del turno y consulta el resultado persistido solo después del éxito. |
+
+### useAppointmentMutation
+
+```ts
+export function useAppointmentMutation(id: string, refresh: () => Promise<void>);
+```
+
+- @param id Turno de la ruta actual; el backend vuelve a comprobar acceso y reglas del recurso.
+- @param refresh Consulta los recursos afectados para que precio, responsable, saldo y estado coincidan con SQL.
+- @returns action y mutate(method, path, body, success?): un fallo devuelve undefined y conserva el detalle.
+
+## src/hooks/useTurnoFiltrosEstado.ts
+
+Filtros locales; no sustituyen las restricciones de propiedad aplicadas por la API.
+
+[Abrir fuente](../src/hooks/useTurnoFiltrosEstado.ts)
+
+| Exportación                | Responsabilidad                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| useAppointmentFiltersState | Filtros locales; no sustituyen las restricciones de propiedad aplicadas por la API. |
+
+### useAppointmentFiltersState
+
+```ts
+export function useAppointmentFiltersState(
+  mode: 'client' | 'employee' | 'admin',
+  history: boolean,
+);
+```
+
+- @param mode - Experiencia o preferencia seleccionada dentro de su unión de tipos.
+- @param history - Selecciona trabajos anteriores en lugar de próximas visitas.
+- @returns Filtros y setters de fecha, texto, estado, titular y responsable para construir la clave de consulta.
+
+## src/hooks/useTurnoIndicadores.ts
+
+Separa la selección de responsable y los diálogos del estado remoto del turno.
+
+[Abrir fuente](../src/hooks/useTurnoIndicadores.ts)
+
+| Exportación         | Responsabilidad                                                                |
+| ------------------- | ------------------------------------------------------------------------------ |
+| useAppointmentFlags | Separa la selección de responsable y los diálogos del estado remoto del turno. |
+
+### useAppointmentFlags
+
+```ts
+export function useAppointmentFlags(appointment: Appointment | null);
+```
+
+- @param appointment Detalle autorizado; solo cambiar employeeId remoto resincroniza la selección.
+- @returns Selección, apertura de diálogos y revisión del formulario de notas; una recarga idéntica no borra el borrador.
+
+## src/hooks/useTurnos.ts
+
+Coordina filtros, página y opciones; el servidor aplica propiedad y asignaciones.
+
+[Abrir fuente](../src/hooks/useTurnos.ts)
+
+| Exportación     | Responsabilidad                                                                   |
+| --------------- | --------------------------------------------------------------------------------- |
+| useAppointments | Coordina filtros, página y opciones; el servidor aplica propiedad y asignaciones. |
+
+### useAppointments
+
+```ts
+export function useAppointments(mode: 'client' | 'employee' | 'admin', initialHistory = false);
+```
+
+- @param mode Experiencia que determina los filtros visibles, sin conceder permisos.
+- @param initialHistory Abre trabajos anteriores en lugar de próximos turnos.
+- @returns Lista paginada, filtros y opciones administrativas con recarga conjunta.
+
+## src/hooks/useUsuarios.ts
 
 Gestión de usuarios; delega selección, persistencia y definición de formularios.
 
-[Abrir fuente](../src/hooks/useUsers.ts)
+[Abrir fuente](../src/hooks/useUsuarios.ts)
 
 | Exportación | Responsabilidad                                                                  |
 | ----------- | -------------------------------------------------------------------------------- |
@@ -6305,11 +6422,11 @@ export function useUsers();
 
 - @returns Listado y editor de clientes/empleados; el formulario de edición conserva el rol existente.
 
-## src/hooks/useVehicleTypes.ts
+## src/hooks/useVehiculoTipos.ts
 
 Categorías con edición común y baja lógica que conserva referencias históricas.
 
-[Abrir fuente](../src/hooks/useVehicleTypes.ts)
+[Abrir fuente](../src/hooks/useVehiculoTipos.ts)
 
 | Exportación     | Responsabilidad                                                                 |
 | --------------- | ------------------------------------------------------------------------------- |
@@ -6324,11 +6441,31 @@ export function useVehicleTypes(onChanged?: (() => Promise<void>) | undefined);
 - @param onChanged Recarga los selectores externos que usan estas categorías.
 - @returns Categorías y editor con baja lógica; propaga la recarga a los selectores que las utilizan.
 
-## src/hooks/useVehicles.ts
+## src/hooks/useVehiculoTurno.ts
+
+Carga los vehículos del titular y confirma el vínculo sin volver a reservar el horario.
+
+[Abrir fuente](../src/hooks/useVehiculoTurno.ts)
+
+| Exportación           | Responsabilidad                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| useAppointmentVehicle | Carga los vehículos del titular y confirma el vínculo sin volver a reservar el horario. |
+
+### useAppointmentVehicle
+
+```ts
+export function useAppointmentVehicle(appointment: Appointment, refresh: () => Promise<void>);
+```
+
+- @param appointment Turno confirmado cuyo tipo quedó registrado al reservar.
+- @param refresh Actualiza el detalle con la patente asignada.
+- @returns Vehículos propios compatibles y comandos del cliente para vincular o registrar.
+
+## src/hooks/useVehiculos.ts
 
 ABML de vehículos con definición de formulario separada de las consultas y acciones.
 
-[Abrir fuente](../src/hooks/useVehicles.ts)
+[Abrir fuente](../src/hooks/useVehiculos.ts)
 
 | Exportación | Responsabilidad                                                                      |
 | ----------- | ------------------------------------------------------------------------------------ |
@@ -6342,148 +6479,29 @@ export function useVehicles();
 
 - @returns Garaje/listado administrativo, campos y comandos de alta/edición/baja con categorías y titulares autorizados.
 
-## src/hooks/useWalkIn.ts
+## src/navigation/NavegacionPrincipal.tsx
 
-Compone selección, cotización y guardado del ingreso presencial sin mezclar responsabilidades.
+Mantiene el stack montado mientras restaura sesión y aplica guardas por ruta.
 
-[Abrir fuente](../src/hooks/useWalkIn.ts)
+[Abrir fuente](../src/navigation/NavegacionPrincipal.tsx)
 
-| Exportación | Responsabilidad                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| useWalkIn   | Compone selección, cotización y guardado del ingreso presencial sin mezclar responsabilidades. |
+| Exportación    | Responsabilidad                                                               |
+| -------------- | ----------------------------------------------------------------------------- |
+| RootNavigation | Mantiene el stack montado mientras restaura sesión y aplica guardas por ruta. |
 
-### useWalkIn
-
-```ts
-export function useWalkIn();
-```
-
-- @returns Modelo del formulario administrativo con resultado confirmado.
-
-## src/hooks/useWalkInActions.ts
-
-Conserva el mismo UUID al reintentar; el servidor devuelve el turno ya guardado.
-
-[Abrir fuente](../src/hooks/useWalkInActions.ts)
-
-| Exportación      | Responsabilidad                                                                  |
-| ---------------- | -------------------------------------------------------------------------------- |
-| useWalkInActions | Conserva el mismo UUID al reintentar; el servidor devuelve el turno ya guardado. |
-
-### useWalkInActions
+### RootNavigation
 
 ```ts
-export function useWalkInActions(
-  selection: ReturnType<typeof useWalkInSelection>,
-  ready: boolean,
-  refresh: () => Promise<void>,
-);
+export function RootNavigation();
 ```
 
-- @param selection Datos presenciales y clave del formulario.
-- @param ready Selección cotizable de servicios.
-- @param refresh Recarga disponibilidad después del intento.
-- @returns Guardado, confirmación persistida y comienzo de otro ingreso.
+- @returns Vista de RootNavigation con el contrato de propiedades declarado.
 
-## src/hooks/useWalkInResources.ts
-
-Actualiza catálogo y disponibilidad sin descartar el texto que se está escribiendo.
-
-[Abrir fuente](../src/hooks/useWalkInResources.ts)
-
-| Exportación        | Responsabilidad                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| useWalkInResources | Actualiza catálogo y disponibilidad sin descartar el texto que se está escribiendo. |
-
-### useWalkInResources
-
-```ts
-export function useWalkInResources(selection: ReturnType<typeof useWalkInSelection>);
-```
-
-- @param selection Categoría y servicios elegidos en el registro rápido.
-- @returns Recursos cotizados y recarga coordinada.
-
-## src/hooks/useWalkInSelection.ts
-
-Conserva una clave de reintento hasta confirmar o comenzar otro ingreso.
-
-[Abrir fuente](../src/hooks/useWalkInSelection.ts)
-
-| Exportación        | Responsabilidad                                                          |
-| ------------------ | ------------------------------------------------------------------------ |
-| useWalkInSelection | Conserva una clave de reintento hasta confirmar o comenzar otro ingreso. |
-
-### useWalkInSelection
-
-```ts
-export function useWalkInSelection();
-```
-
-- @returns Selección mínima, datos opcionales y acciones locales.
-
-## src/hooks/useWashFeedback.ts
-
-Envía una devolución ligada al turno; el servidor recupera el parte y su autor.
-
-[Abrir fuente](../src/hooks/useWashFeedback.ts)
-
-| Exportación     | Responsabilidad                                                                 |
-| --------------- | ------------------------------------------------------------------------------- |
-| useWashFeedback | Envía una devolución ligada al turno; el servidor recupera el parte y su autor. |
-
-### useWashFeedback
-
-```ts
-export function useWashFeedback(appointmentId: string, refresh: () => Promise<void>);
-```
-
-- @param appointmentId - Turno finalizado sobre el que se envía la devolución.
-- @param refresh - Vuelve a consultar el detalle tras confirmar el envío.
-- @returns Estado del envío y función para enviar el texto.
-
-## src/hooks/useWebOAuthReturn.ts
-
-Consume el retorno web una vez, validando state/PKCE antes de guardar sesión.
-
-[Abrir fuente](../src/hooks/useWebOAuthReturn.ts)
-
-| Exportación       | Responsabilidad                                                               |
-| ----------------- | ----------------------------------------------------------------------------- |
-| useWebOAuthReturn | Consume el retorno web una vez, validando state/PKCE antes de guardar sesión. |
-
-### useWebOAuthReturn
-
-```ts
-export function useWebOAuthReturn();
-```
-
-- @returns Estado de canje y formulario de vinculación; valida state y vencimiento antes de consumir el código.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-## src/hooks/useWorkspaceLayout.ts
-
-Resuelve densidad y navegación a partir del espacio real, también al girar el teléfono.
-
-[Abrir fuente](../src/hooks/useWorkspaceLayout.ts)
-
-| Exportación        | Responsabilidad                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| useWorkspaceLayout | Resuelve densidad y navegación a partir del espacio real, también al girar el teléfono. |
-
-### useWorkspaceLayout
-
-```ts
-export function useWorkspaceLayout();
-```
-
-- @returns Breakpoints compartidos; nunca fija ni bloquea la orientación del dispositivo.
-
-## src/navigation/RoleTabs.tsx
+## src/navigation/PestanasPorRol.tsx
 
 Destino de la barra móvil. El nombre coincide con un archivo de ruta del grupo.
 
-[Abrir fuente](../src/navigation/RoleTabs.tsx)
+[Abrir fuente](../src/navigation/PestanasPorRol.tsx)
 
 | Exportación | Responsabilidad                                                                 |
 | ----------- | ------------------------------------------------------------------------------- |
@@ -6499,29 +6517,11 @@ export function RoleTabs({ items }: { items: TabItem[] });
 - @param props Rutas visibles dentro del grupo protegido.
 - @returns Tabs de Expo Router con íconos vectoriales y sin cabecera duplicada.
 
-## src/navigation/RootNavigation.tsx
-
-Mantiene el stack montado mientras restaura sesión y aplica guardas por ruta.
-
-[Abrir fuente](../src/navigation/RootNavigation.tsx)
-
-| Exportación    | Responsabilidad                                                               |
-| -------------- | ----------------------------------------------------------------------------- |
-| RootNavigation | Mantiene el stack montado mientras restaura sesión y aplica guardas por ruta. |
-
-### RootNavigation
-
-```ts
-export function RootNavigation();
-```
-
-- @returns Vista de RootNavigation con el contrato de propiedades declarado.
-
-## src/screens/BootstrapScreen.tsx
+## src/screens/PantallaArranque.tsx
 
 Pantalla de arranque: compone el estado de conectividad mientras se prepara la navegación.
 
-[Abrir fuente](../src/screens/BootstrapScreen.tsx)
+[Abrir fuente](../src/screens/PantallaArranque.tsx)
 
 | Exportación     | Responsabilidad                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------ |
@@ -6535,11 +6535,11 @@ export function BootstrapScreen();
 
 - @returns Vista de BootstrapScreen con el contrato de propiedades declarado.
 
-## src/screens/admin/AttendanceScreen.tsx
+## src/screens/admin/PantallaAsistencia.tsx
 
 Ficha la llegada observada hoy y consulta el registro de días anteriores.
 
-[Abrir fuente](../src/screens/admin/AttendanceScreen.tsx)
+[Abrir fuente](../src/screens/admin/PantallaAsistencia.tsx)
 
 | Exportación      | Responsabilidad                                                           |
 | ---------------- | ------------------------------------------------------------------------- |
@@ -6553,47 +6553,11 @@ export function AttendanceScreen();
 
 - @returns Pantalla de asistencia del equipo.
 
-## src/screens/admin/DashboardScreen.tsx
-
-Compone métricas y bandejas; consultas y cálculos contables permanecen fuera del JSX.
-
-[Abrir fuente](../src/screens/admin/DashboardScreen.tsx)
-
-| Exportación     | Responsabilidad                                                                       |
-| --------------- | ------------------------------------------------------------------------------------- |
-| DashboardScreen | Compone métricas y bandejas; consultas y cálculos contables permanecen fuera del JSX. |
-
-### DashboardScreen
-
-```ts
-export function DashboardScreen();
-```
-
-- @returns Resumen diario, pendientes desde hoy y barras semanales del mes; se revalida mientras está visible.
-
-## src/screens/admin/ReportsScreen.tsx
-
-Reportes administrativos por día, semana o mes.
-
-[Abrir fuente](../src/screens/admin/ReportsScreen.tsx)
-
-| Exportación   | Responsabilidad                                 |
-| ------------- | ----------------------------------------------- |
-| ReportsScreen | Reportes administrativos por día, semana o mes. |
-
-### ReportsScreen
-
-```ts
-export function ReportsScreen();
-```
-
-- @returns Vista de ReportsScreen con el contrato de propiedades declarado.
-
-## src/screens/admin/SettingsScreen.tsx
+## src/screens/admin/PantallaConfiguracion.tsx
 
 Horarios, capacidad, ventana de cancelación y categorías del negocio.
 
-[Abrir fuente](../src/screens/admin/SettingsScreen.tsx)
+[Abrir fuente](../src/screens/admin/PantallaConfiguracion.tsx)
 
 | Exportación    | Responsabilidad                                                       |
 | -------------- | --------------------------------------------------------------------- |
@@ -6607,29 +6571,29 @@ export function SettingsScreen();
 
 - @returns Vista de SettingsScreen con el contrato de propiedades declarado.
 
-## src/screens/admin/UsersScreen.tsx
+## src/screens/admin/PantallaInformes.tsx
 
-ABML de clientes y empleados; los roles se eligen únicamente al crear.
+Reportes administrativos por día, semana o mes.
 
-[Abrir fuente](../src/screens/admin/UsersScreen.tsx)
+[Abrir fuente](../src/screens/admin/PantallaInformes.tsx)
 
-| Exportación | Responsabilidad                                                        |
-| ----------- | ---------------------------------------------------------------------- |
-| UsersScreen | ABML de clientes y empleados; los roles se eligen únicamente al crear. |
+| Exportación   | Responsabilidad                                 |
+| ------------- | ----------------------------------------------- |
+| ReportsScreen | Reportes administrativos por día, semana o mes. |
 
-### UsersScreen
+### ReportsScreen
 
 ```ts
-export function UsersScreen();
+export function ReportsScreen();
 ```
 
-- @returns Vista de UsersScreen con el contrato de propiedades declarado.
+- @returns Vista de ReportsScreen con el contrato de propiedades declarado.
 
-## src/screens/admin/WalkInScreen.tsx
+## src/screens/admin/PantallaIngresoSinTurno.tsx
 
 Registro rápido para autos presentes, sin alta previa en cuentas ni garaje.
 
-[Abrir fuente](../src/screens/admin/WalkInScreen.tsx)
+[Abrir fuente](../src/screens/admin/PantallaIngresoSinTurno.tsx)
 
 | Exportación  | Responsabilidad                                                             |
 | ------------ | --------------------------------------------------------------------------- |
@@ -6643,47 +6607,57 @@ export function WalkInScreen();
 
 - @returns Formulario administrativo y confirmación persistida.
 
-## src/screens/auth/ForgotPasswordScreen.tsx
+## src/screens/admin/PantallaResumen.tsx
 
-Recuperación guiada; informa explícitamente el destino Sandbox de esta demostración.
+Compone métricas y bandejas; consultas y cálculos contables permanecen fuera del JSX.
 
-[Abrir fuente](../src/screens/auth/ForgotPasswordScreen.tsx)
+[Abrir fuente](../src/screens/admin/PantallaResumen.tsx)
 
-| Exportación          | Responsabilidad                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| ForgotPasswordScreen | Recuperación guiada; informa explícitamente el destino Sandbox de esta demostración. |
+| Exportación     | Responsabilidad                                                                       |
+| --------------- | ------------------------------------------------------------------------------------- |
+| DashboardScreen | Compone métricas y bandejas; consultas y cálculos contables permanecen fuera del JSX. |
 
-### ForgotPasswordScreen
-
-```ts
-export function ForgotPasswordScreen();
-```
-
-- @returns Formulario público y confirmación genérica.
-
-## src/screens/auth/ResetPasswordScreen.tsx
-
-El token se consume solo al confirmar la nueva contraseña; abrir el correo no lo consume.
-
-[Abrir fuente](../src/screens/auth/ResetPasswordScreen.tsx)
-
-| Exportación         | Responsabilidad                                                                           |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| ResetPasswordScreen | El token se consume solo al confirmar la nueva contraseña; abrir el correo no lo consume. |
-
-### ResetPasswordScreen
+### DashboardScreen
 
 ```ts
-export function ResetPasswordScreen();
+export function DashboardScreen();
 ```
 
-- @returns Formulario de restablecimiento o instrucción de solicitar un enlace válido.
+- @returns Resumen diario, pendientes desde hoy y barras semanales del mes; se revalida mientras está visible.
 
-## src/screens/auth/SignInScreen.tsx
+## src/screens/admin/PantallaUsuarios.tsx
+
+ABML de clientes y empleados; los roles se eligen únicamente al crear.
+
+[Abrir fuente](../src/screens/admin/PantallaUsuarios.tsx)
+
+| Exportación | Responsabilidad                                                        |
+| ----------- | ---------------------------------------------------------------------- |
+| UsersScreen | ABML de clientes y empleados; los roles se eligen únicamente al crear. |
+
+### UsersScreen
+
+```ts
+export function UsersScreen();
+```
+
+- @returns Vista de UsersScreen con el contrato de propiedades declarado.
+
+## src/screens/arranque.estilos.ts
+
+Layout centrado, desplazable y con ancho legible en teléfono o tablet.
+
+[Abrir fuente](../src/screens/arranque.estilos.ts)
+
+| Exportación     | Responsabilidad                                                        |
+| --------------- | ---------------------------------------------------------------------- |
+| bootstrapStyles | Layout centrado, desplazable y con ancho legible en teléfono o tablet. |
+
+## src/screens/auth/PantallaIngreso.tsx
 
 Acceso común a los tres roles; el servidor determina la experiencia después de autenticar.
 
-[Abrir fuente](../src/screens/auth/SignInScreen.tsx)
+[Abrir fuente](../src/screens/auth/PantallaIngreso.tsx)
 
 | Exportación  | Responsabilidad                                                                            |
 | ------------ | ------------------------------------------------------------------------------------------ |
@@ -6697,11 +6671,29 @@ export function SignInScreen();
 
 - @returns Presentación y formularios adaptados a móvil/escritorio, con errores visibles.
 
-## src/screens/auth/SignUpScreen.tsx
+## src/screens/auth/PantallaRecuperarContrasena.tsx
+
+Recuperación guiada; informa explícitamente el destino Sandbox de esta demostración.
+
+[Abrir fuente](../src/screens/auth/PantallaRecuperarContrasena.tsx)
+
+| Exportación          | Responsabilidad                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| ForgotPasswordScreen | Recuperación guiada; informa explícitamente el destino Sandbox de esta demostración. |
+
+### ForgotPasswordScreen
+
+```ts
+export function ForgotPasswordScreen();
+```
+
+- @returns Formulario público y confirmación genérica.
+
+## src/screens/auth/PantallaRegistro.tsx
 
 Registro de clientes con validación por campo.
 
-[Abrir fuente](../src/screens/auth/SignUpScreen.tsx)
+[Abrir fuente](../src/screens/auth/PantallaRegistro.tsx)
 
 | Exportación  | Responsabilidad                                |
 | ------------ | ---------------------------------------------- |
@@ -6715,21 +6707,29 @@ export function SignUpScreen();
 
 - @returns Vista de SignUpScreen con el contrato de propiedades declarado.
 
-## src/screens/bootstrap.styles.ts
+## src/screens/auth/PantallaRestablecerContrasena.tsx
 
-Layout centrado, desplazable y con ancho legible en teléfono o tablet.
+El token se consume solo al confirmar la nueva contraseña; abrir el correo no lo consume.
 
-[Abrir fuente](../src/screens/bootstrap.styles.ts)
+[Abrir fuente](../src/screens/auth/PantallaRestablecerContrasena.tsx)
 
-| Exportación     | Responsabilidad                                                        |
-| --------------- | ---------------------------------------------------------------------- |
-| bootstrapStyles | Layout centrado, desplazable y con ancho legible en teléfono o tablet. |
+| Exportación         | Responsabilidad                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| ResetPasswordScreen | El token se consume solo al confirmar la nueva contraseña; abrir el correo no lo consume. |
 
-## src/screens/client/AppointmentDetailScreen.tsx
+### ResetPasswordScreen
+
+```ts
+export function ResetPasswordScreen();
+```
+
+- @returns Formulario de restablecimiento o instrucción de solicitar un enlace válido.
+
+## src/screens/client/PantallaDetalleTurno.tsx
 
 Detalle de reserva con controles del rol, notas y comprobante histórico.
 
-[Abrir fuente](../src/screens/client/AppointmentDetailScreen.tsx)
+[Abrir fuente](../src/screens/client/PantallaDetalleTurno.tsx)
 
 | Exportación             | Responsabilidad                                                          |
 | ----------------------- | ------------------------------------------------------------------------ |
@@ -6743,11 +6743,103 @@ export function AppointmentDetailScreen();
 
 - @returns Vista de AppointmentDetailScreen con el contrato de propiedades declarado.
 
-## src/screens/client/AppointmentsScreen.tsx
+## src/screens/client/PantallaInicio.tsx
+
+Composición del cliente. useHome conserva la obtención y selección de visitas.
+
+[Abrir fuente](../src/screens/client/PantallaInicio.tsx)
+
+| Exportación | Responsabilidad                                                                |
+| ----------- | ------------------------------------------------------------------------------ |
+| HomeScreen  | Composición del cliente. useHome conserva la obtención y selección de visitas. |
+
+### HomeScreen
+
+```ts
+export function HomeScreen();
+```
+
+- @returns Inicio personalizado, reserva principal y seguimiento de visitas reales.
+
+## src/screens/client/PantallaPerfil.tsx
+
+Perfil compartido por los tres roles, contraseña local y salida confirmada desde la cabecera.
+
+[Abrir fuente](../src/screens/client/PantallaPerfil.tsx)
+
+| Exportación   | Responsabilidad                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| ProfileScreen | Perfil compartido por los tres roles, contraseña local y salida confirmada desde la cabecera. |
+
+### ProfileScreen
+
+```ts
+export function ProfileScreen();
+```
+
+- @returns Vista de ProfileScreen con el contrato de propiedades declarado.
+
+## src/screens/client/PantallaReclamos.tsx
+
+Los clientes envían reclamos y Administración revisa y responde desde su bandeja.
+
+[Abrir fuente](../src/screens/client/PantallaReclamos.tsx)
+
+| Exportación   | Responsabilidad                                                                   |
+| ------------- | --------------------------------------------------------------------------------- |
+| SupportScreen | Los clientes envían reclamos y Administración revisa y responde desde su bandeja. |
+
+### SupportScreen
+
+```ts
+export function SupportScreen({ admin = false }: { admin?: boolean });
+```
+
+- @param props - admin habilita los controles del panel administrativo.
+- @returns Pantalla de atención para el rol actual.
+
+## src/screens/client/PantallaReserva.tsx
+
+Reserva por pasos, con servicios separados y total siempre verificable.
+
+[Abrir fuente](../src/screens/client/PantallaReserva.tsx)
+
+| Exportación   | Responsabilidad                                                         |
+| ------------- | ----------------------------------------------------------------------- |
+| BookingScreen | Reserva por pasos, con servicios separados y total siempre verificable. |
+
+### BookingScreen
+
+```ts
+export function BookingScreen();
+```
+
+- @returns Formulario adaptable que solicita el vehículo particular después de reservar.
+
+## src/screens/client/PantallaServicios.tsx
+
+Catálogo del cliente y ABML administrativo reutilizando componentes.
+
+[Abrir fuente](../src/screens/client/PantallaServicios.tsx)
+
+| Exportación    | Responsabilidad                                                      |
+| -------------- | -------------------------------------------------------------------- |
+| ServicesScreen | Catálogo del cliente y ABML administrativo reutilizando componentes. |
+
+### ServicesScreen
+
+```ts
+export function ServicesScreen({ admin = false }: { admin?: boolean });
+```
+
+- @param props - Propiedades tipadas: admin.
+- @returns Vista de ServicesScreen con el contrato de propiedades declarado.
+
+## src/screens/client/PantallaTurnos.tsx
 
 Lista de turnos con filtros, estados y navegación a detalles.
 
-[Abrir fuente](../src/screens/client/AppointmentsScreen.tsx)
+[Abrir fuente](../src/screens/client/PantallaTurnos.tsx)
 
 | Exportación        | Responsabilidad                                               |
 | ------------------ | ------------------------------------------------------------- |
@@ -6768,103 +6860,11 @@ export function AppointmentsScreen({
 - @param props - Propiedades tipadas: mode, history.
 - @returns Vista de AppointmentsScreen con el contrato de propiedades declarado.
 
-## src/screens/client/BookingScreen.tsx
-
-Reserva por pasos, con servicios separados y total siempre verificable.
-
-[Abrir fuente](../src/screens/client/BookingScreen.tsx)
-
-| Exportación   | Responsabilidad                                                         |
-| ------------- | ----------------------------------------------------------------------- |
-| BookingScreen | Reserva por pasos, con servicios separados y total siempre verificable. |
-
-### BookingScreen
-
-```ts
-export function BookingScreen();
-```
-
-- @returns Formulario adaptable que solicita el vehículo particular después de reservar.
-
-## src/screens/client/HomeScreen.tsx
-
-Composición del cliente. useHome conserva la obtención y selección de visitas.
-
-[Abrir fuente](../src/screens/client/HomeScreen.tsx)
-
-| Exportación | Responsabilidad                                                                |
-| ----------- | ------------------------------------------------------------------------------ |
-| HomeScreen  | Composición del cliente. useHome conserva la obtención y selección de visitas. |
-
-### HomeScreen
-
-```ts
-export function HomeScreen();
-```
-
-- @returns Inicio personalizado, reserva principal y seguimiento de visitas reales.
-
-## src/screens/client/ProfileScreen.tsx
-
-Perfil compartido por los tres roles, contraseña local y salida confirmada desde la cabecera.
-
-[Abrir fuente](../src/screens/client/ProfileScreen.tsx)
-
-| Exportación   | Responsabilidad                                                                               |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| ProfileScreen | Perfil compartido por los tres roles, contraseña local y salida confirmada desde la cabecera. |
-
-### ProfileScreen
-
-```ts
-export function ProfileScreen();
-```
-
-- @returns Vista de ProfileScreen con el contrato de propiedades declarado.
-
-## src/screens/client/ServicesScreen.tsx
-
-Catálogo del cliente y ABML administrativo reutilizando componentes.
-
-[Abrir fuente](../src/screens/client/ServicesScreen.tsx)
-
-| Exportación    | Responsabilidad                                                      |
-| -------------- | -------------------------------------------------------------------- |
-| ServicesScreen | Catálogo del cliente y ABML administrativo reutilizando componentes. |
-
-### ServicesScreen
-
-```ts
-export function ServicesScreen({ admin = false }: { admin?: boolean });
-```
-
-- @param props - Propiedades tipadas: admin.
-- @returns Vista de ServicesScreen con el contrato de propiedades declarado.
-
-## src/screens/client/SupportScreen.tsx
-
-Los clientes envían reclamos y Administración revisa y responde desde su bandeja.
-
-[Abrir fuente](../src/screens/client/SupportScreen.tsx)
-
-| Exportación   | Responsabilidad                                                                   |
-| ------------- | --------------------------------------------------------------------------------- |
-| SupportScreen | Los clientes envían reclamos y Administración revisa y responde desde su bandeja. |
-
-### SupportScreen
-
-```ts
-export function SupportScreen({ admin = false }: { admin?: boolean });
-```
-
-- @param props - admin habilita los controles del panel administrativo.
-- @returns Pantalla de atención para el rol actual.
-
-## src/screens/client/VehiclesScreen.tsx
+## src/screens/client/PantallaVehiculos.tsx
 
 Vehículos propios o administración de titulares, con ABML y búsqueda.
 
-[Abrir fuente](../src/screens/client/VehiclesScreen.tsx)
+[Abrir fuente](../src/screens/client/PantallaVehiculos.tsx)
 
 | Exportación    | Responsabilidad                                                       |
 | -------------- | --------------------------------------------------------------------- |
@@ -6878,11 +6878,11 @@ export function VehiclesScreen();
 
 - @returns Vista de VehiclesScreen con el contrato de propiedades declarado.
 
-## src/screens/employee/EmployeeAgendaScreen.tsx
+## src/screens/employee/PantallaAgendaEmpleado.tsx
 
 Mantiene la jornada de hoy separada de la búsqueda de otras fechas.
 
-[Abrir fuente](../src/screens/employee/EmployeeAgendaScreen.tsx)
+[Abrir fuente](../src/screens/employee/PantallaAgendaEmpleado.tsx)
 
 | Exportación          | Responsabilidad                                                     |
 | -------------------- | ------------------------------------------------------------------- |
@@ -6897,52 +6897,62 @@ export function EmployeeAgendaScreen({ history = false }: { history?: boolean })
 - @param props history abre la consulta general por fecha/patente; no concede permisos adicionales.
 - @returns Pendientes de hoy sin selector de fecha, o historial consultable con sus filtros.
 
-## src/theme/overview.styles.ts
+## src/theme/espacioTrabajo.estilos.ts
 
-Geometría de portadas, métricas y accesos; los colores se resuelven en el tema.
+Distribución de la aplicación: navegación persistente y una sola región desplazable.
 
-[Abrir fuente](../src/theme/overview.styles.ts)
+[Abrir fuente](../src/theme/espacioTrabajo.estilos.ts)
 
-| Exportación    | Responsabilidad                                                                 |
-| -------------- | ------------------------------------------------------------------------------- |
-| overviewStyles | Geometría de portadas, métricas y accesos; los colores se resuelven en el tema. |
+| Exportación     | Responsabilidad                                                                      |
+| --------------- | ------------------------------------------------------------------------------------ |
+| workspaceStyles | Distribución de la aplicación: navegación persistente y una sola región desplazable. |
 
-## src/theme/pageHeading.styles.ts
+## src/theme/ingreso.estilos.ts
+
+Composición de la presentación de acceso; su contraste se resuelve con la paleta.
+
+[Abrir fuente](../src/theme/ingreso.estilos.ts)
+
+| Exportación  | Responsabilidad                                                                   |
+| ------------ | --------------------------------------------------------------------------------- |
+| signInStyles | Composición de la presentación de acceso; su contraste se resuelve con la paleta. |
+
+## src/theme/paginaEncabezado.estilos.ts
 
 Jerarquía tipográfica del encabezado principal, sin acoplarlo a colores o rutas.
 
-[Abrir fuente](../src/theme/pageHeading.styles.ts)
+[Abrir fuente](../src/theme/paginaEncabezado.estilos.ts)
 
 | Exportación       | Responsabilidad                                                                  |
 | ----------------- | -------------------------------------------------------------------------------- |
 | pageHeadingStyles | Jerarquía tipográfica del encabezado principal, sin acoplarlo a colores o rutas. |
 
-## src/theme/palettes.ts
+## src/theme/paletas.ts
 
 Colores semánticos: ninguna pantalla necesita conocer los valores de marca.
 
-[Abrir fuente](../src/theme/palettes.ts)
+[Abrir fuente](../src/theme/paletas.ts)
 
 | Exportación | Responsabilidad                                                             |
 | ----------- | --------------------------------------------------------------------------- |
 | Palette     | Colores semánticos: ninguna pantalla necesita conocer los valores de marca. |
 | palettes    | Azul editorial, superficies neutras y navegación oscura en ambos modos.     |
 
-## src/theme/signIn.styles.ts
+## src/theme/panorama.estilos.ts
 
-Composición de la presentación de acceso; su contraste se resuelve con la paleta.
+Geometría de portadas, métricas y accesos; los colores se resuelven en el tema.
 
-[Abrir fuente](../src/theme/signIn.styles.ts)
+[Abrir fuente](../src/theme/panorama.estilos.ts)
 
-| Exportación  | Responsabilidad                                                                   |
-| ------------ | --------------------------------------------------------------------------------- |
-| signInStyles | Composición de la presentación de acceso; su contraste se resuelve con la paleta. |
+| Exportación    | Responsabilidad                                                                 |
+| -------------- | ------------------------------------------------------------------------------- |
+| overviewStyles | Geometría de portadas, métricas y accesos; los colores se resuelven en el tema. |
 
-## src/theme/timeWheel.styles.ts
+## src/theme/tiempoRueda.estilos.ts
 
 El navegador usa snap CSS; iOS/Android usan snapToInterval en el mismo control.
 
-[Abrir fuente](../src/theme/timeWheel.styles.ts)
+[Abrir fuente](../src/theme/tiempoRueda.estilos.ts)
 
 | Exportación     | Responsabilidad                                                                 |
 | --------------- | ------------------------------------------------------------------------------- |
@@ -6958,31 +6968,21 @@ Escala visual compartida. El contenido se adapta al viewport y a la escala de te
 | ----------- | ------------------------------------------------------------------------------------ |
 | tokens      | Escala visual compartida. El contenido se adapta al viewport y a la escala de texto. |
 
-## src/theme/workspace.styles.ts
-
-Distribución de la aplicación: navegación persistente y una sola región desplazable.
-
-[Abrir fuente](../src/theme/workspace.styles.ts)
-
-| Exportación     | Responsabilidad                                                                      |
-| --------------- | ------------------------------------------------------------------------------------ |
-| workspaceStyles | Distribución de la aplicación: navegación persistente y una sola región desplazable. |
-
-## src/types/cancellation.ts
+## src/types/cancelacion.ts
 
 Aviso de cancelación del equipo, pendiente de lectura por el titular.
 
-[Abrir fuente](../src/types/cancellation.ts)
+[Abrir fuente](../src/types/cancelacion.ts)
 
 | Exportación        | Responsabilidad                                                       |
 | ------------------ | --------------------------------------------------------------------- |
 | CancellationNotice | Aviso de cancelación del equipo, pendiente de lectura por el titular. |
 
-## src/types/entities.ts
+## src/types/entidades.ts
 
 Roles enviados y verificados por la API, sin código importado desde el backend.
 
-[Abrir fuente](../src/types/entities.ts)
+[Abrir fuente](../src/types/entidades.ts)
 
 | Exportación       | Responsabilidad                                                                                       |
 | ----------------- | ----------------------------------------------------------------------------------------------------- |
@@ -7000,53 +7000,53 @@ Roles enviados y verificados por la API, sin código importado desde el backend.
 | Payment           | Cobro asociado.                                                                                       |
 | Report            | Reporte administrativo.                                                                               |
 
-## src/types/form.ts
+## src/types/formulario.ts
 
 Opción de catálogo o filtro sin dependencia del sistema visual.
 
-[Abrir fuente](../src/types/form.ts)
+[Abrir fuente](../src/types/formulario.ts)
 
 | Exportación         | Responsabilidad                                                         |
 | ------------------- | ----------------------------------------------------------------------- |
 | Choice              | Opción de catálogo o filtro sin dependencia del sistema visual.         |
 | FormFieldDefinition | Descripción de un campo de formulario; validación adicional en backend. |
 
-## src/types/health.ts
+## src/types/guardadaCredencial.ts
 
-Contrato propio del frontend, documentado en OpenAPI v0.1.0 del backend.
+Persistencia sin perfil ni permisos: el backend valida identidad y rol al reabrir.
 
-[Abrir fuente](../src/types/health.ts)
+[Abrir fuente](../src/types/guardadaCredencial.ts)
 
-| Exportación    | Responsabilidad                                                          |
-| -------------- | ------------------------------------------------------------------------ |
-| HealthResponse | Contrato propio del frontend, documentado en OpenAPI v0.1.0 del backend. |
-| HealthState    | Estados de conectividad que puede mostrar la pantalla inicial.           |
+| Exportación       | Responsabilidad                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| StoredCredential  | Persistencia sin perfil ni permisos: el backend valida identidad y rol al reabrir. |
+| CredentialStorage | Interfaz mínima para probar almacenamiento web sin depender del navegador.         |
 
-## src/types/icon.ts
+## src/types/icono.ts
 
 Vocabulario visual local. No depende de fuentes, red ni glifos del sistema.
 
-[Abrir fuente](../src/types/icon.ts)
+[Abrir fuente](../src/types/icono.ts)
 
 | Exportación | Responsabilidad                                                             |
 | ----------- | --------------------------------------------------------------------------- |
 | IconName    | Vocabulario visual local. No depende de fuentes, red ni glifos del sistema. |
 
-## src/types/navigation.ts
+## src/types/navegacion.ts
 
 Destino visible de un rol; las guardas raíz y la API siguen controlando el acceso.
 
-[Abrir fuente](../src/types/navigation.ts)
+[Abrir fuente](../src/types/navegacion.ts)
 
 | Exportación    | Responsabilidad                                                                    |
 | -------------- | ---------------------------------------------------------------------------------- |
 | NavigationItem | Destino visible de un rol; las guardas raíz y la API siguen controlando el acceso. |
 
-## src/types/operations.ts
+## src/types/operaciones.ts
 
 Parte del responsable; los datos de revisión interna solo llegan al equipo.
 
-[Abrir fuente](../src/types/operations.ts)
+[Abrir fuente](../src/types/operaciones.ts)
 
 | Exportación     | Responsabilidad                                                             |
 | --------------- | --------------------------------------------------------------------------- |
@@ -7055,22 +7055,77 @@ Parte del responsable; los datos de revisión interna solo llegan al equipo.
 | Attendance      | Fichaje de llegada observado y guardado por Administración.                 |
 | Arrival         | Fila del plantel de hoy o un fichaje histórico.                             |
 
-## src/types/storedCredential.ts
+## src/types/salud.ts
 
-Persistencia sin perfil ni permisos: el backend valida identidad y rol al reabrir.
+Contrato propio del frontend, documentado en OpenAPI v0.1.0 del backend.
 
-[Abrir fuente](../src/types/storedCredential.ts)
+[Abrir fuente](../src/types/salud.ts)
 
-| Exportación       | Responsabilidad                                                                    |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| StoredCredential  | Persistencia sin perfil ni permisos: el backend valida identidad y rol al reabrir. |
-| CredentialStorage | Interfaz mínima para probar almacenamiento web sin depender del navegador.         |
+| Exportación    | Responsabilidad                                                          |
+| -------------- | ------------------------------------------------------------------------ |
+| HealthResponse | Contrato propio del frontend, documentado en OpenAPI v0.1.0 del backend. |
+| HealthState    | Estados de conectividad que puede mostrar la pantalla inicial.           |
 
-## src/utils/agendaPresets.ts
+## src/utils/actualizacionControl.ts
+
+Diferencia el regreso a la vista del sondeo durante su uso.
+
+[Abrir fuente](../src/utils/actualizacionControl.ts)
+
+| Exportación       | Responsabilidad                                                              |
+| ----------------- | ---------------------------------------------------------------------------- |
+| RefreshTrigger    | Diferencia el regreso a la vista del sondeo durante su uso.                  |
+| createRefreshGate | Evita recargas solapadas y conserva el regreso a la vista durante un sondeo. |
+
+### createRefreshGate
+
+```ts
+export function createRefreshGate(
+  refresh: (trigger: RefreshTrigger) => void | Promise<void>,
+  enabled: () => boolean,
+  now = Date.now,
+);
+```
+
+- @param refresh Recarga que publica su propio estado de red.
+- @param enabled Consulta si sigue visible y libre para actualizar.
+- @param now Reloj inyectable para verificar ráfagas de eventos.
+- @returns Disparador que serializa la recarga y agrupa señales repetidas por origen.
+
+## src/utils/actualizacionRecursos.ts
+
+Recarga consultas relacionadas después de una acción o regreso a la pantalla.
+
+[Abrir fuente](../src/utils/actualizacionRecursos.ts)
+
+| Exportación         | Responsabilidad                                                               |
+| ------------------- | ----------------------------------------------------------------------------- |
+| refreshResources    | Recarga consultas relacionadas después de una acción o regreso a la pantalla. |
+| revalidateResources | Consulta cambios sin ocultar los datos actuales ni desmontar formularios.     |
+
+### refreshResources
+
+```ts
+export async function refreshResources(...resources: { refresh: () => Promise<void> }[]);
+```
+
+- @param resources Recursos que capturan sus propios errores y descartan respuestas tardías.
+- @returns Promesa que termina cuando todas las consultas se actualizaron.
+
+### revalidateResources
+
+```ts
+export async function revalidateResources(...resources: { revalidate: () => Promise<void> }[]);
+```
+
+- @param resources Consultas relacionadas visibles en la pantalla.
+- @returns Promesa de la recarga silenciosa del conjunto.
+
+## src/utils/agendaPredefinidos.ts
 
 Genera filtros consistentes al abrir una agenda.
 
-[Abrir fuente](../src/utils/agendaPresets.ts)
+[Abrir fuente](../src/utils/agendaPredefinidos.ts)
 
 | Exportación          | Responsabilidad                                                       |
 | -------------------- | --------------------------------------------------------------------- |
@@ -7096,165 +7151,52 @@ export function agendaPreset(preset: string);
 - @param preset Identificador del acceso rápido.
 - @returns Fecha, estado y cola combinables con el historial del rol.
 
-## src/utils/appointmentListTitle.ts
+## src/utils/alternarOpcion.ts
 
-Título de la colección según rol e historial, sin reglas de acceso dentro del JSX.
+Agrega/quita una selección; la representación CSV coincide con filtros del contrato REST.
 
-[Abrir fuente](../src/utils/appointmentListTitle.ts)
+[Abrir fuente](../src/utils/alternarOpcion.ts)
 
-| Exportación          | Responsabilidad                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| appointmentListTitle | Título de la colección según rol e historial, sin reglas de acceso dentro del JSX. |
+| Exportación  | Responsabilidad                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| toggleChoice | Agrega/quita una selección; la representación CSV coincide con filtros del contrato REST. |
 
-### appointmentListTitle
-
-```ts
-export function appointmentListTitle(mode: 'client' | 'employee' | 'admin', history: boolean);
-```
-
-- @param mode - Experiencia o preferencia seleccionada dentro de su unión de tipos.
-- @param history - Selecciona trabajos anteriores en lugar de próximas visitas.
-- @returns `"Historial de trabajos" | "Mi agenda" | "Turnos" | "Mis turnos"`.
-
-## src/utils/bookingAvailability.ts
-
-Explica por qué una fecha no puede ofrecer turnos antes de consultar un horario.
-
-[Abrir fuente](../src/utils/bookingAvailability.ts)
-
-| Exportación        | Responsabilidad                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------- |
-| bookingDateMessage | Explica por qué una fecha no puede ofrecer turnos antes de consultar un horario.                |
-| canBook            | Solo permite confirmar un horario de la cotización vigente y todavía futuro.                    |
-| emptyAvailability  | Mensaje específico para un día sin horarios; mantiene compatibilidad con servidores anteriores. |
-
-### bookingDateMessage
+### toggleChoice
 
 ```ts
-export function bookingDateMessage(date: string, settings: Settings | null);
+export function toggleChoice(value: string, next: string, multiple: boolean);
 ```
 
-- @param date Día elegido, sin hora.
-- @param settings Horarios públicos del negocio, si ya cargaron.
-- @returns Orientación breve para la selección de fecha.
+- @param value - Selección actual serializada como valores separados por coma.
+- @param next - Valor de la opción que se acaba de tocar; no es un callback.
+- @param multiple - Permite alternar varias opciones; false reemplaza toda la selección.
+- @returns Nueva selección CSV, sin opciones duplicadas; puede quedar vacía al desmarcar.
 
-### canBook
+## src/utils/analizarUrlApi.ts
+
+Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide.
+
+[Abrir fuente](../src/utils/analizarUrlApi.ts)
+
+| Exportación | Responsabilidad                                                                     |
+| ----------- | ----------------------------------------------------------------------------------- |
+| parseApiUrl | Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide. |
+
+### parseApiUrl
 
 ```ts
-export function canBook(
-  quote: Availability | null,
-  slot: string,
-  loading: boolean,
-  error: string,
-);
+export function parseApiUrl(value: string | undefined, allowLocal = false): string | null;
 ```
 
-- @param quote Cotización del filtro actual; null durante carga o error.
-- @param slot Inicio seleccionado, expresado en UTC.
-- @param loading Indica que aún se está verificando disponibilidad.
-- @param error Error de la última verificación.
-- @returns true cuando es seguro enviar la intención; el servidor vuelve a comprobarla.
+- @param value - Origen API configurado públicamente; no admite credenciales, rutas, query ni fragmento.
+- @param allowLocal - Solo desarrollo: conexión del navegador al backend de esta computadora.
+- @returns Origen normalizado permitido o NULL; HTTP loopback solo se acepta con allowLocal explícito.
 
-### emptyAvailability
-
-```ts
-export function emptyAvailability(reason: Availability['unavailableReason']);
-```
-
-- @param reason Motivo calculado por el servidor.
-- @returns Instrucción para elegir otra fecha o servicio.
-
-## src/utils/bookingDraft.ts
-
-Selección local: mover la rueda no confirma ni crea una reserva.
-
-[Abrir fuente](../src/utils/bookingDraft.ts)
-
-| Exportación        | Responsabilidad                                                                  |
-| ------------------ | -------------------------------------------------------------------------------- |
-| BookingDraft       | Selección local: mover la rueda no confirma ni crea una reserva.                 |
-| BookingDraftAction | Cambios del formulario y guardado explícito de una hora en el resumen.           |
-| initialBooking     | Empieza sin fecha, hora elegida ni hora guardada.                                |
-| bookingDraft       | Separa la intención del selector de la hora que el cliente guardó para reservar. |
-
-### initialBooking
-
-```ts
-export function initialBooking(clientId: string): BookingDraft;
-```
-
-- @param clientId Titular inicial de la reserva.
-- @returns Borrador vacío; no contiene datos de un vehículo particular.
-
-### bookingDraft
-
-```ts
-export function bookingDraft(state: BookingDraft, action: BookingDraftAction): BookingDraft;
-```
-
-- @param state Borrador vigente.
-- @param action Cambio del formulario, guardado o rechazo de una reserva enviada.
-- @returns Estado nuevo; descarta acciones tardías que afectarían otra selección.
-
-## src/utils/bookingSelection.ts
-
-Separa los adicionales del único lavado base elegible.
-
-[Abrir fuente](../src/utils/bookingSelection.ts)
-
-| Exportación    | Responsabilidad                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| isWashExtra    | Separa los adicionales del único lavado base elegible.                                     |
-| bookingOptions | Deriva opciones cotizables para la categoría, aunque el titular todavía no tenga vehículo. |
-
-### isWashExtra
-
-```ts
-export function isWashExtra(service: Service);
-```
-
-- @param service Servicio del catálogo.
-- @returns Si se puede combinar como extra.
-
-### bookingOptions
-
-```ts
-export function bookingOptions(
-  selection: { clientId: string; vehicleTypeId: string; serviceIds: string; date: string },
-  types: VehicleType[],
-  services: Service[],
-);
-```
-
-- @param selection Titular, tipo, servicios y fecha elegidos.
-- @param types Tipos autorizados.
-- @param services Catálogo actual con tarifas por categoría.
-- @returns Lavados base, extras y estado de cotización.
-
-## src/utils/buildFormSchema.ts
-
-Genera validación por campo sobre valores de texto del formulario móvil.
-
-[Abrir fuente](../src/utils/buildFormSchema.ts)
-
-| Exportación     | Responsabilidad                                                          |
-| --------------- | ------------------------------------------------------------------------ |
-| buildFormSchema | Genera validación por campo sobre valores de texto del formulario móvil. |
-
-### buildFormSchema
-
-```ts
-export function buildFormSchema(fields: FormFieldDefinition[]);
-```
-
-- @param fields - Definiciones de campos con etiquetas, tipos y restricciones.
-- @returns `z.ZodObject<{ [x: string]: z.ZodString; }, z.core.$strip>`.
-
-## src/utils/buttonColors.ts
+## src/utils/botonColores.ts
 
 Resuelve contraste y superficie de variantes sin repetir colores en los botones.
 
-[Abrir fuente](../src/utils/buttonColors.ts)
+[Abrir fuente](../src/utils/botonColores.ts)
 
 | Exportación  | Responsabilidad                                                                  |
 | ------------ | -------------------------------------------------------------------------------- |
@@ -7273,11 +7215,11 @@ export function buttonColors(
 - @param colors - Paleta semántica resuelta para el tema actual.
 - @returns `{ background: string; foreground: string; }`.
 
-## src/utils/calendar.ts
+## src/utils/calendario.ts
 
 Valida fecha real de calendario sin normalizar 31 de febrero a otro mes.
 
-[Abrir fuente](../src/utils/calendar.ts)
+[Abrir fuente](../src/utils/calendario.ts)
 
 | Exportación   | Responsabilidad                                                                         |
 | ------------- | --------------------------------------------------------------------------------------- |
@@ -7323,11 +7265,11 @@ export function calendarLabel(value: string);
 - @param value Fecha ISO válida.
 - @returns Nombre completo del día en español.
 
-## src/utils/catalogFields.ts
+## src/utils/catalogoCampos.ts
 
 Opciones de tarifa para los tipos registrados; la API valida su vigencia.
 
-[Abrir fuente](../src/utils/catalogFields.ts)
+[Abrir fuente](../src/utils/catalogoCampos.ts)
 
 | Exportación       | Responsabilidad                                                           |
 | ----------------- | ------------------------------------------------------------------------- |
@@ -7343,11 +7285,181 @@ export function priceFields(types: VehicleType[]): FormFieldDefinition[];
 - @param types - Categorías de vehículo que determinan las tarifas disponibles.
 - @returns `FormFieldDefinition[]`.
 
-## src/utils/credentialCodec.ts
+## src/utils/configuracionFormulario.ts
+
+Presenta configuración remota como campos de texto sin alterar zona ni moneda.
+
+[Abrir fuente](../src/utils/configuracionFormulario.ts)
+
+| Exportación           | Responsabilidad                                                                |
+| --------------------- | ------------------------------------------------------------------------------ |
+| settingsInitialValues | Presenta configuración remota como campos de texto sin alterar zona ni moneda. |
+
+### settingsInitialValues
+
+```ts
+export function settingsInitialValues(data: Settings | null);
+```
+
+- @param data - Datos del recurso que se adaptan al contrato de salida.
+- @returns `{ days: string; opensAt: string; closesAt: string; capacity: string; cancellation: string; step: string; } | { days?: never; opensAt?: never; closesAt?: never; capacity?: never; cancellation?: never; step?: never; }`.
+
+## src/utils/construirFormularioEsquema.ts
+
+Genera validación por campo sobre valores de texto del formulario móvil.
+
+[Abrir fuente](../src/utils/construirFormularioEsquema.ts)
+
+| Exportación     | Responsabilidad                                                          |
+| --------------- | ------------------------------------------------------------------------ |
+| buildFormSchema | Genera validación por campo sobre valores de texto del formulario móvil. |
+
+### buildFormSchema
+
+```ts
+export function buildFormSchema(fields: FormFieldDefinition[]);
+```
+
+- @param fields - Definiciones de campos con etiquetas, tipos y restricciones.
+- @returns `z.ZodObject<{ [x: string]: z.ZodString; }, z.core.$strip>`.
+
+## src/utils/consultaCicloDeVida.ts
+
+Una consulta silenciosa no desmonta listas ni editores del mismo filtro.
+
+[Abrir fuente](../src/utils/consultaCicloDeVida.ts)
+
+| Exportación  | Responsabilidad                                                               |
+| ------------ | ----------------------------------------------------------------------------- |
+| pendingQuery | Una consulta silenciosa no desmonta listas ni editores del mismo filtro.      |
+| failedQuery  | Conserva un formulario visible ante un fallo transitorio, mostrando el error. |
+
+### pendingQuery
+
+```ts
+export function pendingQuery<T>(
+  previous: QueryState<T>,
+  key: string,
+  quiet: boolean,
+): QueryState<T>;
+```
+
+- @param previous Estado que sigue perteneciendo al consumidor.
+- @param key Identidad de la consulta actual.
+- @param quiet Si la carga ocurre automáticamente en segundo plano.
+- @returns Estado de carga con los datos válidos conservados.
+
+### failedQuery
+
+```ts
+export function failedQuery<T>(
+  previous: QueryState<T>,
+  key: string,
+  quiet: boolean,
+  error: string,
+): QueryState<T>;
+```
+
+- @param previous Estado del mismo recurso; nunca permite datos de otro filtro.
+- @param key Identidad de la consulta fallida.
+- @param quiet Indica recarga automática.
+- @param error Mensaje público y sin datos sensibles.
+- @returns Error visible junto con los últimos datos del filtro vigente.
+
+## src/utils/consultaEstado.ts
+
+Una respuesta siempre conserva la identidad de los filtros que la produjeron.
+
+[Abrir fuente](../src/utils/consultaEstado.ts)
+
+| Exportación  | Responsabilidad                                                                        |
+| ------------ | -------------------------------------------------------------------------------------- |
+| QueryState   | Una respuesta siempre conserva la identidad de los filtros que la produjeron.          |
+| currentQuery | Oculta datos obsoletos inmediatamente, incluso antes de ejecutarse el efecto de React. |
+| readLatest   | Publica únicamente la última petición de un consumidor todavía activo.                 |
+
+### currentQuery
+
+```ts
+export function currentQuery<T>(state: QueryState<T>, key: string, enabled: boolean);
+```
+
+- @param state Último resultado publicado por la consulta.
+- @param key Identidad del recurso y sus filtros actuales.
+- @param enabled false invalida datos y errores previos.
+- @returns Solo el resultado que corresponde a la selección vigente.
+
+### readLatest
+
+```ts
+export async function readLatest<T>(
+  load: () => Promise<T>,
+  active: () => boolean,
+  publish: (data: T) => void,
+);
+```
+
+- @param load Consulta remota que no muta estado local.
+- @param active Comprueba la generación actual, también después de errores.
+- @param publish Receptor del resultado tipado.
+- @returns Promesa que rechaza solo hacia el coordinador de carga.
+
+## src/utils/consultaSolicitud.ts
+
+Construye una consulta con generaciones; solo conserva datos del mismo filtro en recarga silenciosa.
+
+[Abrir fuente](../src/utils/consultaSolicitud.ts)
+
+| Exportación        | Responsabilidad                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| createQueryRequest | Construye una consulta con generaciones; solo conserva datos del mismo filtro en recarga silenciosa. |
+
+### createQueryRequest
+
+```ts
+export function createQueryRequest<T>({
+  key,
+  enabled,
+  load,
+  sequence,
+  publish,
+}: {
+  key: string;
+  enabled: boolean;
+  load: () => Promise<T>;
+  sequence: { current: number };
+  publish: Dispatch<SetStateAction<QueryState<T>>>;
+});
+```
+
+- @param options Recurso, cargador, secuencia de montaje y publicación de estado.
+- @returns Operación que captura fallos y descarta resultados de peticiones anteriores.
+
+## src/utils/crearCatalogoCodigo.ts
+
+Código técnico estable para el catálogo; solo se genera durante el alta.
+
+[Abrir fuente](../src/utils/crearCatalogoCodigo.ts)
+
+| Exportación     | Responsabilidad                                                          |
+| --------------- | ------------------------------------------------------------------------ |
+| makeCatalogCode | Código técnico estable para el catálogo; solo se genera durante el alta. |
+
+### makeCatalogCode
+
+```ts
+export function makeCatalogCode(name: string, maxLength = 24);
+```
+
+- @param name - Nombre del campo o etiqueta según el contrato declarado.
+- @param maxLength - Longitud máxima permitida para el texto del campo.
+- @returns `string`.
+
+## src/utils/credencialCodificador.ts
 
 Treinta días, igual que expires_at de sesiones_renovacion; el servidor puede revocar antes.
 
-[Abrir fuente](../src/utils/credentialCodec.ts)
+[Abrir fuente](../src/utils/credencialCodificador.ts)
 
 | Exportación        | Responsabilidad                                                                             |
 | ------------------ | ------------------------------------------------------------------------------------------- |
@@ -7379,11 +7491,11 @@ export function encodeCredential(refreshToken: string, userId: string, now = Dat
 - @param now Inicio de persistencia en milisegundos.
 - @returns Sobre versionado válido localmente durante treinta días desde la rotación.
 
-## src/utils/decorativeSvgProps.ts
+## src/utils/decorativoSvgPropiedades.ts
 
 Oculta los íconos decorativos sin enviar atributos nativos booleanos al DOM web.
 
-[Abrir fuente](../src/utils/decorativeSvgProps.ts)
+[Abrir fuente](../src/utils/decorativoSvgPropiedades.ts)
 
 | Exportación        | Responsabilidad                                                                  |
 | ------------------ | -------------------------------------------------------------------------------- |
@@ -7397,11 +7509,31 @@ export function decorativeSvgProps(): SvgProps;
 
 - @returns Atributos accesibles del SVG para la plataforma actual.
 
-## src/utils/editorCommands.ts
+## src/utils/desplazamientoVisibilidad.ts
+
+Medidas de la región desplazable; los valores se mantienen fuera del estado visual.
+
+[Abrir fuente](../src/utils/desplazamientoVisibilidad.ts)
+
+| Exportación          | Responsabilidad                                                                     |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| ScrollMetrics        | Medidas de la región desplazable; los valores se mantienen fuera del estado visual. |
+| shouldOfferScrollTop | Evita ofrecer volver arriba en páginas cortas, al inicio o tras reducir contenido.  |
+
+### shouldOfferScrollTop
+
+```ts
+export function shouldOfferScrollTop({ offset, viewport, content }: ScrollMetrics);
+```
+
+- @param metrics Desplazamiento y tamaños medidos en la misma región.
+- @returns true solo después de recorrer una parte significativa de una página larga.
+
+## src/utils/editorComandos.ts
 
 Construye el guardado; solo cierra el formulario cuando el servidor lo confirma.
 
-[Abrir fuente](../src/utils/editorCommands.ts)
+[Abrir fuente](../src/utils/editorComandos.ts)
 
 | Exportación         | Responsabilidad                                                                        |
 | ------------------- | -------------------------------------------------------------------------------------- |
@@ -7426,11 +7558,11 @@ export function createDeleteCommand<T extends { id: string }>(o: EditorOptions<T
 - @param o - Opciones de composición del recurso.
 - @returns `() => Promise<void>`.
 
-## src/utils/errorMessage.ts
+## src/utils/errorMensaje.ts
 
 Traduce fallas de red y errores REST a mensajes presentables.
 
-[Abrir fuente](../src/utils/errorMessage.ts)
+[Abrir fuente](../src/utils/errorMensaje.ts)
 
 | Exportación  | Responsabilidad                                               |
 | ------------ | ------------------------------------------------------------- |
@@ -7445,67 +7577,11 @@ export function errorMessage(error: unknown): string;
 - @param error - Fallo recibido que se proyecta sin exponer datos internos.
 - @returns `string`.
 
-## src/utils/foreground.ts
-
-Indica si se puede actualizar sin actividad en segundo plano.
-
-[Abrir fuente](../src/utils/foreground.ts)
-
-| Exportación         | Responsabilidad                                                           |
-| ------------------- | ------------------------------------------------------------------------- |
-| isForeground        | Indica si se puede actualizar sin actividad en segundo plano.             |
-| subscribeForeground | Escucha la vuelta al primer plano; el llamador controla la ruta enfocada. |
-
-### isForeground
-
-```ts
-export function isForeground();
-```
-
-- @returns true únicamente mientras la aplicación está activa.
-
-### subscribeForeground
-
-```ts
-export function subscribeForeground(refresh: () => void);
-```
-
-- @param refresh Callback de actualización, sin navegación ni cambios de formulario.
-- @returns Función que elimina la suscripción nativa.
-
-## src/utils/foreground.web.ts
-
-Respeta pestañas ocultas; no mantiene despierto el servidor en segundo plano.
-
-[Abrir fuente](../src/utils/foreground.web.ts)
-
-| Exportación         | Responsabilidad                                                               |
-| ------------------- | ----------------------------------------------------------------------------- |
-| isForeground        | Respeta pestañas ocultas; no mantiene despierto el servidor en segundo plano. |
-| subscribeForeground | Atiende el regreso a la pestaña o ventana sin depender del cambio de ruta.    |
-
-### isForeground
-
-```ts
-export function isForeground();
-```
-
-- @returns true si el documento actual es visible.
-
-### subscribeForeground
-
-```ts
-export function subscribeForeground(refresh: () => void);
-```
-
-- @param refresh Callback protegido frente a eventos repetidos.
-- @returns Limpieza de ambos listeners al abandonar la pantalla.
-
-## src/utils/format.ts
+## src/utils/formato.ts
 
 Presenta centavos como pesos argentinos sin alterar el valor persistido.
 
-[Abrir fuente](../src/utils/format.ts)
+[Abrir fuente](../src/utils/formato.ts)
 
 | Exportación     | Responsabilidad                                                          |
 | --------------- | ------------------------------------------------------------------------ |
@@ -7549,534 +7625,11 @@ export function slotTime(value: string);
 - @param value - Inicio ISO UTC de una opción de disponibilidad.
 - @returns Hora y minutos locales para mostrar en la rueda de horarios.
 
-## src/utils/makeCatalogCode.ts
-
-Código técnico estable para el catálogo; solo se genera durante el alta.
-
-[Abrir fuente](../src/utils/makeCatalogCode.ts)
-
-| Exportación     | Responsabilidad                                                          |
-| --------------- | ------------------------------------------------------------------------ |
-| makeCatalogCode | Código técnico estable para el catálogo; solo se genera durante el alta. |
-
-### makeCatalogCode
-
-```ts
-export function makeCatalogCode(name: string, maxLength = 24);
-```
-
-- @param name - Nombre del campo o etiqueta según el contrato declarado.
-- @param maxLength - Longitud máxima permitida para el texto del campo.
-- @returns `string`.
-
-## src/utils/navigationOptions.ts
-
-Apariencia común del stack; las pantallas no redefinen colores de navegación.
-
-[Abrir fuente](../src/utils/navigationOptions.ts)
-
-| Exportación  | Responsabilidad                                                                     |
-| ------------ | ----------------------------------------------------------------------------------- |
-| stackOptions | Apariencia común del stack; las pantallas no redefinen colores de navegación.       |
-| tabOptions   | Barra inferior con áreas táctiles y etiquetas consistentes para Cliente y Empleado. |
-
-### stackOptions
-
-```ts
-export function stackOptions(colors: Palette);
-```
-
-- @param colors - Paleta semántica resuelta para el tema actual.
-- @returns `{ headerStyle: { backgroundColor: string; }; headerTintColor: string; contentStyle: { backgroundColor: string; }; }`.
-
-### tabOptions
-
-```ts
-export function tabOptions(colors: Palette);
-```
-
-- @param colors - Paleta semántica resuelta para el tema actual.
-- @returns Objeto con headerStyle, headerTintColor, tabBarActiveTintColor, tabBarInactiveTintColor, tabBarStyle, tabBarLabelStyle.
-
-## src/utils/parseApiUrl.ts
-
-Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide.
-
-[Abrir fuente](../src/utils/parseApiUrl.ts)
-
-| Exportación | Responsabilidad                                                                     |
-| ----------- | ----------------------------------------------------------------------------------- |
-| parseApiUrl | Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide. |
-
-### parseApiUrl
-
-```ts
-export function parseApiUrl(value: string | undefined, allowLocal = false): string | null;
-```
-
-- @param value - Origen API configurado públicamente; no admite credenciales, rutas, query ni fragmento.
-- @param allowLocal - Solo desarrollo: conexión del navegador al backend de esta computadora.
-- @returns Origen normalizado permitido o NULL; HTTP loopback solo se acepta con allowLocal explícito.
-
-## src/utils/pendingOAuth.ts
-
-Solo almacena PKCE temporal de la pestaña; nunca secretos de proveedores.
-
-[Abrir fuente](../src/utils/pendingOAuth.ts)
-
-| Exportación      | Responsabilidad                                                               |
-| ---------------- | ----------------------------------------------------------------------------- |
-| pendingOAuthKey  | Solo almacena PKCE temporal de la pestaña; nunca secretos de proveedores.     |
-| readPendingOAuth | Verifica state, forma y vencimiento antes de permitir canjear un retorno web. |
-
-### readPendingOAuth
-
-```ts
-export function readPendingOAuth(raw: string | null, state: unknown, now = Date.now());
-```
-
-- @param raw Solicitud temporal serializada por esta pestaña.
-- @param state State recibido en el callback.
-- @param now Reloj en milisegundos; permite verificar límites de vencimiento.
-- @returns Solicitud validada con state, verifier y createdAt. @throws Error si el retorno no corresponde a la solicitud.
-
-## src/utils/pesosToCents.ts
-
-Convierte un importe validado en pesos a centavos, sin multiplicación decimal inexacta.
-
-[Abrir fuente](../src/utils/pesosToCents.ts)
-
-| Exportación  | Responsabilidad                                                                         |
-| ------------ | --------------------------------------------------------------------------------------- |
-| pesosToCents | Convierte un importe validado en pesos a centavos, sin multiplicación decimal inexacta. |
-
-### pesosToCents
-
-```ts
-export function pesosToCents(value: string);
-```
-
-- @param value - Importe decimal en pesos, validado antes de invocar esta conversión.
-- @returns Centavos enteros ARS; conserva dos decimales sin usar multiplicación monetaria de punto flotante.
-
-## src/utils/profileDestination.ts
-
-Selecciona la ruta protegida del perfil de la sesión actual.
-
-[Abrir fuente](../src/utils/profileDestination.ts)
-
-| Exportación        | Responsabilidad                                              |
-| ------------------ | ------------------------------------------------------------ |
-| profileDestination | Selecciona la ruta protegida del perfil de la sesión actual. |
-
-### profileDestination
-
-```ts
-export function profileDestination(role: Role);
-```
-
-- @param role Rol verificado por el backend al iniciar o restaurar la sesión.
-- @returns Ruta explícita que evita ambigüedad entre grupos con el mismo nombre.
-
-## src/utils/queryLifecycle.ts
-
-Una consulta silenciosa no desmonta listas ni editores del mismo filtro.
-
-[Abrir fuente](../src/utils/queryLifecycle.ts)
-
-| Exportación  | Responsabilidad                                                               |
-| ------------ | ----------------------------------------------------------------------------- |
-| pendingQuery | Una consulta silenciosa no desmonta listas ni editores del mismo filtro.      |
-| failedQuery  | Conserva un formulario visible ante un fallo transitorio, mostrando el error. |
-
-### pendingQuery
-
-```ts
-export function pendingQuery<T>(
-  previous: QueryState<T>,
-  key: string,
-  quiet: boolean,
-): QueryState<T>;
-```
-
-- @param previous Estado que sigue perteneciendo al consumidor.
-- @param key Identidad de la consulta actual.
-- @param quiet Si la carga ocurre automáticamente en segundo plano.
-- @returns Estado de carga con los datos válidos conservados.
-
-### failedQuery
-
-```ts
-export function failedQuery<T>(
-  previous: QueryState<T>,
-  key: string,
-  quiet: boolean,
-  error: string,
-): QueryState<T>;
-```
-
-- @param previous Estado del mismo recurso; nunca permite datos de otro filtro.
-- @param key Identidad de la consulta fallida.
-- @param quiet Indica recarga automática.
-- @param error Mensaje público y sin datos sensibles.
-- @returns Error visible junto con los últimos datos del filtro vigente.
-
-## src/utils/queryRequest.ts
-
-Construye una consulta con generaciones; solo conserva datos del mismo filtro en recarga silenciosa.
-
-[Abrir fuente](../src/utils/queryRequest.ts)
-
-| Exportación        | Responsabilidad                                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------- |
-| createQueryRequest | Construye una consulta con generaciones; solo conserva datos del mismo filtro en recarga silenciosa. |
-
-### createQueryRequest
-
-```ts
-export function createQueryRequest<T>({
-  key,
-  enabled,
-  load,
-  sequence,
-  publish,
-}: {
-  key: string;
-  enabled: boolean;
-  load: () => Promise<T>;
-  sequence: { current: number };
-  publish: Dispatch<SetStateAction<QueryState<T>>>;
-});
-```
-
-- @param options Recurso, cargador, secuencia de montaje y publicación de estado.
-- @returns Operación que captura fallos y descarta resultados de peticiones anteriores.
-
-## src/utils/queryState.ts
-
-Una respuesta siempre conserva la identidad de los filtros que la produjeron.
-
-[Abrir fuente](../src/utils/queryState.ts)
-
-| Exportación  | Responsabilidad                                                                        |
-| ------------ | -------------------------------------------------------------------------------------- |
-| QueryState   | Una respuesta siempre conserva la identidad de los filtros que la produjeron.          |
-| currentQuery | Oculta datos obsoletos inmediatamente, incluso antes de ejecutarse el efecto de React. |
-| readLatest   | Publica únicamente la última petición de un consumidor todavía activo.                 |
-
-### currentQuery
-
-```ts
-export function currentQuery<T>(state: QueryState<T>, key: string, enabled: boolean);
-```
-
-- @param state Último resultado publicado por la consulta.
-- @param key Identidad del recurso y sus filtros actuales.
-- @param enabled false invalida datos y errores previos.
-- @returns Solo el resultado que corresponde a la selección vigente.
-
-### readLatest
-
-```ts
-export async function readLatest<T>(
-  load: () => Promise<T>,
-  active: () => boolean,
-  publish: (data: T) => void,
-);
-```
-
-- @param load Consulta remota que no muta estado local.
-- @param active Comprueba la generación actual, también después de errores.
-- @param publish Receptor del resultado tipado.
-- @returns Promesa que rechaza solo hacia el coordinador de carga.
-
-## src/utils/refreshGate.ts
-
-Diferencia el regreso a la vista del sondeo durante su uso.
-
-[Abrir fuente](../src/utils/refreshGate.ts)
-
-| Exportación       | Responsabilidad                                                              |
-| ----------------- | ---------------------------------------------------------------------------- |
-| RefreshTrigger    | Diferencia el regreso a la vista del sondeo durante su uso.                  |
-| createRefreshGate | Evita recargas solapadas y conserva el regreso a la vista durante un sondeo. |
-
-### createRefreshGate
-
-```ts
-export function createRefreshGate(
-  refresh: (trigger: RefreshTrigger) => void | Promise<void>,
-  enabled: () => boolean,
-  now = Date.now,
-);
-```
-
-- @param refresh Recarga que publica su propio estado de red.
-- @param enabled Consulta si sigue visible y libre para actualizar.
-- @param now Reloj inyectable para verificar ráfagas de eventos.
-- @returns Disparador que serializa la recarga y agrupa señales repetidas por origen.
-
-## src/utils/refreshResources.ts
-
-Recarga consultas relacionadas después de una acción o regreso a la pantalla.
-
-[Abrir fuente](../src/utils/refreshResources.ts)
-
-| Exportación         | Responsabilidad                                                               |
-| ------------------- | ----------------------------------------------------------------------------- |
-| refreshResources    | Recarga consultas relacionadas después de una acción o regreso a la pantalla. |
-| revalidateResources | Consulta cambios sin ocultar los datos actuales ni desmontar formularios.     |
-
-### refreshResources
-
-```ts
-export async function refreshResources(...resources: { refresh: () => Promise<void> }[]);
-```
-
-- @param resources Recursos que capturan sus propios errores y descartan respuestas tardías.
-- @returns Promesa que termina cuando todas las consultas se actualizaron.
-
-### revalidateResources
-
-```ts
-export async function revalidateResources(...resources: { revalidate: () => Promise<void> }[]);
-```
-
-- @param resources Consultas relacionadas visibles en la pantalla.
-- @returns Promesa de la recarga silenciosa del conjunto.
-
-## src/utils/resetLink.ts
-
-Lee un token exclusivamente del fragmento; nunca de la consulta enviada a servidores.
-
-[Abrir fuente](../src/utils/resetLink.ts)
-
-| Exportación    | Responsabilidad                                                                       |
-| -------------- | ------------------------------------------------------------------------------------- |
-| parseResetLink | Lee un token exclusivamente del fragmento; nunca de la consulta enviada a servidores. |
-
-### parseResetLink
-
-```ts
-export function parseResetLink(url: string);
-```
-
-- @param url - Enlace HTTPS abierto por la persona.
-- @returns Token válido o cadena vacía.
-
-## src/utils/restoreDestination.ts
-
-Limita el retorno de arranque a pantallas internas permitidas para el rol actual.
-
-[Abrir fuente](../src/utils/restoreDestination.ts)
-
-| Exportación        | Responsabilidad                                                                   |
-| ------------------ | --------------------------------------------------------------------------------- |
-| restoreDestination | Limita el retorno de arranque a pantallas internas permitidas para el rol actual. |
-
-### restoreDestination
-
-```ts
-export function restoreDestination(destination: unknown, role: Role);
-```
-
-- @param destination Parámetro de la ruta pública de espera, tratado como no confiable.
-- @param role Rol confirmado por el backend después de restaurar.
-- @returns Destino interno validado o inicio; nunca una URL externa ni ruta de otro rol.
-
-## src/utils/routeAccess.ts
-
-Resuelve guardas con el rol verificado; durante restauración solo deja rutas públicas.
-
-[Abrir fuente](../src/utils/routeAccess.ts)
-
-| Exportación    | Responsabilidad                                                                        |
-| -------------- | -------------------------------------------------------------------------------------- |
-| hasRouteAccess | Resuelve guardas con el rol verificado; durante restauración solo deja rutas públicas. |
-
-### hasRouteAccess
-
-```ts
-export function hasRouteAccess(access: RouteAccess, user: User | null, restoring: boolean);
-```
-
-- @param access - Regla de acceso declarada para la ruta.
-- @param user - Perfil vigente; nunca incluye una contraseña legible.
-- @param restoring - Indica que la sesión todavía se recupera y evita redirecciones prematuras.
-- @returns `boolean`.
-
-## src/utils/scrollVisibility.ts
-
-Medidas de la región desplazable; los valores se mantienen fuera del estado visual.
-
-[Abrir fuente](../src/utils/scrollVisibility.ts)
-
-| Exportación          | Responsabilidad                                                                     |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| ScrollMetrics        | Medidas de la región desplazable; los valores se mantienen fuera del estado visual. |
-| shouldOfferScrollTop | Evita ofrecer volver arriba en páginas cortas, al inicio o tras reducir contenido.  |
-
-### shouldOfferScrollTop
-
-```ts
-export function shouldOfferScrollTop({ offset, viewport, content }: ScrollMetrics);
-```
-
-- @param metrics Desplazamiento y tamaños medidos en la misma región.
-- @returns true solo después de recorrer una parte significativa de una página larga.
-
-## src/utils/serialQueue.ts
-
-Serializa acciones sin dejar bloqueada la cola cuando falla una operación.
-
-[Abrir fuente](../src/utils/serialQueue.ts)
-
-| Exportación       | Responsabilidad                                                            |
-| ----------------- | -------------------------------------------------------------------------- |
-| createSerialQueue | Serializa acciones sin dejar bloqueada la cola cuando falla una operación. |
-
-### createSerialQueue
-
-```ts
-export function createSerialQueue();
-```
-
-- @returns Ejecutor que conserva el resultado/error de cada acción y continúa con la siguiente.
-
-## src/utils/serviceForm.ts
-
-Serializa campos de servicio; el código permanece estable durante una edición.
-
-[Abrir fuente](../src/utils/serviceForm.ts)
-
-| Exportación          | Responsabilidad                                                                |
-| -------------------- | ------------------------------------------------------------------------------ |
-| servicePayload       | Serializa campos de servicio; el código permanece estable durante una edición. |
-| serviceInitialValues | Valores de edición sin convertir null en texto visible.                        |
-
-### servicePayload
-
-```ts
-export function servicePayload(values: Record<string, string>, current: Service | null);
-```
-
-- @param values - Valores del formulario o parámetros que se serializan para la operación.
-- @param current - Identidad o entidad actual usada para conservar sus invariantes.
-- @returns `{ code: string; name: string | undefined; description: string | undefined; durationMinutes: number; isActive: boolean; }`.
-
-### serviceInitialValues
-
-```ts
-export function serviceInitialValues(current: Service | null);
-```
-
-- @param current - Identidad o entidad actual usada para conservar sus invariantes.
-- @returns `{ name: string; description: string; durationMinutes: string; isActive: string; } | { isActive: string; name?: never; description?: never; durationMinutes?: never; }`.
-
-## src/utils/sessionFailure.ts
-
-Solo un rechazo definitivo de credenciales invalida la sesión local.
-
-[Abrir fuente](../src/utils/sessionFailure.ts)
-
-| Exportación       | Responsabilidad                                                      |
-| ----------------- | -------------------------------------------------------------------- |
-| isSessionRejected | Solo un rechazo definitivo de credenciales invalida la sesión local. |
-
-### isSessionRejected
-
-```ts
-export function isSessionRejected(error: unknown);
-```
-
-- @param error Error de una renovación; caídas de red y 5xx son recuperables.
-- @returns true para respuestas 401/403, false para fallas transitorias.
-
-## src/utils/sessionRenewal.ts
-
-Dependencias inyectables: permite probar carreras, desconexión y rotación sin ejecutar React.
-
-[Abrir fuente](../src/utils/sessionRenewal.ts)
-
-| Exportación                | Responsabilidad                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| SessionRenewalDependencies | Dependencias inyectables: permite probar carreras, desconexión y rotación sin ejecutar React.      |
-| createSessionRenewal       | Comparte renovaciones simultáneas y siempre persiste el sucesor, incluso si una vista se desmontó. |
-
-### createSessionRenewal
-
-```ts
-export function createSessionRenewal(deps: SessionRenewalDependencies);
-```
-
-- @param deps Almacenamiento, bloqueo y transporte del entorno actual.
-- @returns Renovador compartido; conserva credenciales ante red/5xx y borra solo un rechazo definitivo vigente.
-
-## src/utils/settingsForm.ts
-
-Presenta configuración remota como campos de texto sin alterar zona ni moneda.
-
-[Abrir fuente](../src/utils/settingsForm.ts)
-
-| Exportación           | Responsabilidad                                                                |
-| --------------------- | ------------------------------------------------------------------------------ |
-| settingsInitialValues | Presenta configuración remota como campos de texto sin alterar zona ni moneda. |
-
-### settingsInitialValues
-
-```ts
-export function settingsInitialValues(data: Settings | null);
-```
-
-- @param data - Datos del recurso que se adaptan al contrato de salida.
-- @returns `{ days: string; opensAt: string; closesAt: string; capacity: string; cancellation: string; step: string; } | { days?: never; opensAt?: never; closesAt?: never; capacity?: never; cancellation?: never; step?: never; }`.
-
-## src/utils/startWebOAuth.ts
-
-Prepara PKCE y navega en la misma pestaña, sin secretos de proveedor ni popups.
-
-[Abrir fuente](../src/utils/startWebOAuth.ts)
-
-| Exportación   | Responsabilidad                                                                 |
-| ------------- | ------------------------------------------------------------------------------- |
-| startWebOAuth | Prepara PKCE y navega en la misma pestaña, sin secretos de proveedor ni popups. |
-
-### startWebOAuth
-
-```ts
-export async function startWebOAuth(provider: 'google' | 'discord' | 'github');
-```
-
-- @param provider - Proveedor permitido: Google, Discord o GitHub.
-- @returns `Promise<void>`.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-## src/utils/toggleChoice.ts
-
-Agrega/quita una selección; la representación CSV coincide con filtros del contrato REST.
-
-[Abrir fuente](../src/utils/toggleChoice.ts)
-
-| Exportación  | Responsabilidad                                                                           |
-| ------------ | ----------------------------------------------------------------------------------------- |
-| toggleChoice | Agrega/quita una selección; la representación CSV coincide con filtros del contrato REST. |
-
-### toggleChoice
-
-```ts
-export function toggleChoice(value: string, next: string, multiple: boolean);
-```
-
-- @param value - Selección actual serializada como valores separados por coma.
-- @param next - Valor de la opción que se acaba de tocar; no es un callback.
-- @param multiple - Permite alternar varias opciones; false reemplaza toda la selección.
-- @returns Nueva selección CSV, sin opciones duplicadas; puede quedar vacía al desmarcar.
-
-## src/utils/userForm.ts
+## src/utils/formularioUsuario.ts
 
 Ofrece roles solo al crear; ninguna edición permite cambiar el rol.
 
-[Abrir fuente](../src/utils/userForm.ts)
+[Abrir fuente](../src/utils/formularioUsuario.ts)
 
 | Exportación       | Responsabilidad                                                        |
 | ----------------- | ---------------------------------------------------------------------- |
@@ -8101,11 +7654,11 @@ export function userInitialValues(current: User | null): Record<string, string>;
 - @param current - Identidad o entidad actual usada para conservar sus invariantes.
 - @returns `Record<string, string>`.
 
-## src/utils/vehicleForm.ts
+## src/utils/formularioVehiculo.ts
 
 Datos propios del vehículo, reutilizados al vincular un turno confirmado.
 
-[Abrir fuente](../src/utils/vehicleForm.ts)
+[Abrir fuente](../src/utils/formularioVehiculo.ts)
 
 | Exportación           | Responsabilidad                                                                  |
 | --------------------- | -------------------------------------------------------------------------------- |
@@ -8147,11 +7700,458 @@ export function vehiclePayload(v: Record<string, string>);
 - @param v - Datos tipados del elemento o formulario que se transforma.
 - @returns `{ ownerId?: string; plate: string | undefined; brand: string | undefined; model: string | undefined; color: string | undefined; vehicleTypeId: string | undefined; }`.
 
-## src/utils/vehicleTypePricing.ts
+## src/utils/iniciarOAuthWeb.ts
+
+Prepara PKCE y navega en la misma pestaña, sin secretos de proveedor ni popups.
+
+[Abrir fuente](../src/utils/iniciarOAuthWeb.ts)
+
+| Exportación   | Responsabilidad                                                                 |
+| ------------- | ------------------------------------------------------------------------------- |
+| startWebOAuth | Prepara PKCE y navega en la misma pestaña, sin secretos de proveedor ni popups. |
+
+### startWebOAuth
+
+```ts
+export async function startWebOAuth(provider: 'google' | 'discord' | 'github');
+```
+
+- @param provider - Proveedor permitido: Google, Discord o GitHub.
+- @returns `Promise<void>`.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+
+## src/utils/navegacionOpciones.ts
+
+Apariencia común del stack; las pantallas no redefinen colores de navegación.
+
+[Abrir fuente](../src/utils/navegacionOpciones.ts)
+
+| Exportación  | Responsabilidad                                                                     |
+| ------------ | ----------------------------------------------------------------------------------- |
+| stackOptions | Apariencia común del stack; las pantallas no redefinen colores de navegación.       |
+| tabOptions   | Barra inferior con áreas táctiles y etiquetas consistentes para Cliente y Empleado. |
+
+### stackOptions
+
+```ts
+export function stackOptions(colors: Palette);
+```
+
+- @param colors - Paleta semántica resuelta para el tema actual.
+- @returns `{ headerStyle: { backgroundColor: string; }; headerTintColor: string; contentStyle: { backgroundColor: string; }; }`.
+
+### tabOptions
+
+```ts
+export function tabOptions(colors: Palette);
+```
+
+- @param colors - Paleta semántica resuelta para el tema actual.
+- @returns Objeto con headerStyle, headerTintColor, tabBarActiveTintColor, tabBarInactiveTintColor, tabBarStyle, tabBarLabelStyle.
+
+## src/utils/pendientesOauth.ts
+
+Solo almacena PKCE temporal de la pestaña; nunca secretos de proveedores.
+
+[Abrir fuente](../src/utils/pendientesOauth.ts)
+
+| Exportación      | Responsabilidad                                                               |
+| ---------------- | ----------------------------------------------------------------------------- |
+| pendingOAuthKey  | Solo almacena PKCE temporal de la pestaña; nunca secretos de proveedores.     |
+| readPendingOAuth | Verifica state, forma y vencimiento antes de permitir canjear un retorno web. |
+
+### readPendingOAuth
+
+```ts
+export function readPendingOAuth(raw: string | null, state: unknown, now = Date.now());
+```
+
+- @param raw Solicitud temporal serializada por esta pestaña.
+- @param state State recibido en el callback.
+- @param now Reloj en milisegundos; permite verificar límites de vencimiento.
+- @returns Solicitud validada con state, verifier y createdAt. @throws Error si el retorno no corresponde a la solicitud.
+
+## src/utils/perfilDestino.ts
+
+Selecciona la ruta protegida del perfil de la sesión actual.
+
+[Abrir fuente](../src/utils/perfilDestino.ts)
+
+| Exportación        | Responsabilidad                                              |
+| ------------------ | ------------------------------------------------------------ |
+| profileDestination | Selecciona la ruta protegida del perfil de la sesión actual. |
+
+### profileDestination
+
+```ts
+export function profileDestination(role: Role);
+```
+
+- @param role Rol verificado por el backend al iniciar o restaurar la sesión.
+- @returns Ruta explícita que evita ambigüedad entre grupos con el mismo nombre.
+
+## src/utils/pesosACentavos.ts
+
+Convierte un importe validado en pesos a centavos, sin multiplicación decimal inexacta.
+
+[Abrir fuente](../src/utils/pesosACentavos.ts)
+
+| Exportación  | Responsabilidad                                                                         |
+| ------------ | --------------------------------------------------------------------------------------- |
+| pesosToCents | Convierte un importe validado en pesos a centavos, sin multiplicación decimal inexacta. |
+
+### pesosToCents
+
+```ts
+export function pesosToCents(value: string);
+```
+
+- @param value - Importe decimal en pesos, validado antes de invocar esta conversión.
+- @returns Centavos enteros ARS; conserva dos decimales sin usar multiplicación monetaria de punto flotante.
+
+## src/utils/primerPlano.ts
+
+Indica si se puede actualizar sin actividad en segundo plano.
+
+[Abrir fuente](../src/utils/primerPlano.ts)
+
+| Exportación         | Responsabilidad                                                           |
+| ------------------- | ------------------------------------------------------------------------- |
+| isForeground        | Indica si se puede actualizar sin actividad en segundo plano.             |
+| subscribeForeground | Escucha la vuelta al primer plano; el llamador controla la ruta enfocada. |
+
+### isForeground
+
+```ts
+export function isForeground();
+```
+
+- @returns true únicamente mientras la aplicación está activa.
+
+### subscribeForeground
+
+```ts
+export function subscribeForeground(refresh: () => void);
+```
+
+- @param refresh Callback de actualización, sin navegación ni cambios de formulario.
+- @returns Función que elimina la suscripción nativa.
+
+## src/utils/primerPlano.web.ts
+
+Respeta pestañas ocultas; no mantiene despierto el servidor en segundo plano.
+
+[Abrir fuente](../src/utils/primerPlano.web.ts)
+
+| Exportación         | Responsabilidad                                                               |
+| ------------------- | ----------------------------------------------------------------------------- |
+| isForeground        | Respeta pestañas ocultas; no mantiene despierto el servidor en segundo plano. |
+| subscribeForeground | Atiende el regreso a la pestaña o ventana sin depender del cambio de ruta.    |
+
+### isForeground
+
+```ts
+export function isForeground();
+```
+
+- @returns true si el documento actual es visible.
+
+### subscribeForeground
+
+```ts
+export function subscribeForeground(refresh: () => void);
+```
+
+- @param refresh Callback protegido frente a eventos repetidos.
+- @returns Limpieza de ambos listeners al abandonar la pantalla.
+
+## src/utils/reservaBorrador.ts
+
+Selección local: mover la rueda no confirma ni crea una reserva.
+
+[Abrir fuente](../src/utils/reservaBorrador.ts)
+
+| Exportación        | Responsabilidad                                                                  |
+| ------------------ | -------------------------------------------------------------------------------- |
+| BookingDraft       | Selección local: mover la rueda no confirma ni crea una reserva.                 |
+| BookingDraftAction | Cambios del formulario y guardado explícito de una hora en el resumen.           |
+| initialBooking     | Empieza sin fecha, hora elegida ni hora guardada.                                |
+| bookingDraft       | Separa la intención del selector de la hora que el cliente guardó para reservar. |
+
+### initialBooking
+
+```ts
+export function initialBooking(clientId: string): BookingDraft;
+```
+
+- @param clientId Titular inicial de la reserva.
+- @returns Borrador vacío; no contiene datos de un vehículo particular.
+
+### bookingDraft
+
+```ts
+export function bookingDraft(state: BookingDraft, action: BookingDraftAction): BookingDraft;
+```
+
+- @param state Borrador vigente.
+- @param action Cambio del formulario, guardado o rechazo de una reserva enviada.
+- @returns Estado nuevo; descarta acciones tardías que afectarían otra selección.
+
+## src/utils/reservaDisponibilidad.ts
+
+Explica por qué una fecha no puede ofrecer turnos antes de consultar un horario.
+
+[Abrir fuente](../src/utils/reservaDisponibilidad.ts)
+
+| Exportación        | Responsabilidad                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| bookingDateMessage | Explica por qué una fecha no puede ofrecer turnos antes de consultar un horario.                |
+| canBook            | Solo permite confirmar un horario de la cotización vigente y todavía futuro.                    |
+| emptyAvailability  | Mensaje específico para un día sin horarios; mantiene compatibilidad con servidores anteriores. |
+
+### bookingDateMessage
+
+```ts
+export function bookingDateMessage(date: string, settings: Settings | null);
+```
+
+- @param date Día elegido, sin hora.
+- @param settings Horarios públicos del negocio, si ya cargaron.
+- @returns Orientación breve para la selección de fecha.
+
+### canBook
+
+```ts
+export function canBook(
+  quote: Availability | null,
+  slot: string,
+  loading: boolean,
+  error: string,
+);
+```
+
+- @param quote Cotización del filtro actual; null durante carga o error.
+- @param slot Inicio seleccionado, expresado en UTC.
+- @param loading Indica que aún se está verificando disponibilidad.
+- @param error Error de la última verificación.
+- @returns true cuando es seguro enviar la intención; el servidor vuelve a comprobarla.
+
+### emptyAvailability
+
+```ts
+export function emptyAvailability(reason: Availability['unavailableReason']);
+```
+
+- @param reason Motivo calculado por el servidor.
+- @returns Instrucción para elegir otra fecha o servicio.
+
+## src/utils/reservaSeleccion.ts
+
+Separa los adicionales del único lavado base elegible.
+
+[Abrir fuente](../src/utils/reservaSeleccion.ts)
+
+| Exportación    | Responsabilidad                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| isWashExtra    | Separa los adicionales del único lavado base elegible.                                     |
+| bookingOptions | Deriva opciones cotizables para la categoría, aunque el titular todavía no tenga vehículo. |
+
+### isWashExtra
+
+```ts
+export function isWashExtra(service: Service);
+```
+
+- @param service Servicio del catálogo.
+- @returns Si se puede combinar como extra.
+
+### bookingOptions
+
+```ts
+export function bookingOptions(
+  selection: { clientId: string; vehicleTypeId: string; serviceIds: string; date: string },
+  types: VehicleType[],
+  services: Service[],
+);
+```
+
+- @param selection Titular, tipo, servicios y fecha elegidos.
+- @param types Tipos autorizados.
+- @param services Catálogo actual con tarifas por categoría.
+- @returns Lavados base, extras y estado de cotización.
+
+## src/utils/restablecerEnlace.ts
+
+Lee un token exclusivamente del fragmento; nunca de la consulta enviada a servidores.
+
+[Abrir fuente](../src/utils/restablecerEnlace.ts)
+
+| Exportación    | Responsabilidad                                                                       |
+| -------------- | ------------------------------------------------------------------------------------- |
+| parseResetLink | Lee un token exclusivamente del fragmento; nunca de la consulta enviada a servidores. |
+
+### parseResetLink
+
+```ts
+export function parseResetLink(url: string);
+```
+
+- @param url - Enlace HTTPS abierto por la persona.
+- @returns Token válido o cadena vacía.
+
+## src/utils/restaurarDestino.ts
+
+Limita el retorno de arranque a pantallas internas permitidas para el rol actual.
+
+[Abrir fuente](../src/utils/restaurarDestino.ts)
+
+| Exportación        | Responsabilidad                                                                   |
+| ------------------ | --------------------------------------------------------------------------------- |
+| restoreDestination | Limita el retorno de arranque a pantallas internas permitidas para el rol actual. |
+
+### restoreDestination
+
+```ts
+export function restoreDestination(destination: unknown, role: Role);
+```
+
+- @param destination Parámetro de la ruta pública de espera, tratado como no confiable.
+- @param role Rol confirmado por el backend después de restaurar.
+- @returns Destino interno validado o inicio; nunca una URL externa ni ruta de otro rol.
+
+## src/utils/rutaAcceso.ts
+
+Resuelve guardas con el rol verificado; durante restauración solo deja rutas públicas.
+
+[Abrir fuente](../src/utils/rutaAcceso.ts)
+
+| Exportación    | Responsabilidad                                                                        |
+| -------------- | -------------------------------------------------------------------------------------- |
+| hasRouteAccess | Resuelve guardas con el rol verificado; durante restauración solo deja rutas públicas. |
+
+### hasRouteAccess
+
+```ts
+export function hasRouteAccess(access: RouteAccess, user: User | null, restoring: boolean);
+```
+
+- @param access - Regla de acceso declarada para la ruta.
+- @param user - Perfil vigente; nunca incluye una contraseña legible.
+- @param restoring - Indica que la sesión todavía se recupera y evita redirecciones prematuras.
+- @returns `boolean`.
+
+## src/utils/secuencialCola.ts
+
+Serializa acciones sin dejar bloqueada la cola cuando falla una operación.
+
+[Abrir fuente](../src/utils/secuencialCola.ts)
+
+| Exportación       | Responsabilidad                                                            |
+| ----------------- | -------------------------------------------------------------------------- |
+| createSerialQueue | Serializa acciones sin dejar bloqueada la cola cuando falla una operación. |
+
+### createSerialQueue
+
+```ts
+export function createSerialQueue();
+```
+
+- @returns Ejecutor que conserva el resultado/error de cada acción y continúa con la siguiente.
+
+## src/utils/servicioFormulario.ts
+
+Serializa campos de servicio; el código permanece estable durante una edición.
+
+[Abrir fuente](../src/utils/servicioFormulario.ts)
+
+| Exportación          | Responsabilidad                                                                |
+| -------------------- | ------------------------------------------------------------------------------ |
+| servicePayload       | Serializa campos de servicio; el código permanece estable durante una edición. |
+| serviceInitialValues | Valores de edición sin convertir null en texto visible.                        |
+
+### servicePayload
+
+```ts
+export function servicePayload(values: Record<string, string>, current: Service | null);
+```
+
+- @param values - Valores del formulario o parámetros que se serializan para la operación.
+- @param current - Identidad o entidad actual usada para conservar sus invariantes.
+- @returns `{ code: string; name: string | undefined; description: string | undefined; durationMinutes: number; isActive: boolean; }`.
+
+### serviceInitialValues
+
+```ts
+export function serviceInitialValues(current: Service | null);
+```
+
+- @param current - Identidad o entidad actual usada para conservar sus invariantes.
+- @returns `{ name: string; description: string; durationMinutes: string; isActive: string; } | { isActive: string; name?: never; description?: never; durationMinutes?: never; }`.
+
+## src/utils/sesionFallo.ts
+
+Solo un rechazo definitivo de credenciales invalida la sesión local.
+
+[Abrir fuente](../src/utils/sesionFallo.ts)
+
+| Exportación       | Responsabilidad                                                      |
+| ----------------- | -------------------------------------------------------------------- |
+| isSessionRejected | Solo un rechazo definitivo de credenciales invalida la sesión local. |
+
+### isSessionRejected
+
+```ts
+export function isSessionRejected(error: unknown);
+```
+
+- @param error Error de una renovación; caídas de red y 5xx son recuperables.
+- @returns true para respuestas 401/403, false para fallas transitorias.
+
+## src/utils/sesionRenovacion.ts
+
+Dependencias inyectables: permite probar carreras, desconexión y rotación sin ejecutar React.
+
+[Abrir fuente](../src/utils/sesionRenovacion.ts)
+
+| Exportación                | Responsabilidad                                                                                    |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| SessionRenewalDependencies | Dependencias inyectables: permite probar carreras, desconexión y rotación sin ejecutar React.      |
+| createSessionRenewal       | Comparte renovaciones simultáneas y siempre persiste el sucesor, incluso si una vista se desmontó. |
+
+### createSessionRenewal
+
+```ts
+export function createSessionRenewal(deps: SessionRenewalDependencies);
+```
+
+- @param deps Almacenamiento, bloqueo y transporte del entorno actual.
+- @returns Renovador compartido; conserva credenciales ante red/5xx y borra solo un rechazo definitivo vigente.
+
+## src/utils/turnoListaTitulo.ts
+
+Título de la colección según rol e historial, sin reglas de acceso dentro del JSX.
+
+[Abrir fuente](../src/utils/turnoListaTitulo.ts)
+
+| Exportación          | Responsabilidad                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| appointmentListTitle | Título de la colección según rol e historial, sin reglas de acceso dentro del JSX. |
+
+### appointmentListTitle
+
+```ts
+export function appointmentListTitle(mode: 'client' | 'employee' | 'admin', history: boolean);
+```
+
+- @param mode - Experiencia o preferencia seleccionada dentro de su unión de tipos.
+- @param history - Selecciona trabajos anteriores en lugar de próximas visitas.
+- @returns `"Historial de trabajos" | "Mi agenda" | "Turnos" | "Mis turnos"`.
+
+## src/utils/vehiculoTipoTarifas.ts
 
 Filtra la oferta exclusiva de moto frente a las demás categorías.
 
-[Abrir fuente](../src/utils/vehicleTypePricing.ts)
+[Abrir fuente](../src/utils/vehiculoTipoTarifas.ts)
 
 | Exportación         | Responsabilidad                                                             |
 | ------------------- | --------------------------------------------------------------------------- |
@@ -8192,95 +8192,95 @@ export function changedTypePrices(
 - @param initial Valores previos del tipo.
 - @returns Tarifas a guardar junto con la categoría.
 
-## scripts/audit-source.mjs
+## scripts/auditar-codigo.mjs
 
 Punto de entrada de Expo: verifica contratos, capas, tamaño y dependencias de src/.
 
-[Abrir fuente](../scripts/audit-source.mjs)
+[Abrir fuente](../scripts/auditar-codigo.mjs)
 
-## scripts/document-components.mjs
-
-Lee props reales con el compilador; genera un catálogo sin importar componentes ni ejecutar hooks.
-
-[Abrir fuente](../scripts/document-components.mjs)
-
-## scripts/document-source.mjs
+## scripts/documentar-codigo.mjs
 
 Genera documentación desde AST usando las herramientas comunes del repositorio.
 
-[Abrir fuente](../scripts/document-source.mjs)
+[Abrir fuente](../scripts/documentar-codigo.mjs)
 
-## scripts/secure-web.mjs
+## scripts/documentar-componentes.mjs
+
+Lee props reales con el compilador; genera un catálogo sin importar componentes ni ejecutar hooks.
+
+[Abrir fuente](../scripts/documentar-componentes.mjs)
+
+## scripts/proteger-web.mjs
 
 Herramienta de documentación, verificación o exportación; no forma parte del servidor/app.
 
-[Abrir fuente](../scripts/secure-web.mjs)
+[Abrir fuente](../scripts/proteger-web.mjs)
 
-## tests/admin-forms.test.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/admin-forms.test.ts)
-
-## tests/annotation-fields.test.ts
+## tests/administracion-formularios.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/annotation-fields.test.ts)
+[Abrir fuente](../tests/administracion-formularios.test.ts)
 
-## tests/booking-draft.test.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/booking-draft.test.ts)
-
-## tests/parseApiUrl.test.ts
+## tests/analizarUrlApi.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/parseApiUrl.test.ts)
+[Abrir fuente](../tests/analizarUrlApi.test.ts)
 
-## tests/pendingOAuth.test.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/pendingOAuth.test.ts)
-
-## tests/persistent-session.test.ts
-
-Almacén de prueba independiente de globals/React; cerrar una pestaña descarta solo su mapa legacy.
-
-[Abrir fuente](../tests/persistent-session.test.ts)
-
-## tests/queryRevalidation.test.ts
+## tests/anotacion-campos.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/queryRevalidation.test.ts)
+[Abrir fuente](../tests/anotacion-campos.test.ts)
 
-## tests/recovery.test.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/recovery.test.ts)
-
-## tests/reliability.test.ts
+## tests/confiabilidad.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/reliability.test.ts)
+[Abrir fuente](../tests/confiabilidad.test.ts)
 
-## tests/session-renewal.test.ts
+## tests/consultaRevalidacion.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/consultaRevalidacion.test.ts)
+
+## tests/espacioTrabajo.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/espacioTrabajo.test.ts)
+
+## tests/pendientesOauth.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/pendientesOauth.test.ts)
+
+## tests/recuperacion.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/recuperacion.test.ts)
+
+## tests/renovacion-sesion.test.ts
 
 Sesión de prueba con rol decidido por el servidor simulado, nunca por persistencia local.
 
-[Abrir fuente](../tests/session-renewal.test.ts)
+[Abrir fuente](../tests/renovacion-sesion.test.ts)
 
-## tests/workspace.test.ts
+## tests/reserva-borrador.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/workspace.test.ts)
+[Abrir fuente](../tests/reserva-borrador.test.ts)
+
+## tests/sesion-persistente.test.ts
+
+Almacén de prueba independiente de globals/React; cerrar una pestaña descarta solo su mapa legacy.
+
+[Abrir fuente](../tests/sesion-persistente.test.ts)
 
 ## App.tsx
 

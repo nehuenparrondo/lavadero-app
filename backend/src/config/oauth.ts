@@ -1,6 +1,6 @@
-import { AppError } from '../errors/AppError.js';
-import type { Provider } from '../modules/auth/oauth.types.js';
-import { authEnv } from './authEnv.js';
+import { AppError } from '../errors/AplicacionError.js';
+import type { Provider } from '../modules/auth/oauth.tipos.js';
+import { authEnv } from './autenticacionEntorno.js';
 /** Metadatos de autorización y credenciales privadas de los tres proveedores. */
 const providers = {
   google: {

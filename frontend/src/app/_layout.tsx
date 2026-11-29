@@ -1,7 +1,7 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider } from '../context/AuthContext';
-import { ThemeProvider } from '../context/ThemeContext';
-import { RootNavigation } from '../navigation/RootNavigation';
+import { AuthProvider } from '../context/ContextoAutenticacion';
+import { ThemeProvider } from '../context/ContextoTema';
+import { RootNavigation } from '../navigation/NavegacionPrincipal';
 /** Raíz Expo Router: proveedores separados de rutas y pantallas.
  * @returns Vista de RootLayout con el contrato de propiedades declarado.
  */

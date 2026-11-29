@@ -6,9 +6,9 @@ Catálogos de solo lectura y definiciones declarativas. No contienen secretos ni
 
 ## Archivos y responsabilidades
 
-| Archivo                    | Responsabilidad                                           |
-| -------------------------- | --------------------------------------------------------- |
-| [business.ts](business.ts) | Roles que puede emitir y validar el contrato del sistema. |
+| Archivo                  | Responsabilidad                                           |
+| ------------------------ | --------------------------------------------------------- |
+| [negocio.ts](negocio.ts) | Roles que puede emitir y validar el contrato del sistema. |
 
 ## Mantenimiento
 

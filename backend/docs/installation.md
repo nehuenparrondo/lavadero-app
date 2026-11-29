@@ -17,13 +17,13 @@ npm run dev
 
 Las **19 migraciones** construyen 27 tablas con nombres españoles y configuran la jornada de 09:30 a 21:30. Sus checksums se guardan en `migraciones_esquema`. El segundo arranque no repite migraciones. Conservar intactos los archivos históricos y agregar una migración nueva para cada cambio. El migrador adapta la sintaxis histórica de MySQL a MariaDB.
 
-`database/schema.sql` es una alternativa para construir una base nueva; no mezclarla con el migrador porque no registra su historial. Las semillas cargan roles, estados, categorías, servicios, tarifas y horario inicial. El administrador se crea desde `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` si no existe; repetir la semilla no cambia su contraseña. No ejecutar semillas sobre una copia de producción.
+`database/esquema.sql` es una alternativa para construir una base nueva; no mezclarla con el migrador porque no registra su historial. Las semillas cargan roles, estados, categorías, servicios, tarifas y horario inicial. El administrador se crea desde `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` si no existe; repetir la semilla no cambia su contraseña. No ejecutar semillas sobre una copia de producción.
 
 Después de verificar que todos los procesos usan las tablas españolas, `npm run db:retire-legacy-views` elimina únicamente las vistas de compatibilidad; los arranques posteriores no las recrean. En la instalación publicada ya se retiraron.
 
 ## Compilar y publicar
 
-`npm run build` produce `dist`; `npm start` inicia `dist/src/server.js`. Render ejecuta `npm run db:migrate:production && npm start`. Su variable `PORT` determina el puerto.
+`npm run build` produce `dist`; `npm start` inicia `dist/src/servidor.js`. Render ejecuta `npm run db:migrate:production && npm start`. Su variable `PORT` determina el puerto.
 
 Producción requiere `NODE_ENV=production`, conexión SQL, TLS activo y un `JWT_ACCESS_SECRET` aleatorio de al menos 32 caracteres. `PUBLIC_API_URL` identifica la API; `CORS_ORIGINS` permite orígenes web exactos y `OAUTH_REDIRECT_URIS` los retornos autorizados. Las claves OAuth se configuran únicamente en el backend. Consultar [.env.example](../.env.example), [hosting](hosting.md) y [MariaDB](mariadb.md).
 

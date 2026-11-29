@@ -12,7 +12,7 @@ La migración **016** agrega `ingresos_sin_turno`, con patente, descripción bá
 
 El turno se confirma y aparece en la agenda compartida, con búsqueda por patente. Mantiene asignación automática y reasignación administrativa, parte del empleado, cierre directo tras cobrar o revisión compatible de partes anteriores, pagos idempotentes y comprobante. Los ingresos sin cuenta son visibles al equipo autorizado; ningún cliente puede acceder a ellos. Cuando la patente pertenece a un cliente registrado, ese cliente conserva acceso a su turno y a los avisos de cancelación.
 
-Archivos: `walkIn.schema.ts`, `walkIn.routes.ts`, `walkIn.service.ts`, `walkIn.slot.ts` y `walkIn.repository.ts`, dentro de `src/modules/appointments/`. El módulo de consulta usa LEFT JOIN para conservar tanto reservas con titular como ingresos presenciales.
+Archivos: `ingresoSinTurno.esquema.ts`, `ingresoSinTurno.rutas.ts`, `ingresoSinTurno.servicio.ts`, `ingresoSinTurno.horario.ts` y `ingresoSinTurno.repositorio.ts`, dentro de `src/modules/appointments/`. El módulo de consulta usa LEFT JOIN para conservar tanto reservas con titular como ingresos presenciales.
 
 ## Cancelaciones
 
@@ -26,7 +26,7 @@ Servicios permiten crear, editar descripción/nombre/duración/disponibilidad, e
 
 ## Asistencia
 
-`attendance.window.ts` calcula el día y permiso con el reloj del servidor y los horarios vigentes. `GET /attendance` incluye `canRecord` y `recordReason`, para explicar el estado de los botones. `POST /attendance/:id/arrival` revalida bajo transacción: fecha igual a hoy, empleado activo, día abierto y hora entre apertura incluida y cierre excluido. No admite fichajes futuros ni retroactivos. Dos solicitudes simultáneas conservan un único primer registro; no reemplazan su autor ni hora.
+`asistencia.ventana.ts` calcula el día y permiso con el reloj del servidor y los horarios vigentes. `GET /attendance` incluye `canRecord` y `recordReason`, para explicar el estado de los botones. `POST /attendance/:id/arrival` revalida bajo transacción: fecha igual a hoy, empleado activo, día abierto y hora entre apertura incluida y cierre excluido. No admite fichajes futuros ni retroactivos. Dos solicitudes simultáneas conservan un único primer registro; no reemplazan su autor ni hora.
 
 ## Gráficos semanales
 
@@ -34,4 +34,4 @@ El reporte agrega `weeks`, agrupando días locales de lunes a domingo. Los extre
 
 ## Verificación
 
-`tests/admin-rules.test.ts` verifica límites horarios, domingo, zona argentina, roles y semanas que cruzan de año. `tests/admin-panel.integration.ts` usa MariaDB descartable y la API real para comprobar ingresos, concurrencia, UUID, patente, titular, cancelaciones, notas, trabajo/revisión/pagos y asistencia. Las pruebas completas requieren una base de QA vacía para aislar los casos que reservan la primera hora de un día. Nunca se usan reservas productivas como fixtures.
+`tests/reglas-administracion.test.ts` verifica límites horarios, domingo, zona argentina, roles y semanas que cruzan de año. `tests/panel-administracion.integration.ts` usa MariaDB descartable y la API real para comprobar ingresos, concurrencia, UUID, patente, titular, cancelaciones, notas, trabajo/revisión/pagos y asistencia. Las pruebas completas requieren una base de QA vacía para aislar los casos que reservan la primera hora de un día. Nunca se usan reservas productivas como fixtures.

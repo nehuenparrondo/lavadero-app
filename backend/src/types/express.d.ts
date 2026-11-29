@@ -1,4 +1,4 @@
-import type { Actor } from './domain.js';
+import type { Actor } from './dominio.js';
 declare global {
   namespace Express {
     interface Request {

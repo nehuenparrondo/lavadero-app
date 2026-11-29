@@ -1,9 +1,9 @@
 import { Link, Redirect } from 'expo-router';
-import { LoadingState } from '../components/molecules/LoadingState';
-import { Notice } from '../components/molecules/Notice';
-import { OAuthLinkForm } from '../components/organisms/OAuthLinkForm';
-import { Screen } from '../components/organisms/Screen';
-import { useWebOAuthReturn } from '../hooks/useWebOAuthReturn';
+import { LoadingState } from '../components/molecules/CargaEstado';
+import { Notice } from '../components/molecules/Aviso';
+import { OAuthLinkForm } from '../components/organisms/OauthEnlaceFormulario';
+import { Screen } from '../components/organisms/Pantalla';
+import { useWebOAuthReturn } from '../hooks/useRetornoOAuthWeb';
 
 /** Retorno web en la misma pestaña; el APK usa oauth.tsx y AuthSession nativo.
  * @returns Vista de WebOAuthReturn con el contrato de propiedades declarado.

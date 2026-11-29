@@ -20,7 +20,7 @@ En Render, la raíz del servicio es `backend` y el arranque ejecuta `npm run db:
 
 ## Responsabilidades y reglas
 
-- `src/routes.ts` monta módulos; cada dominio separa rutas, validación, controller, servicio y repositorio. El servicio decide permisos y transacciones; el repositorio contiene SQL parametrizado.
+- `src/rutas.ts` monta módulos; cada dominio separa rutas, validación, controller, servicio y repositorio. El servicio decide permisos y transacciones; el repositorio contiene SQL parametrizado.
 - Registro público como Cliente; login local con bcrypt y Google/Discord/GitHub mediante OAuth y PKCE. Access JWT de 15 minutos y refresh opaco rotado de 30 días; solo su hash se guarda en SQL. La identidad y los permisos se vuelven a comprobar en cada solicitud.
 - Disponibilidad y reservas comparten reglas. Confirmar vuelve a cotizar y validar bajo bloqueo; consultar o guardar un horario en pantalla todavía no ocupa el cupo. El cliente completa su vehículo después de reservar. El ingreso presencial no exige cuenta ni garaje.
 - La jornada vigente es lunes a sábado 09:30–21:30, zona Argentina. Toda la duración debe entrar en el horario. Dinero en centavos ARS e instantes UTC; la API convierte al calendario del negocio.

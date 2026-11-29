@@ -2,25 +2,25 @@
 
 ## Archivos y entornos
 
-| Archivo                                                    | Función                                                                          | Quién lo utiliza                             |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
-| `package.json` raíz                                        | Comandos coordinados; no mezcla dependencias de ambas aplicaciones.              | Desarrollo y mantenimiento.                  |
-| `backend/package.json` y lock                              | Dependencias y comandos de Express, base y pruebas.                              | Backend local, CI y Render.                  |
-| `frontend/package.json` y lock                             | Dependencias Expo/React Native, compilación y comprobaciones.                    | Frontend, Expo, CI y Render.                 |
-| `backend/.env.example`                                     | Variables del servidor y sus valores de ejemplo.                                 | Plantilla para `.env` privado.               |
-| `frontend/.env.example`                                    | Únicamente datos públicos que se incorporan al bundle.                           | Plantilla para desarrollo/Expo.              |
-| `render.yaml` raíz                                         | Servicios con raíces `backend` y `frontend`, comandos, variables y encabezados.  | Referencia conjunta para Render.             |
-| `.github/workflows/ci.yml`                                 | Verificaciones independientes de las dos carpetas y de sus documentos generados. | GitHub Actions.                              |
-| `.gitignore`                                               | Excluye entornos privados, certificados, dependencias y compilaciones.           | Git y entrega de fuente.                     |
-| `tsconfig*`, `eslint.config*`, `.prettierrc*`              | Tipos estrictos, reglas y formato.                                               | Comandos de comprobación de cada aplicación. |
-| `frontend/app.config.ts`, `frontend/eas.json`              | Identidad/plataformas Expo y perfiles de compilación que existan en la fuente.   | Expo y EAS.                                  |
-| `frontend/security-headers.json`, `scripts/secure-web.mjs` | CSP, encabezados y preparación segura del HTML exportado.                        | Exportación web y hosting.                   |
+| Archivo                                                      | Función                                                                          | Quién lo utiliza                             |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- | -------------------------------------------- |
+| `package.json` raíz                                          | Comandos coordinados; no mezcla dependencias de ambas aplicaciones.              | Desarrollo y mantenimiento.                  |
+| `backend/package.json` y lock                                | Dependencias y comandos de Express, base y pruebas.                              | Backend local, CI y Render.                  |
+| `frontend/package.json` y lock                               | Dependencias Expo/React Native, compilación y comprobaciones.                    | Frontend, Expo, CI y Render.                 |
+| `backend/.env.example`                                       | Variables del servidor y sus valores de ejemplo.                                 | Plantilla para `.env` privado.               |
+| `frontend/.env.example`                                      | Únicamente datos públicos que se incorporan al bundle.                           | Plantilla para desarrollo/Expo.              |
+| `render.yaml` raíz                                           | Servicios con raíces `backend` y `frontend`, comandos, variables y encabezados.  | Referencia conjunta para Render.             |
+| `.github/workflows/ci.yml`                                   | Verificaciones independientes de las dos carpetas y de sus documentos generados. | GitHub Actions.                              |
+| `.gitignore`                                                 | Excluye entornos privados, certificados, dependencias y compilaciones.           | Git y entrega de fuente.                     |
+| `tsconfig*`, `eslint.config*`, `.prettierrc*`                | Tipos estrictos, reglas y formato.                                               | Comandos de comprobación de cada aplicación. |
+| `frontend/app.configuracion.ts`, `frontend/eas.json`         | Identidad/plataformas Expo y perfiles de compilación que existan en la fuente.   | Expo y EAS.                                  |
+| `frontend/security-headers.json`, `scripts/proteger-web.mjs` | CSP, encabezados y preparación segura del HTML exportado.                        | Exportación web y hosting.                   |
 
 Los archivos `render.yaml` dentro de cada aplicación describen su servicio; al cambiar publicación, mantenerlos alineados con la definición conjunta de la raíz y la configuración efectiva del panel. Un YAML de referencia no modifica por sí solo un servicio existente.
 
 ## Variables del backend
 
-Los valores privados se completan en `backend/.env` local o en Environment de Render. No se envían al frontend ni se copian a ejemplos, documentación, logs o ZIP. La validación está en `backend/src/config/env.ts`, conexión en `database.ts` y disponibilidad OAuth en `oauth.ts`.
+Los valores privados se completan en `backend/.env` local o en Environment de Render. No se envían al frontend ni se copian a ejemplos, documentación, logs o ZIP. La validación está en `backend/src/config/entorno.ts`, conexión en `baseDeDatos.ts` y disponibilidad OAuth en `oauth.ts`.
 
 | Grupo            | Variables                                                                                                                                                          | Uso y precaución                                                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,13 +58,13 @@ Las tablas tienen nombres españoles y las columnas/códigos conservan su contra
 | `configuracion_negocio`, `horarios_atencion`, `bloqueos_agenda`     | Parámetros de operación; el lock activo es la fila de configuración, no `bloqueos_agenda`.     |
 | `migraciones_esquema`                                               | Nombres/checksums de las versiones SQL aplicadas.                                              |
 
-El [modelo detallado](../backend/docs/database.md), [SQL agregado](../backend/database/schema.sql) y [migraciones](../backend/database/migrations/README.md) son referencias de estructura. Las contraseñas SQL se consultan/configuran por el canal privado del entorno y no forman parte de esta guía.
+El [modelo detallado](../backend/docs/database.md), [SQL agregado](../backend/database/esquema.sql) y [migraciones](../backend/database/migrations/README.md) son referencias de estructura. Las contraseñas SQL se consultan/configuran por el canal privado del entorno y no forman parte de esta guía.
 
 ## Migraciones y semillas
 
 El migrador obtiene un lock de sesión por base, valida checksums y aplica SQL en orden. Adapta diferencias históricas de sintaxis a MariaDB sin reescribir archivos ya aplicados. DDL puede hacer commit implícito: un fallo parcial no se resuelve prometiendo rollback de todo el esquema. Se debe revisar el último archivo/statement aplicado antes de continuar.
 
-Las semillas cargan catálogos y configuración ausentes de una instalación nueva; no son una herramienta para restaurar producción. El cierre del comando libera conexión/pool aunque una tarea falle. `schema.sql` es una referencia agregada/instalación alternativa y no registra el historial del migrador; no combinar ambos procedimientos en una misma instalación.
+Las semillas cargan catálogos y configuración ausentes de una instalación nueva; no son una herramienta para restaurar producción. El cierre del comando libera conexión/pool aunque una tarea falle. `esquema.sql` es una referencia agregada/instalación alternativa y no registra el historial del migrador; no combinar ambos procedimientos en una misma instalación.
 
 La migración 013 conserva el paso de nombres ingleses a españoles y la 018 incorpora recuperación. No editar migraciones históricas para documentarlas: agregar explicaciones en los README y una migración nueva si cambia el esquema.
 

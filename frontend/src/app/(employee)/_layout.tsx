@@ -1,4 +1,4 @@
-import { RoleTabs } from '../../navigation/RoleTabs';
+import { RoleTabs } from '../../navigation/PestanasPorRol';
 /** Agenda, historial y perfil del empleado.
  * @returns Vista de EmployeeLayout con el contrato de propiedades declarado.
  */

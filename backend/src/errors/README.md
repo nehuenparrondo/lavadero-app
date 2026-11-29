@@ -6,13 +6,13 @@ Errores de dominio y su proyección pública. Nunca serializar SQL, stack traces
 
 ## Archivos y responsabilidades
 
-| Archivo                                | Responsabilidad                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| [AppError.ts](AppError.ts)             | Error controlado con estado HTTP y código estable para la app.            |
-| [ConflictError.ts](ConflictError.ts)   | Representa un error 409 controlado por el dominio.                        |
-| [ForbiddenError.ts](ForbiddenError.ts) | Representa un error 403 controlado por el dominio.                        |
-| [NotFoundError.ts](NotFoundError.ts)   | Representa un error 404 controlado por el dominio.                        |
-| [publicError.ts](publicError.ts)       | Proyección pública de errores; nunca incluye SQL, tokens ni stack traces. |
+| Archivo                                      | Responsabilidad                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| [AplicacionError.ts](AplicacionError.ts)     | Error controlado con estado HTTP y código estable para la app.            |
+| [ConflictoError.ts](ConflictoError.ts)       | Representa un error 409 controlado por el dominio.                        |
+| [NoEncontradoError.ts](NoEncontradoError.ts) | Representa un error 404 controlado por el dominio.                        |
+| [ProhibidoError.ts](ProhibidoError.ts)       | Representa un error 403 controlado por el dominio.                        |
+| [errorPublico.ts](errorPublico.ts)           | Proyección pública de errores; nunca incluye SQL, tokens ni stack traces. |
 
 ## Mantenimiento
 

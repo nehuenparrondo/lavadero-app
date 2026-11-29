@@ -21,9 +21,9 @@ Fuente: https://render.com/docs/free
 
 ## Módulos principales
 
-Frontend: `api/readinessGate.ts` coordina la conexión con plazo acotado y dependencias inyectables; `backendConnection.ts` comprueba la respuesta real; `connectionState.ts` y `ConnectionNotice` publican la espera. `api/renewRequest.ts` controla la renovación compartida y evita borrar la sesión por fallas transitorias. `useQuery` y `queryState` vinculan cada resultado a su recurso/filtros y descartan respuestas tardías. `useBookingOptions`, `useBookingResources`, `bookingSelection` y `bookingAvailability` separan carga, selección y confirmación. `DateInput`, `CalendarNavigation`, `CalendarGrid` y `CalendarDay` forman un calendario compartido por web y móvil.
+Frontend: `api/disponibilidadServidorControl.ts` coordina la conexión con plazo acotado y dependencias inyectables; `backendConexion.ts` comprueba la respuesta real; `conexionEstado.ts` y `ConnectionNotice` publican la espera. `api/renovarSolicitud.ts` controla la renovación compartida y evita borrar la sesión por fallas transitorias. `useQuery` y `queryState` vinculan cada resultado a su recurso/filtros y descartan respuestas tardías. `useBookingOptions`, `useBookingResources`, `bookingSelection` y `bookingAvailability` separan carga, selección y confirmación. `DateInput`, `CalendarNavigation`, `CalendarGrid` y `CalendarDay` forman un calendario compartido por web y móvil.
 
-Backend: `POST /api/v1/auth/oauth/:provider/start` conserva las validaciones de GET authorize; este último sigue disponible para aplicaciones anteriores. `oauth.return.ts` solo usa el retorno persistido de un state válido. `availability.reason.ts` explica listas vacías sin modificar la comprobación transaccional de capacidad. No requiere nuevas migraciones ni cambios de credenciales.
+Backend: `POST /api/v1/auth/oauth/:provider/start` conserva las validaciones de GET authorize; este último sigue disponible para aplicaciones anteriores. `oauth.regreso.ts` solo usa el retorno persistido de un state válido. `disponibilidad.motivo.ts` explica listas vacías sin modificar la comprobación transaccional de capacidad. No requiere nuevas migraciones ni cambios de credenciales.
 
 ## Verificación automatizada
 

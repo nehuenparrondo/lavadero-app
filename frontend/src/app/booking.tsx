@@ -1,1 +1,1 @@
-export { BookingScreen as default } from '../screens/client/BookingScreen';
+export { BookingScreen as default } from '../screens/client/PantallaReserva';

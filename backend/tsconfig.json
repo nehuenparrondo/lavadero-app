@@ -18,7 +18,7 @@
     "src/**/*.ts",
     "database/**/*.ts",
     "tests/**/*.ts",
-    "eslint.config.ts",
+    "eslint.configuracion.ts",
     "scripts/**/*.ts"
   ]
 }

@@ -1,1 +1,1 @@
-export { UsersScreen as default } from '../../screens/admin/UsersScreen';
+export { UsersScreen as default } from '../../screens/admin/PantallaUsuarios';

@@ -1,7 +1,7 @@
 import type { Request, RequestHandler } from 'express';
 import { z } from 'zod';
-import { AppError } from '../errors/AppError.js';
-import type { Actor } from '../types/domain.js';
+import { AppError } from '../errors/AplicacionError.js';
+import type { Actor } from '../types/dominio.js';
 
 /** Adapta un controller async al sobre REST estándar.
  * @param handler - Controlador que devuelve datos o rechaza con un error del caso de uso.

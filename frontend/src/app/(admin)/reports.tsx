@@ -1,1 +1,1 @@
-export { ReportsScreen as default } from '../../screens/admin/ReportsScreen';
+export { ReportsScreen as default } from '../../screens/admin/PantallaInformes';

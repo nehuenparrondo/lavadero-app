@@ -8,11 +8,11 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 
 | Archivo                          | Responsabilidad                                                           |
 | -------------------------------- | ------------------------------------------------------------------------- |
-| [db.ts](db.ts)                   | Ejecutor SQL utilizado exclusivamente por repositories e infraestructura. |
+| [baseDeDatos.ts](baseDeDatos.ts) | Ejecutor SQL utilizado exclusivamente por repositories e infraestructura. |
+| [contrasena.ts](contrasena.ts)   | Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar.         |
 | [http.ts](http.ts)               | Adapta un controller async al sobre REST estándar.                        |
-| [pagination.ts](pagination.ts)   | Paginación limitada y búsqueda opcional para listas administrativas.      |
-| [password.ts](password.ts)       | Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar.         |
-| [transaction.ts](transaction.ts) | Ejecuta el caso de uso en una conexión y siempre libera el recurso.       |
+| [paginacion.ts](paginacion.ts)   | Paginación limitada y búsqueda opcional para listas administrativas.      |
+| [transaccion.ts](transaccion.ts) | Ejecuta el caso de uso en una conexión y siempre libera el recurso.       |
 
 ## Mantenimiento
 

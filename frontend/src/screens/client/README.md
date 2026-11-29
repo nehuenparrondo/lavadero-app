@@ -6,16 +6,16 @@ Experiencia del cliente y pantallas de recursos compartidos con administración.
 
 ## Archivos y responsabilidades
 
-| Archivo                                                    | Responsabilidad                                                                               |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [AppointmentDetailScreen.tsx](AppointmentDetailScreen.tsx) | Detalle de reserva con controles del rol, notas y comprobante histórico.                      |
-| [AppointmentsScreen.tsx](AppointmentsScreen.tsx)           | Lista de turnos con filtros, estados y navegación a detalles.                                 |
-| [BookingScreen.tsx](BookingScreen.tsx)                     | Reserva por pasos, con servicios separados y total siempre verificable.                       |
-| [HomeScreen.tsx](HomeScreen.tsx)                           | Composición del cliente. useHome conserva la obtención y selección de visitas.                |
-| [ProfileScreen.tsx](ProfileScreen.tsx)                     | Perfil compartido por los tres roles, contraseña local y salida confirmada desde la cabecera. |
-| [ServicesScreen.tsx](ServicesScreen.tsx)                   | Catálogo del cliente y ABML administrativo reutilizando componentes.                          |
-| [SupportScreen.tsx](SupportScreen.tsx)                     | Los clientes envían reclamos y Administración revisa y responde desde su bandeja.             |
-| [VehiclesScreen.tsx](VehiclesScreen.tsx)                   | Vehículos propios o administración de titulares, con ABML y búsqueda.                         |
+| Archivo                                              | Responsabilidad                                                                               |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [PantallaDetalleTurno.tsx](PantallaDetalleTurno.tsx) | Detalle de reserva con controles del rol, notas y comprobante histórico.                      |
+| [PantallaInicio.tsx](PantallaInicio.tsx)             | Composición del cliente. useHome conserva la obtención y selección de visitas.                |
+| [PantallaPerfil.tsx](PantallaPerfil.tsx)             | Perfil compartido por los tres roles, contraseña local y salida confirmada desde la cabecera. |
+| [PantallaReclamos.tsx](PantallaReclamos.tsx)         | Los clientes envían reclamos y Administración revisa y responde desde su bandeja.             |
+| [PantallaReserva.tsx](PantallaReserva.tsx)           | Reserva por pasos, con servicios separados y total siempre verificable.                       |
+| [PantallaServicios.tsx](PantallaServicios.tsx)       | Catálogo del cliente y ABML administrativo reutilizando componentes.                          |
+| [PantallaTurnos.tsx](PantallaTurnos.tsx)             | Lista de turnos con filtros, estados y navegación a detalles.                                 |
+| [PantallaVehiculos.tsx](PantallaVehiculos.tsx)       | Vehículos propios o administración de titulares, con ABML y búsqueda.                         |
 
 ## Mantenimiento
 

@@ -33,10 +33,10 @@ El cliente puede registrarse o ingresar con una cuenta social. Administración p
 
 ## Código
 
-- [Reglas de revisión](../src/modules/appointments/wash.service.ts) y [asignación automática](../src/modules/appointments/responsibility.repository.ts).
-- [Bandeja y privacidad](../src/modules/customerMessages/messages.service.ts) y [fichajes](../src/modules/attendance/attendance.service.ts).
+- [Reglas de revisión](../src/modules/appointments/lavado.servicio.ts) y [asignación automática](../src/modules/appointments/responsabilidad.repositorio.ts).
+- [Bandeja y privacidad](../src/modules/customerMessages/mensajes.servicio.ts) y [fichajes](../src/modules/attendance/asistencia.servicio.ts).
 - [Esquema incremental](../database/migrations/009_work_operations.sql) y [catálogo de extras](../database/migrations/010_detailing_services.sql).
-- [Pruebas de integración](../tests/operations.integration.ts).
+- [Pruebas de integración](../tests/operaciones.integration.ts).
 
 ## Cierre directo después de cobrar
 

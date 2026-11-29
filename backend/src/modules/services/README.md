@@ -6,14 +6,14 @@ Descripción/duración de servicios y precios por categoría. Los contratos ya r
 
 ## Archivos y responsabilidades
 
-| Archivo                                          | Responsabilidad                                                       |
-| ------------------------------------------------ | --------------------------------------------------------------------- |
-| [catalogRules.ts](catalogRules.ts)               | El lavado de moto y el catálogo de los demás vehículos no se mezclan. |
-| [services.controller.ts](services.controller.ts) | Catálogo según rol.                                                   |
-| [services.repository.ts](services.repository.ts) | Servicio de catálogo.                                                 |
-| [services.routes.ts](services.routes.ts)         | Catálogo autenticado y escritura administrativa.                      |
-| [services.schema.ts](services.schema.ts)         | Servicio administrable con duración explícita en minutos.             |
-| [services.service.ts](services.service.ts)       | Retorna catálogo con tarifas por tipo y duración estimada.            |
+| Archivo                                              | Responsabilidad                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------- |
+| [catalogoReglas.ts](catalogoReglas.ts)               | El lavado de moto y el catálogo de los demás vehículos no se mezclan. |
+| [servicios.controlador.ts](servicios.controlador.ts) | Catálogo según rol.                                                   |
+| [servicios.esquema.ts](servicios.esquema.ts)         | Servicio administrable con duración explícita en minutos.             |
+| [servicios.repositorio.ts](servicios.repositorio.ts) | Servicio de catálogo.                                                 |
+| [servicios.rutas.ts](servicios.rutas.ts)             | Catálogo autenticado y escritura administrativa.                      |
+| [servicios.servicio.ts](servicios.servicio.ts)       | Retorna catálogo con tarifas por tipo y duración estimada.            |
 
 ## Mantenimiento
 

@@ -1,1 +1,1 @@
-export { ResetPasswordScreen as default } from '../screens/auth/ResetPasswordScreen';
+export { ResetPasswordScreen as default } from '../screens/auth/PantallaRestablecerContrasena';

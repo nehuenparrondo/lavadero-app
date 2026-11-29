@@ -10,11 +10,14 @@ export function architectureFailures(ts, source, name) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
       continue;
     const specifier = statement.moduleSpecifier.text;
-    if (name.endsWith('.controller.ts') && specifier.includes('.repository'))
+    if (
+      /\.(controller|controlador)\.ts$/u.test(name) &&
+      /\.(repository|repositorio)\./u.test(specifier)
+    )
       failures.push(`${name}: controller debe pasar por service antes de repository`);
     if (
-      name.endsWith('.service.ts') &&
-      specifier.endsWith('/utils/db.js') &&
+      /\.(service|servicio)\.ts$/u.test(name) &&
+      specifier.endsWith('/utils/baseDeDatos.js') &&
       !statement.importClause?.isTypeOnly
     )
       failures.push(

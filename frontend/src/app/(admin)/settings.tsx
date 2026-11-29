@@ -1,1 +1,1 @@
-export { SettingsScreen as default } from '../../screens/admin/SettingsScreen';
+export { SettingsScreen as default } from '../../screens/admin/PantallaConfiguracion';

@@ -30,3 +30,7 @@ Los cambios de fuente son comentarios; se conserva el código ejecutable y el es
 CI vuelve a comprobar las exportaciones web/Android al publicar. Una exportación no es una instalación en teléfono y este trabajo no reconstruye un APK. Las capturas e informes antiguos se conservan como evidencia de sus versiones; las instrucciones actuales comienzan en el README y manual de main.
 
 Resultado local: **80 pruebas aprobadas, cero fallos**, con tipos, lint, compilación backend, formato y documentación generada correctos. Se validaron 1.161 enlaces locales, incluidos 12 enlaces a secciones, sin destinos rotos. Los 14 archivos TypeScript anotados producen el mismo JavaScript al retirar comentarios que la base `684c9af`; no se modificó el comportamiento para realizar esta revisión.
+
+## Actualización del 29/11/2026: archivos en español
+
+Se renombraron 568 archivos propios del backend/frontend y dos herramientas compartidas. Se actualizaron imports, comandos, enlaces e índices; las equivalencias están en `docs/nombres-de-archivos.json`. La guía para el profesor reúne los puntos de entrada por tema. Las rutas públicas de Expo, nombres reservados y las 20 migraciones aplicadas conservan sus contratos. Esta revisión cambia nombres de archivos, sin modificar reglas ni datos productivos.

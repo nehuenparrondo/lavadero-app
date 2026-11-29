@@ -1,4 +1,4 @@
-import { RoleTabs } from '../../navigation/RoleTabs';
+import { RoleTabs } from '../../navigation/PestanasPorRol';
 /** Cinco destinos del cliente, protegidos por el layout raíz.
  * @returns Vista de ClientLayout con el contrato de propiedades declarado.
  */

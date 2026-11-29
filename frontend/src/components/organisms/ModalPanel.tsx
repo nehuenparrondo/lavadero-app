@@ -1,9 +1,9 @@
 import type { PropsWithChildren } from 'react';
 import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useScrollControls } from '../../hooks/useScrollControls';
-import { FloatingControls } from '../molecules/FloatingControls';
-import { ModalContent } from './ModalContent';
+import { useScrollControls } from '../../hooks/useDesplazamientoControles';
+import { FloatingControls } from '../molecules/FlotantesControles';
+import { ModalContent } from './ModalContenido';
 /** Diálogo nativo con tema y volver arriba disponibles sin salir del formulario.
  * @param props Visibilidad, título, contenido y cierre accesible.
  * @returns Modal con acciones en el borde inferior seguro de la pantalla.

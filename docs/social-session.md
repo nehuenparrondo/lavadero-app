@@ -41,10 +41,10 @@ Un contador de revisión descarta respuestas tardías después de cerrar sesión
 
 ## Pruebas y límites
 
-- `frontend/tests/persistent-session.test.ts`: sobre persistente para los tres roles, catálogo de proveedores, migración anterior, cierre y datos corruptos/vencidos.
-- `frontend/tests/session-renewal.test.ts`: renovación compartida y entre administradores de sesión, carreras con logout, respuestas tardías, errores reintentables y perfil revalidado por servidor.
-- `backend/tests/social-providers.test.ts`: disponibilidad, scopes, callbacks, PKCE y configuración incompleta.
-- `backend/tests/oauth.integration.ts`, `oauth-link.integration.ts` y `security.integration.ts`: intercambio con proveedor simulado, vinculación local, grant de un uso, state inválido, rotación y revocación en MariaDB QA.
+- `frontend/tests/sesion-persistente.test.ts`: sobre persistente para los tres roles, catálogo de proveedores, migración anterior, cierre y datos corruptos/vencidos.
+- `frontend/tests/renovacion-sesion.test.ts`: renovación compartida y entre administradores de sesión, carreras con logout, respuestas tardías, errores reintentables y perfil revalidado por servidor.
+- `backend/tests/proveedores-sociales.test.ts`: disponibilidad, scopes, callbacks, PKCE y configuración incompleta.
+- `backend/tests/oauth.integration.ts`, `vinculacion-oauth.integration.ts` y `seguridad.integration.ts`: intercambio con proveedor simulado, vinculación local, grant de un uso, state inválido, rotación y revocación en MariaDB QA.
 - Prueba web local: acceso por correo, cerrar/reabrir para los tres roles, dos pestañas con renovación y logout compartido, reabrir después del cierre.
 
 La exportación Android comprueba el bundle; no acredita el comportamiento instalado en un teléfono. El APK histórico debe reconstruirse para incorporar este código y la persistencia nativa debe comprobarse en una instalación actualizada. Expo Go no verifica el callback de la identidad nativa publicada. Las pruebas externas y el despliegue observado se anotan en el informe de entrega correspondiente; una prueba simulada no se presenta como consentimiento real.

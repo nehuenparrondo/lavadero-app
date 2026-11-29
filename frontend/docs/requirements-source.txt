@@ -364,7 +364,7 @@ Estructura (atomizada):
   lavadero-app/
     /src
       /api
-        client.ts            (instancia Axios + interceptores)
+        cliente.ts            (instancia Axios + interceptores)
         /services            (authService, vehicleService, appointmentService...)
       /components
         /atoms
@@ -421,8 +421,8 @@ Estructura (atomizada por modulos y capas):
       /errors          (AppError y derivados)
       /utils
       /types
-      app.ts
-      server.ts
+      aplicacion.ts
+      servidor.ts
     /database
       /migrations
       /seeds

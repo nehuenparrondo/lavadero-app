@@ -28,6 +28,6 @@ Un reclamo se guarda en `mensajes_cliente`, con el titular autenticado, cuerpo y
 
 ## Archivos y verificación
 
-La migración **017_client_home_and_employee_finish.sql** agrega los dos campos sin eliminar filas. Se mantienen 25 tablas españolas y 35 relaciones. `agendaScope.repository.ts` contiene la selección de jornadas, `homeClear.service.ts` la limpieza privada y `paidFinish.service.ts` las reglas y transacción del cierre.
+La migración **017_client_home_and_employee_finish.sql** agrega los dos campos sin eliminar filas. Se mantienen 25 tablas españolas y 35 relaciones. `alcanceAgenda.repositorio.ts` contiene la selección de jornadas, `inicioLimpiar.servicio.ts` la limpieza privada y `finalizacionPagada.servicio.ts` las reglas y transacción del cierre.
 
-`tests/client-employee.integration.ts` comprueba contra MariaDB real: próximos/pasados, aislamiento entre titulares, persistencia de la limpieza, reservas posteriores a la limpieza, jornada oficial, historial completo, responsabilidad, pagos parciales, cierre fuera de horario, domingo, reintentos concurrentes, recibo, devolución y reclamo/respuesta. Las pruebas usan bases de desarrollo/QA; la comprobación publicada consulta datos sin crear reservas ni reclamos reales.
+`tests/cliente-empleado.integration.ts` comprueba contra MariaDB real: próximos/pasados, aislamiento entre titulares, persistencia de la limpieza, reservas posteriores a la limpieza, jornada oficial, historial completo, responsabilidad, pagos parciales, cierre fuera de horario, domingo, reintentos concurrentes, recibo, devolución y reclamo/respuesta. Las pruebas usan bases de desarrollo/QA; la comprobación publicada consulta datos sin crear reservas ni reclamos reales.

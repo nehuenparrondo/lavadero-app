@@ -65,6 +65,8 @@ Los dos servicios toman la rama `main` del repositorio único. La raíz del serv
 
 ## Documentación
 
+Para preparar la explicación del trabajo, abrir la [guía para el profesor](GUIA-PARA-EL-PROFESOR.md): ubica cada función en los archivos de backend y frontend con nombres en español.
+
 Para usar la aplicación, abrir el [manual de usuario actualizado](MANUAL-DE-USUARIO.md): incluye los recorridos de Administración y Empleado, ejemplos, permisos, cobros y solución de dudas. No requiere conocer el código.
 
 Empezar por la [guía común del código](docs/README.md), con [arquitectura](docs/architecture.md), [configuración](docs/configuration.md) y [mantenimiento/pruebas](docs/maintenance.md). Para regenerar mapas, índices y contratos de componentes: `npm run docs`. `npm run docs:check` detecta documentación generada desactualizada sin escribir archivos.

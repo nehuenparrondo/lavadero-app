@@ -6,11 +6,11 @@ Incluye producción, soporte de base, scripts y pruebas. Excluye dependencias, s
 
 Ver [guía del proyecto](../../docs/README.md) y [mantenimiento](../../docs/maintenance.md).
 
-## src/app.ts
+## src/aplicacion.ts
 
 Compone Express. No abre puertos ni conecta MySQL al importarse.
 
-[Abrir fuente](../src/app.ts)
+[Abrir fuente](../src/aplicacion.ts)
 
 | Exportación | Responsabilidad                                                  |
 | ----------- | ---------------------------------------------------------------- |
@@ -25,45 +25,65 @@ export function createApp(options: AppOptions);
 - @param options - Configuración de la composición o del recurso.
 - @returns `import("express-serve-static-core").Express`.
 
-## src/config/authEnv.ts
+## src/config/autenticacionEntorno.ts
 
 Configuración privada de autenticación, validada sin imprimir valores sensibles.
 
-[Abrir fuente](../src/config/authEnv.ts)
+[Abrir fuente](../src/config/autenticacionEntorno.ts)
 
 | Exportación | Responsabilidad                                                                  |
 | ----------- | -------------------------------------------------------------------------------- |
 | authEnv     | Configuración privada de autenticación, validada sin imprimir valores sensibles. |
 
-## src/config/database.ts
+## src/config/baseDeDatos.ts
 
 Pool privado de infraestructura; los módulos acceden mediante repositories.
 
-[Abrir fuente](../src/config/database.ts)
+[Abrir fuente](../src/config/baseDeDatos.ts)
 
 | Exportación | Responsabilidad                                                             |
 | ----------- | --------------------------------------------------------------------------- |
 | database    | Pool privado de infraestructura; los módulos acceden mediante repositories. |
 
-## src/config/env.ts
+## src/config/entorno.ts
 
 Configuración de proceso validada una sola vez al iniciar.
 
-[Abrir fuente](../src/config/env.ts)
+[Abrir fuente](../src/config/entorno.ts)
 
 | Exportación | Responsabilidad                                            |
 | ----------- | ---------------------------------------------------------- |
 | env         | Configuración de proceso validada una sola vez al iniciar. |
 
-## src/config/envSchema.ts
+## src/config/entornoEsquema.ts
 
 Valida configuración antes de aceptar solicitudes; los secretos no se imprimen.
 
-[Abrir fuente](../src/config/envSchema.ts)
+[Abrir fuente](../src/config/entornoEsquema.ts)
 
 | Exportación | Responsabilidad                                                                 |
 | ----------- | ------------------------------------------------------------------------------- |
 | envSchema   | Valida configuración antes de aceptar solicitudes; los secretos no se imprimen. |
+
+## src/config/leerEntorno.ts
+
+Lee variables sin efectos secundarios. @throws Error si falta configuración válida.
+
+[Abrir fuente](../src/config/leerEntorno.ts)
+
+| Exportación | Responsabilidad                                                                     |
+| ----------- | ----------------------------------------------------------------------------------- |
+| readEnv     | Lee variables sin efectos secundarios. @throws Error si falta configuración válida. |
+
+### readEnv
+
+```ts
+export function readEnv(source: NodeJS.ProcessEnv);
+```
+
+- @param source - Entrada original que se transforma sin modificarla.
+- @returns Objeto con NODE_ENV, PORT, DATABASE_TLS, DATABASE_POOL_SIZE, CORS_ORIGINS, DATABASE_URL, DATABASE_CA_BASE64, JWT_ACCESS_SECRET.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
 ## src/config/oauth.ts
 
@@ -94,31 +114,11 @@ export function getProvider(provider: Provider);
 - @returns Credenciales, endpoints, alcance, opción de selección o consentimiento y soporte PKCE.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/config/readEnv.ts
-
-Lee variables sin efectos secundarios. @throws Error si falta configuración válida.
-
-[Abrir fuente](../src/config/readEnv.ts)
-
-| Exportación | Responsabilidad                                                                     |
-| ----------- | ----------------------------------------------------------------------------------- |
-| readEnv     | Lee variables sin efectos secundarios. @throws Error si falta configuración válida. |
-
-### readEnv
-
-```ts
-export function readEnv(source: NodeJS.ProcessEnv);
-```
-
-- @param source - Entrada original que se transforma sin modificarla.
-- @returns Objeto con NODE_ENV, PORT, DATABASE_TLS, DATABASE_POOL_SIZE, CORS_ORIGINS, DATABASE_URL, DATABASE_CA_BASE64, JWT_ACCESS_SECRET.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-## src/config/recovery.ts
+## src/config/recuperacion.ts
 
 Sandbox únicamente: las credenciales nunca se exponen al cliente.
 
-[Abrir fuente](../src/config/recovery.ts)
+[Abrir fuente](../src/config/recuperacion.ts)
 
 | Exportación        | Responsabilidad                                                   |
 | ------------------ | ----------------------------------------------------------------- |
@@ -133,68 +133,68 @@ export function recoveryConfigured();
 
 - @returns Verdadero cuando todas las variables privadas están configuradas.
 
-## src/config/validation.ts
+## src/config/validacion.ts
 
 Composición interna; los tipos y el flujo se consultan en la fuente.
 
-[Abrir fuente](../src/config/validation.ts)
+[Abrir fuente](../src/config/validacion.ts)
 
-## src/constants/business.ts
+## src/constants/negocio.ts
 
 Roles que puede emitir y validar el contrato del sistema.
 
-[Abrir fuente](../src/constants/business.ts)
+[Abrir fuente](../src/constants/negocio.ts)
 
 | Exportación        | Responsabilidad                                                                      |
 | ------------------ | ------------------------------------------------------------------------------------ |
 | ROLES              | Roles que puede emitir y validar el contrato del sistema.                            |
 | APPOINTMENT_STATUS | Estados persistidos del turno; los servicios controlan las transiciones autorizadas. |
 
-## src/errors/AppError.ts
+## src/errors/AplicacionError.ts
 
 Error controlado con estado HTTP y código estable para la app.
 
-[Abrir fuente](../src/errors/AppError.ts)
+[Abrir fuente](../src/errors/AplicacionError.ts)
 
 | Exportación | Responsabilidad                                                |
 | ----------- | -------------------------------------------------------------- |
 | AppError    | Error controlado con estado HTTP y código estable para la app. |
 
-## src/errors/ConflictError.ts
+## src/errors/ConflictoError.ts
 
 Representa un error 409 controlado por el dominio.
 
-[Abrir fuente](../src/errors/ConflictError.ts)
+[Abrir fuente](../src/errors/ConflictoError.ts)
 
 | Exportación   | Responsabilidad                                    |
 | ------------- | -------------------------------------------------- |
 | ConflictError | Representa un error 409 controlado por el dominio. |
 
-## src/errors/ForbiddenError.ts
-
-Representa un error 403 controlado por el dominio.
-
-[Abrir fuente](../src/errors/ForbiddenError.ts)
-
-| Exportación    | Responsabilidad                                    |
-| -------------- | -------------------------------------------------- |
-| ForbiddenError | Representa un error 403 controlado por el dominio. |
-
-## src/errors/NotFoundError.ts
+## src/errors/NoEncontradoError.ts
 
 Representa un error 404 controlado por el dominio.
 
-[Abrir fuente](../src/errors/NotFoundError.ts)
+[Abrir fuente](../src/errors/NoEncontradoError.ts)
 
 | Exportación   | Responsabilidad                                    |
 | ------------- | -------------------------------------------------- |
 | NotFoundError | Representa un error 404 controlado por el dominio. |
 
-## src/errors/publicError.ts
+## src/errors/ProhibidoError.ts
+
+Representa un error 403 controlado por el dominio.
+
+[Abrir fuente](../src/errors/ProhibidoError.ts)
+
+| Exportación    | Responsabilidad                                    |
+| -------------- | -------------------------------------------------- |
+| ForbiddenError | Representa un error 403 controlado por el dominio. |
+
+## src/errors/errorPublico.ts
 
 Proyección pública de errores; nunca incluye SQL, tokens ni stack traces.
 
-[Abrir fuente](../src/errors/publicError.ts)
+[Abrir fuente](../src/errors/errorPublico.ts)
 
 | Exportación | Responsabilidad                                                           |
 | ----------- | ------------------------------------------------------------------------- |
@@ -209,21 +209,21 @@ export function publicError(error: unknown);
 - @param error - Fallo recibido que se proyecta sin exponer datos internos.
 - @returns `{ status: number; error: { code: string; message: string; fields: { path: string; message: string; }[]; }; } | { status: number; error: { code: string; message: string; }; }`.
 
-## src/middlewares/authenticate.ts
+## src/middlewares/autenticar.ts
 
 Verifica JWT y permisos actuales; desactivar o cambiar rol invalida inmediatamente el access.
 
-[Abrir fuente](../src/middlewares/authenticate.ts)
+[Abrir fuente](../src/middlewares/autenticar.ts)
 
 | Exportación  | Responsabilidad                                                                               |
 | ------------ | --------------------------------------------------------------------------------------------- |
 | authenticate | Verifica JWT y permisos actuales; desactivar o cambiar rol invalida inmediatamente el access. |
 
-## src/middlewares/createCors.ts
+## src/middlewares/crearCors.ts
 
 Permite orígenes web exactos y apps nativas, que no envían cabecera Origin.
 
-[Abrir fuente](../src/middlewares/createCors.ts)
+[Abrir fuente](../src/middlewares/crearCors.ts)
 
 | Exportación | Responsabilidad                                                             |
 | ----------- | --------------------------------------------------------------------------- |
@@ -238,40 +238,31 @@ export function createCors(origins: readonly string[]);
 - @param origins - Orígenes exactos habilitados para CORS.
 - @returns `(req: cors.CorsRequest, res: { statusCode?: number | undefined; setHeader(key: string, value: string): any; end(): any; }, next: (err?: any) => any) => void`.
 
-## src/middlewares/errorHandler.ts
+## src/middlewares/exigirRol.ts
 
-Único punto de respuesta de errores; conserva el contrato uniforme de la API.
+Restringe una ruta a roles vigentes, después de authenticate.
 
-[Abrir fuente](../src/middlewares/errorHandler.ts)
+[Abrir fuente](../src/middlewares/exigirRol.ts)
 
-| Exportación  | Responsabilidad                                                               |
-| ------------ | ----------------------------------------------------------------------------- |
-| errorHandler | Único punto de respuesta de errores; conserva el contrato uniforme de la API. |
+| Exportación | Responsabilidad                                               |
+| ----------- | ------------------------------------------------------------- |
+| requireRole | Restringe una ruta a roles vigentes, después de authenticate. |
 
-## src/middlewares/maintenanceGuard.ts
-
-Pausa la API durante la copia final; las sondas de salud quedan disponibles.
-
-[Abrir fuente](../src/middlewares/maintenanceGuard.ts)
-
-| Exportación            | Responsabilidad                                                              |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| createMaintenanceGuard | Pausa la API durante la copia final; las sondas de salud quedan disponibles. |
-
-### createMaintenanceGuard
+### requireRole
 
 ```ts
-export function createMaintenanceGuard(enabled: boolean): RequestHandler;
+export function requireRole(...roles: Role[]): RequestHandler;
 ```
 
-- @param enabled Activado exclusivamente durante una migración de datos.
-- @returns Middleware que evita escrituras y nuevas sesiones en las dos bases a la vez.
+- @param roles - Roles que la ruta admite después de autenticar al actor.
+- @returns `RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>`.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/middlewares/requireOwnership.ts
+## src/middlewares/exigirTitularidad.ts
 
 Restringe acceso por propietario y oculta existencia de recursos ajenos.
 
-[Abrir fuente](../src/middlewares/requireOwnership.ts)
+[Abrir fuente](../src/middlewares/exigirTitularidad.ts)
 
 | Exportación      | Responsabilidad                                                          |
 | ---------------- | ------------------------------------------------------------------------ |
@@ -289,31 +280,40 @@ export function requireOwnership(
 - @returns `RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/middlewares/requireRole.ts
+## src/middlewares/manejadorErrores.ts
 
-Restringe una ruta a roles vigentes, después de authenticate.
+Único punto de respuesta de errores; conserva el contrato uniforme de la API.
 
-[Abrir fuente](../src/middlewares/requireRole.ts)
+[Abrir fuente](../src/middlewares/manejadorErrores.ts)
 
-| Exportación | Responsabilidad                                               |
-| ----------- | ------------------------------------------------------------- |
-| requireRole | Restringe una ruta a roles vigentes, después de authenticate. |
+| Exportación  | Responsabilidad                                                               |
+| ------------ | ----------------------------------------------------------------------------- |
+| errorHandler | Único punto de respuesta de errores; conserva el contrato uniforme de la API. |
 
-### requireRole
+## src/middlewares/mantenimientoGuarda.ts
+
+Pausa la API durante la copia final; las sondas de salud quedan disponibles.
+
+[Abrir fuente](../src/middlewares/mantenimientoGuarda.ts)
+
+| Exportación            | Responsabilidad                                                              |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| createMaintenanceGuard | Pausa la API durante la copia final; las sondas de salud quedan disponibles. |
+
+### createMaintenanceGuard
 
 ```ts
-export function requireRole(...roles: Role[]): RequestHandler;
+export function createMaintenanceGuard(enabled: boolean): RequestHandler;
 ```
 
-- @param roles - Roles que la ruta admite después de autenticar al actor.
-- @returns `RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>`.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+- @param enabled Activado exclusivamente durante una migración de datos.
+- @returns Middleware que evita escrituras y nuevas sesiones en las dos bases a la vez.
 
-## src/middlewares/validate.ts
+## src/middlewares/validar.ts
 
 Valida y elimina campos no admitidos antes de llegar al controller.
 
-[Abrir fuente](../src/middlewares/validate.ts)
+[Abrir fuente](../src/middlewares/validar.ts)
 
 | Exportación | Responsabilidad                                                     |
 | ----------- | ------------------------------------------------------------------- |
@@ -328,11 +328,11 @@ export function validate(schema: ZodType): RequestHandler;
 - @param schema - Esquema Zod que valida y transforma la entrada.
 - @returns `RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>`.
 
-## src/modules/appointments/agendaScope.repository.ts
+## src/modules/appointments/alcanceAgenda.repositorio.ts
 
 Define próximas visitas por día local y separa la jornada actual del historial.
 
-[Abrir fuente](../src/modules/appointments/agendaScope.repository.ts)
+[Abrir fuente](../src/modules/appointments/alcanceAgenda.repositorio.ts)
 
 | Exportación | Responsabilidad                                                                 |
 | ----------- | ------------------------------------------------------------------------------- |
@@ -353,11 +353,190 @@ export function agendaScope(
 - @param timeZone Zona del negocio, independiente del teléfono y del servidor SQL.
 - @returns Condiciones cerradas y parámetros UTC para agregarlos a la consulta.
 
-## src/modules/appointments/appointmentDetails.repository.ts
+## src/modules/appointments/cambio.servicio.ts
+
+Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda.
+
+[Abrir fuente](../src/modules/appointments/cambio.servicio.ts)
+
+| Exportación    | Responsabilidad                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| changeStatus   | Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda. |
+| assignEmployee | Guarda un responsable activo sin confirmar ni cambiar el estado del turno.                     |
+
+### changeStatus
+
+```ts
+export async function changeStatus(
+  actor: Actor,
+  id: string,
+  status: AppointmentStatus,
+  reason = '',
+);
+```
+
+- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param status - Estado solicitado; el servicio comprueba si la transición está permitida.
+- @param reason - Motivo de cancelación conservado en el historial.
+- @returns `Promise<{ updated: boolean; status: "pending" | "confirmed" | "in_progress" | "completed" | "cancelled"; }>`.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+
+### assignEmployee
+
+```ts
+export async function assignEmployee(actor: Actor, id: string, employeeId: string);
+```
+
+- @param actor Administrador autenticado y autorizado por la ruta; no se acepta un actor elegido por el body.
+- @param id Turno que todavía admite reasignación; se bloquea después de la configuración común.
+- @param employeeId Empleado activo; cambiarlo exige capacidad y ausencia de superposiciones.
+- @returns assigned true; guardar al responsable vigente no incrementa la versión ni agrega ocupación.
+- @throws AppError INVALID_EMPLOYEE, ASSIGNMENT_CLOSED o EMPLOYEE_BUSY si no se cumple la regla correspondiente.
+
+## src/modules/appointments/cancelacion.repositorio.ts
+
+Aviso propio pendiente de lectura; el motivo proviene del turno cancelado.
+
+[Abrir fuente](../src/modules/appointments/cancelacion.repositorio.ts)
+
+| Exportación             | Responsabilidad                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| CancellationNotice      | Aviso propio pendiente de lectura; el motivo proviene del turno cancelado.                    |
+| readCancellationNotices | Consulta los avisos propios sin duplicar motivos ni depender del almacenamiento del teléfono. |
+| markCancellationRead    | Marca un aviso propio como leído; repetirlo conserva la primera confirmación.                 |
+
+### readCancellationNotices
+
+```ts
+export function readCancellationNotices(userId: string);
+```
+
+- @param userId Cliente autenticado, nunca elegido desde parámetros públicos.
+- @returns Hasta diez cancelaciones del equipo pendientes de lectura, más recientes primero.
+
+### markCancellationRead
+
+```ts
+export function markCancellationRead(id: string, userId: string);
+```
+
+- @param id Turno cancelado cuya propiedad ya comprobó el servicio.
+- @param userId Titular autenticado del turno.
+- @returns Resultado de la escritura persistente, sin borrar el motivo ni el historial.
+
+## src/modules/appointments/cancelacion.rutas.ts
+
+Registra antes de /:id los avisos del cliente y su confirmación de lectura.
+
+[Abrir fuente](../src/modules/appointments/cancelacion.rutas.ts)
+
+| Exportación             | Responsabilidad                                                             |
+| ----------------------- | --------------------------------------------------------------------------- |
+| mountCancellationRoutes | Registra antes de /:id los avisos del cliente y su confirmación de lectura. |
+
+### mountCancellationRoutes
+
+```ts
+export function mountCancellationRoutes(router: Router);
+```
+
+- @param router Router de turnos con autenticación ya aplicada.
+- @returns No retorna datos; agrega rutas limitadas al cliente autenticado.
+
+## src/modules/appointments/cancelacion.servicio.ts
+
+Guarda el motivo validado dentro de la misma transacción del cambio de estado.
+
+[Abrir fuente](../src/modules/appointments/cancelacion.servicio.ts)
+
+| Exportación             | Responsabilidad                                                                |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| saveCancellation        | Guarda el motivo validado dentro de la misma transacción del cambio de estado. |
+| cancellationNotices     | Proyecta los avisos del cliente con fechas UTC del contrato REST.              |
+| acknowledgeCancellation | Confirma lectura sin permitir acceder a avisos de otro cliente.                |
+
+### saveCancellation
+
+```ts
+export function saveCancellation(
+  id: string,
+  actorId: string,
+  reason: string,
+  executor: Executor,
+);
+```
+
+- @param id Turno bloqueado por la operación de cancelación.
+- @param actorId Autor obtenido de la sesión autenticada.
+- @param reason Motivo obligatorio; se normalizan espacios antes de guardarlo.
+- @param executor Conexión de la transacción que conserva estado, autor e historial.
+- @returns Resultado de persistir la cancelación; un rechazo revierte la transacción completa.
+
+### cancellationNotices
+
+```ts
+export async function cancellationNotices(actor: Actor);
+```
+
+- @param actor Cliente autenticado por la ruta protegida.
+- @returns Avisos pendientes que sobreviven al cierre de sesión o cambio de dispositivo.
+
+### acknowledgeCancellation
+
+```ts
+export async function acknowledgeCancellation(actor: Actor, id: string);
+```
+
+- @param actor Cliente autenticado que confirma haber leído el aviso.
+- @param id Identificador validado del turno cancelado.
+- @returns Confirmación idempotente; conserva motivo, notas e historial del turno.
+
+## src/modules/appointments/clienteEmpleado.rutas.ts
+
+Monta limpieza visual privada y cierre cobrado con permisos distintos.
+
+[Abrir fuente](../src/modules/appointments/clienteEmpleado.rutas.ts)
+
+| Exportación               | Responsabilidad                                                        |
+| ------------------------- | ---------------------------------------------------------------------- |
+| mountClientEmployeeRoutes | Monta limpieza visual privada y cierre cobrado con permisos distintos. |
+
+### mountClientEmployeeRoutes
+
+```ts
+export function mountClientEmployeeRoutes(router: Router);
+```
+
+- @param router Router de turnos con autenticación instalada.
+- @returns void.
+
+## src/modules/appointments/cotizacionReserva.servicio.ts
+
+Cotiza desde el tipo seleccionado o desde un vehículo ya registrado.
+
+[Abrir fuente](../src/modules/appointments/cotizacionReserva.servicio.ts)
+
+| Exportación | Responsabilidad                                                      |
+| ----------- | -------------------------------------------------------------------- |
+| quote       | Cotiza desde el tipo seleccionado o desde un vehículo ya registrado. |
+
+### quote
+
+```ts
+export async function quote(actor: Actor, target: QuoteTarget, executor?: Executor);
+```
+
+- @param actor Actor que puede usar solo sus vehículos salvo una reserva asistida.
+- @param target Referencia exclusiva de vehículo o tipo, más servicios solicitados.
+- @param executor Conexión de reserva para leer el catálogo dentro de la transacción.
+- @returns Renglones y totales calculados, categoría reservada y vehículo opcional.
+
+## src/modules/appointments/detallesTurno.repositorio.ts
 
 Vincula el vehículo ya validado sin cambiar los servicios ni el horario contratados.
 
-[Abrir fuente](../src/modules/appointments/appointmentDetails.repository.ts)
+[Abrir fuente](../src/modules/appointments/detallesTurno.repositorio.ts)
 
 | Exportación          | Responsabilidad                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------ |
@@ -402,501 +581,11 @@ export function hideHomeAppointments(
 - @param executor Conexión de la operación transaccional.
 - @returns Resultado SQL; affectedRows informa cuántas tarjetas se ocultaron.
 
-## src/modules/appointments/appointments.access.ts
-
-Oculta turnos de otros clientes; el equipo comparte la agenda operativa.
-
-[Abrir fuente](../src/modules/appointments/appointments.access.ts)
-
-| Exportación             | Responsabilidad                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------- |
-| assertAppointmentAccess | Oculta turnos de otros clientes; el equipo comparte la agenda operativa.                |
-| presentAppointment      | Proyecta el turno por actor sin serializar la fila interna completa.                    |
-| canReassign             | Un turno en proceso puede recuperarse si el responsable anterior ya no está habilitado. |
-
-### assertAppointmentAccess
-
-```ts
-export function assertAppointmentAccess(
-  actor: Actor,
-  appointment: Appointment | undefined,
-): asserts appointment is Appointment;
-```
-
-- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
-- @param appointment - Turno autorizado que conserva datos históricos del contrato.
-- @returns No devuelve datos; al terminar estrecha el tipo y garantiza que el actor puede acceder al turno.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-### presentAppointment
-
-```ts
-export function presentAppointment(v: Appointment, actor: Actor);
-```
-
-- @param v Turno interno con claves de cuenta e importes históricos.
-- @param actor Identidad vigente que determina los campos autorizados.
-- @returns Datos operativos; el empleado recibe importes solo con canRecordPayments.
-
-### canReassign
-
-```ts
-export function canReassign(v: Appointment);
-```
-
-- @param v - Turno y disponibilidad vigente del responsable.
-- @returns Si Administración puede elegir otro responsable.
-
-## src/modules/appointments/appointments.controller.ts
-
-Lista por rol y filtros.
-
-[Abrir fuente](../src/modules/appointments/appointments.controller.ts)
-
-| Exportación | Responsabilidad                        |
-| ----------- | -------------------------------------- |
-| list        | Lista por rol y filtros.               |
-| get         | Detalle autorizado.                    |
-| slots       | Cotización/horarios.                   |
-| create      | Alta de turno.                         |
-| status      | Cambio de estado por empleado o admin. |
-| cancel      | Cancelación del cliente/admin.         |
-| assign      | Asignación administrativa.             |
-| note        | Observación de trabajo.                |
-| receipt     | Comprobante histórico.                 |
-
-### list
-
-```ts
-export function list(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns Promesa de un objeto con items, total, page, limit.
-
-### get
-
-```ts
-export function get(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns Promesa de un objeto con services, notes, totalCents, paidCents, currencyCode, id, status, startsAt, endsAt, plate.
-
-### slots
-
-```ts
-export function slots(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ items: import("./appointments.types.js").QuoteItem[]; totalCents: number; durationMinutes: number; slots: string[]; currencyCode: string; }>`.
-
-### create
-
-```ts
-export function create(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns Promesa de un objeto con totalCents, paidCents, currencyCode, id, status, startsAt, endsAt, plate, brand, model.
-
-### status
-
-```ts
-export function status(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ updated: boolean; status: "pending" | "confirmed" | "in_progress" | "completed" | "cancelled"; }>`.
-
-### cancel
-
-```ts
-export function cancel(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ updated: boolean; status: "pending" | "confirmed" | "in_progress" | "completed" | "cancelled"; }>`.
-
-### assign
-
-```ts
-export function assign(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ assigned: boolean; }>`.
-
-### note
-
-```ts
-export function note(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ created: boolean; }>`.
-
-### receipt
-
-```ts
-export function receipt(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns Promesa de un objeto con receiptNumber, issuedAt, fiscalInvoice, services, notes, totalCents, paidCents, currencyCode, id, status.
-
-## src/modules/appointments/appointments.filters.repository.ts
-
-Construye únicamente predicados cerrados; los datos siempre viajan como parámetros.
-
-[Abrir fuente](../src/modules/appointments/appointments.filters.repository.ts)
-
-| Exportación       | Responsabilidad                                                                     |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| appointmentFilter | Construye únicamente predicados cerrados; los datos siempre viajan como parámetros. |
-
-### appointmentFilter
-
-```ts
-export function appointmentFilter(actor: Actor, input: Filters, timeZone: string);
-```
-
-- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
-- @param input - Entrada validada por el esquema del caso de uso.
-- @param timeZone - Zona IANA usada para convertir el calendario local a UTC.
-- @returns `{ where: string; values: unknown[]; }`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-## src/modules/appointments/appointments.repository.ts
-
-Busca un turno sin revelar datos fuera del servicio autorizado.
-
-[Abrir fuente](../src/modules/appointments/appointments.repository.ts)
-
-| Exportación        | Responsabilidad                                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| findAppointment    | Busca un turno sin revelar datos fuera del servicio autorizado.                                                  |
-| listAppointments   | Lista mediante condiciones SQL construidas exclusivamente en el repositorio de filtros, nunca desde input libre. |
-| quoteServices      | Obtiene precios activos para todos los servicios de una cotización.                                              |
-| overlapping        | Intervalos que intersectan una ventana. Reservas canceladas no ocupan capacidad.                                 |
-| insertAppointment  | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
-| insertItems        | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
-| recordCancellation | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
-| setEmployee        | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
-| setStatus          | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
-| readItems          | Lee servicios históricos.                                                                                        |
-
-### findAppointment
-
-```ts
-export async function findAppointment(id: string, executor?: Executor, lock = false);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @param lock - Si es verdadero, bloquea la fila hasta el final de la transacción.
-- @returns `Promise<Appointment | undefined>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### listAppointments
-
-```ts
-export async function listAppointments(
-  filter: string,
-  values: unknown[],
-  page: number,
-  limit: number,
-  order: 'ASC' | 'DESC' | 'NEWEST' = 'DESC',
-);
-```
-
-- @param filter - Predicados cerrados construidos por el repositorio de filtros.
-- @param values - Valores del formulario o parámetros que se serializan para la operación.
-- @param page - Número de página desde uno.
-- @param limit - Cantidad máxima de filas permitida por el esquema de paginación.
-- @param order - Orden permitido ASC o DESC; nunca se acepta SQL libre.
-- @returns `Promise<{ items: Appointment[]; total: number; page: number; limit: number; }>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### quoteServices
-
-```ts
-export function quoteServices(ids: string[], typeId: string, executor?: Executor);
-```
-
-- @param ids - Identificadores de servicios seleccionados, únicos y validados.
-- @param typeId - Tipo de vehículo para resolver su tarifa vigente.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @returns `Promise<QuoteItem[]>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### overlapping
-
-```ts
-export function overlapping(
-  start: string,
-  end: string,
-  excludeId: string | undefined,
-  executor?: Executor,
-);
-```
-
-- @param start - Inicio UTC en formato SQL; extremo incluido.
-- @param end - Fin UTC en formato SQL; extremo excluido.
-- @param excludeId - Turno que debe excluirse al comprobar una reasignación o cambio de estado.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @returns `Promise<BookingIntervalRow[]>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### readItems
-
-```ts
-export function readItems(id: string);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @returns `Promise<RowDataPacket[]>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-## src/modules/appointments/appointments.routes.ts
-
-Turnos con controles adicionales de propiedad/asignación dentro de cada servicio.
-
-[Abrir fuente](../src/modules/appointments/appointments.routes.ts)
-
-| Exportación              | Responsabilidad                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| createAppointmentsRoutes | Turnos con controles adicionales de propiedad/asignación dentro de cada servicio. |
-| createAvailabilityRoutes | Disponibilidad usa el mismo cálculo que la creación transaccional.                |
-
-### createAppointmentsRoutes
-
-```ts
-export function createAppointmentsRoutes();
-```
-
-- @returns `import("express-serve-static-core").Router`.
-
-### createAvailabilityRoutes
-
-```ts
-export function createAvailabilityRoutes();
-```
-
-- @returns `import("express-serve-static-core").Router`.
-
-## src/modules/appointments/appointments.schema.ts
-
-Valores únicos y acotados evitan consultas y totales ambiguos.
-
-[Abrir fuente](../src/modules/appointments/appointments.schema.ts)
-
-| Exportación            | Responsabilidad                                                       |
-| ---------------------- | --------------------------------------------------------------------- |
-| serviceIdsSchema       | Valores únicos y acotados evitan consultas y totales ambiguos.        |
-| appointmentSchema      | Alta de reserva: fechas ISO con offset, convertidas a UTC.            |
-| appointmentQuerySchema | Búsqueda y filtros; servicio limita visibilidad según rol.            |
-| availabilitySchema     | Selección de disponibilidad sin crear reservas.                       |
-| statusSchema           | Estados admitidos; la transición se decide exclusivamente en service. |
-| assignmentSchema       | Solo un administrador puede elegir empleado.                          |
-| cancelSchema           | Cancelación con un motivo obligatorio que el titular puede consultar. |
-| noteSchema             | Observación atribuida al actor, no a un autor elegido en el body.     |
-
-## src/modules/appointments/appointments.service.ts
-
-Lista turnos propios para clientes y agenda compartida para el equipo y admite filtros administrativos sin ampliar acceso.
-
-[Abrir fuente](../src/modules/appointments/appointments.service.ts)
-
-| Exportación      | Responsabilidad                                                                                                            |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| listAppointments | Lista turnos propios para clientes y agenda compartida para el equipo y admite filtros administrativos sin ampliar acceso. |
-| getAppointment   | Detalle autorizado con servicios/observaciones; empleado recibe solo datos operativos.                                     |
-| addNote          | Registra observación por el equipo o administrador, con autor autenticado.                                                 |
-| receipt          | Comprobante de trabajo finalizado, visible al dueño y admin. No equivale a una factura fiscal.                             |
-
-### listAppointments
-
-```ts
-export async function listAppointments(
-  actor: Actor,
-  input: z.infer<typeof appointmentQuerySchema>,
-);
-```
-
-- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
-- @param input - Entrada validada por el esquema del caso de uso.
-- @returns Promesa de un objeto con items, total, page, limit.
-
-### getAppointment
-
-```ts
-export async function getAppointment(actor: Actor, id: string);
-```
-
-- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @returns Promesa de un objeto con services, notes, totalCents, paidCents, currencyCode, id, status, startsAt, endsAt, plate.
-
-### addNote
-
-```ts
-export async function addNote(actor: Actor, id: string, body: string);
-```
-
-- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param body - Carga validada de la operación de escritura.
-- @returns `Promise<{ created: boolean; }>`.
-
-### receipt
-
-```ts
-export async function receipt(actor: Actor, id: string);
-```
-
-- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @returns Promesa de un objeto con receiptNumber, issuedAt, fiscalInvoice, services, notes, totalCents, paidCents, currencyCode, id, status.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-## src/modules/appointments/appointments.types.ts
-
-Flujo compartido por rutas y reglas del módulo.
-
-[Abrir fuente](../src/modules/appointments/appointments.types.ts)
-
-| Exportación        | Responsabilidad                                                        |
-| ------------------ | ---------------------------------------------------------------------- |
-| AppointmentStatus  | Flujo compartido por rutas y reglas del módulo.                        |
-| Appointment        | Reserva proyectada según el contrato REST.                             |
-| QuoteItem          | Renglón contratado y precio vigente para el tipo elegido.              |
-| Interval           | Intervalo ocupado, con extremos UTC en milisegundos para cálculo puro. |
-| BookingIntervalRow | Fila mínima usada para calcular ocupación sin cargar datos personales. |
-
-## src/modules/appointments/appointments.write.repository.ts
-
-Inserta turno pendiente. El llamador mantiene lock de agenda y snapshot de precios.
-
-[Abrir fuente](../src/modules/appointments/appointments.write.repository.ts)
-
-| Exportación        | Responsabilidad                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| insertAppointment  | Inserta turno pendiente. El llamador mantiene lock de agenda y snapshot de precios. |
-| insertItems        | Guarda snapshot de cada servicio.                                                   |
-| setStatus          | Cambia estado incrementando versión; las reglas viven en service.                   |
-| setEmployee        | Asignación administrativa.                                                          |
-| recordCancellation | Autor y motivo de cancelación.                                                      |
-
-### insertAppointment
-
-```ts
-export async function insertAppointment(
-  v: {
-    clientId: string | null;
-    vehicleId: string | null;
-    vehicleTypeId: string;
-    startsAt: string;
-    endsAt: string;
-    createdById: string;
-    currencyCode: string;
-  },
-  executor: Executor,
-);
-```
-
-- @param v - Datos tipados del elemento o formulario que se transforma.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @returns `Promise<string>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### insertItems
-
-```ts
-export async function insertItems(id: string, items: QuoteItem[], executor: Executor);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param items - Renglones tipados que conservan precio, nombre y duración del contrato.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @returns `Promise<void>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### setStatus
-
-```ts
-export async function setStatus(
-  id: string,
-  status: AppointmentStatus,
-  actorId: string,
-  executor: Executor,
-);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param status - Estado solicitado; el servicio comprueba si la transición está permitida.
-- @param actorId - Usuario autenticado que realizó el cambio para el historial de auditoría.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @returns `Promise<void>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### setEmployee
-
-```ts
-export function setEmployee(id: string, employeeId: string, executor: Executor);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param employeeId - Empleado activo que se asigna o consulta.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @returns `Promise<import("mysql2/promise").ResultSetHeader>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### recordCancellation
-
-```ts
-export function recordCancellation(
-  id: string,
-  actorId: string,
-  reason: string,
-  executor: Executor,
-);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param actorId - Usuario autenticado que realizó el cambio para el historial de auditoría.
-- @param reason - Motivo de cancelación conservado en el historial.
-- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
-- @returns `Promise<import("mysql2/promise").ResultSetHeader>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-## src/modules/appointments/attachVehicle.service.ts
-
-Vincula un vehículo a un turno ya confirmado bajo el mismo bloqueo que usa la agenda.
-
-[Abrir fuente](../src/modules/appointments/attachVehicle.service.ts)
-
-| Exportación   | Responsabilidad                                                                       |
-| ------------- | ------------------------------------------------------------------------------------- |
-| attachVehicle | Vincula un vehículo a un turno ya confirmado bajo el mismo bloqueo que usa la agenda. |
-
-### attachVehicle
-
-```ts
-export function attachVehicle(actor: Actor, id: string, input: Attachment);
-```
-
-- @param actor Cliente titular autenticado; Administración y empleados solo consultan los datos.
-- @param id Identificador del turno.
-- @param input Identificador de un vehículo propio o sus datos para crearlo.
-- @returns Identificador vinculado, incluso ante un reintento del mismo formulario.
-
-## src/modules/appointments/availability.reason.ts
+## src/modules/appointments/disponibilidad.motivo.ts
 
 Explica un resultado vacío sin confundir un día cerrado con un cupo ocupado.
 
-[Abrir fuente](../src/modules/appointments/availability.reason.ts)
+[Abrir fuente](../src/modules/appointments/disponibilidad.motivo.ts)
 
 | Exportación       | Responsabilidad                                                              |
 | ----------------- | ---------------------------------------------------------------------------- |
@@ -919,11 +608,11 @@ export function unavailableReason(
 - @param now Reloj inyectable para probar bordes sin depender del horario del test.
 - @returns Motivo público de indisponibilidad o null si hay opciones.
 
-## src/modules/appointments/availability.service.ts
+## src/modules/appointments/disponibilidad.servicio.ts
 
 Genera opciones de inicio respetando duración completa, capacidad y vehículo.
 
-[Abrir fuente](../src/modules/appointments/availability.service.ts)
+[Abrir fuente](../src/modules/appointments/disponibilidad.servicio.ts)
 
 | Exportación  | Responsabilidad                                                               |
 | ------------ | ----------------------------------------------------------------------------- |
@@ -937,57 +626,61 @@ export async function availability(current: Actor, input: z.infer<typeof availab
 
 - @param current - Identidad o entidad actual usada para conservar sus invariantes.
 - @param input - Entrada validada por el esquema del caso de uso.
-- @returns `Promise<{ items: import("./appointments.types.js").QuoteItem[]; totalCents: number; durationMinutes: number; slots: string[]; currencyCode: string; }>`.
+- @returns `Promise<{ items: import("./turnos.tipos.js").QuoteItem[]; totalCents: number; durationMinutes: number; slots: string[]; currencyCode: string; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/appointments/booking.service.ts
+## src/modules/appointments/equipoCapacidad.ts
 
-Reserva y guarda el contrato histórico bajo el bloqueo compartido de agenda.
+Revalida capacidad física y vehículo al activar un turno, sin exclusividad por empleado.
 
-[Abrir fuente](../src/modules/appointments/booking.service.ts)
+[Abrir fuente](../src/modules/appointments/equipoCapacidad.ts)
 
-| Exportación       | Responsabilidad                                                              |
-| ----------------- | ---------------------------------------------------------------------------- |
-| createAppointment | Reserva y guarda el contrato histórico bajo el bloqueo compartido de agenda. |
+| Exportación        | Responsabilidad                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| assertTeamCapacity | Revalida capacidad física y vehículo al activar un turno, sin exclusividad por empleado. |
 
-### createAppointment
-
-```ts
-export async function createAppointment(actor: Actor, input: BookingInput);
-```
-
-- @param actor - Cuenta autenticada; un cliente solo puede reservar para sí mismo.
-- @param input - Categoría o vehículo, servicios y hora; vehículo opcional hasta después de confirmar.
-- @returns Turno confirmado automáticamente para la agenda compartida con precios y duraciones recalculados por el servidor.
-- @throws AppError Si falta configuración, el titular no corresponde o el horario se ocupó.
-- @remarks El lock de settings serializa reservas, asignaciones y cambios de configuración.
-
-## src/modules/appointments/bookingQuote.service.ts
-
-Cotiza desde el tipo seleccionado o desde un vehículo ya registrado.
-
-[Abrir fuente](../src/modules/appointments/bookingQuote.service.ts)
-
-| Exportación | Responsabilidad                                                      |
-| ----------- | -------------------------------------------------------------------- |
-| quote       | Cotiza desde el tipo seleccionado o desde un vehículo ya registrado. |
-
-### quote
+### assertTeamCapacity
 
 ```ts
-export async function quote(actor: Actor, target: QuoteTarget, executor?: Executor);
+export async function assertTeamCapacity(
+  appointment: Appointment,
+  capacity: number,
+  connection: Executor,
+);
 ```
 
-- @param actor Actor que puede usar solo sus vehículos salvo una reserva asistida.
-- @param target Referencia exclusiva de vehículo o tipo, más servicios solicitados.
-- @param executor Conexión de reserva para leer el catálogo dentro de la transacción.
-- @returns Renglones y totales calculados, categoría reservada y vehículo opcional.
+- @param appointment Turno bloqueado por el llamador bajo el lock común de agenda.
+- @param capacity Cantidad de autos que el negocio admite simultáneamente.
+- @param connection Transacción que serializa reservas y cambios de estado.
+- @returns Promesa vacía si la capacidad continúa disponible.
+- @throws AppError Si reactivar un turno excedería la capacidad o duplicaría el vehículo.
 
-## src/modules/appointments/bookingSlot.service.ts
+## src/modules/appointments/finalizacionPagada.servicio.ts
+
+Finaliza directamente un lavado cobrado por su responsable, con parte y hora verificables.
+
+[Abrir fuente](../src/modules/appointments/finalizacionPagada.servicio.ts)
+
+| Exportación    | Responsabilidad                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| finishPaidWash | Finaliza directamente un lavado cobrado por su responsable, con parte y hora verificables. |
+
+### finishPaidWash
+
+```ts
+export function finishPaidWash(actor: Actor, id: string, description: string);
+```
+
+- @param actor Empleado activo con permiso de cobros; el administrador no se suplanta como revisor.
+- @param id Turno propio del responsable.
+- @param description Descripción validada del trabajo efectivamente realizado.
+- @returns Estado finalizado; el reintento del mismo cierre no duplica parte ni historial.
+
+## src/modules/appointments/horarioReserva.servicio.ts
 
 Comparte la regla de agenda entre las opciones visibles y la reserva efectiva.
 
-[Abrir fuente](../src/modules/appointments/bookingSlot.service.ts)
+[Abrir fuente](../src/modules/appointments/horarioReserva.servicio.ts)
 
 | Exportación       | Responsabilidad                                                                       |
 | ----------------- | ------------------------------------------------------------------------------------- |
@@ -1033,288 +726,11 @@ export async function assertBookingSlot(
 - @returns `Promise<{ start: number; end: number; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/appointments/cancellation.repository.ts
-
-Aviso propio pendiente de lectura; el motivo proviene del turno cancelado.
-
-[Abrir fuente](../src/modules/appointments/cancellation.repository.ts)
-
-| Exportación             | Responsabilidad                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------- |
-| CancellationNotice      | Aviso propio pendiente de lectura; el motivo proviene del turno cancelado.                    |
-| readCancellationNotices | Consulta los avisos propios sin duplicar motivos ni depender del almacenamiento del teléfono. |
-| markCancellationRead    | Marca un aviso propio como leído; repetirlo conserva la primera confirmación.                 |
-
-### readCancellationNotices
-
-```ts
-export function readCancellationNotices(userId: string);
-```
-
-- @param userId Cliente autenticado, nunca elegido desde parámetros públicos.
-- @returns Hasta diez cancelaciones del equipo pendientes de lectura, más recientes primero.
-
-### markCancellationRead
-
-```ts
-export function markCancellationRead(id: string, userId: string);
-```
-
-- @param id Turno cancelado cuya propiedad ya comprobó el servicio.
-- @param userId Titular autenticado del turno.
-- @returns Resultado de la escritura persistente, sin borrar el motivo ni el historial.
-
-## src/modules/appointments/cancellation.routes.ts
-
-Registra antes de /:id los avisos del cliente y su confirmación de lectura.
-
-[Abrir fuente](../src/modules/appointments/cancellation.routes.ts)
-
-| Exportación             | Responsabilidad                                                             |
-| ----------------------- | --------------------------------------------------------------------------- |
-| mountCancellationRoutes | Registra antes de /:id los avisos del cliente y su confirmación de lectura. |
-
-### mountCancellationRoutes
-
-```ts
-export function mountCancellationRoutes(router: Router);
-```
-
-- @param router Router de turnos con autenticación ya aplicada.
-- @returns No retorna datos; agrega rutas limitadas al cliente autenticado.
-
-## src/modules/appointments/cancellation.service.ts
-
-Guarda el motivo validado dentro de la misma transacción del cambio de estado.
-
-[Abrir fuente](../src/modules/appointments/cancellation.service.ts)
-
-| Exportación             | Responsabilidad                                                                |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| saveCancellation        | Guarda el motivo validado dentro de la misma transacción del cambio de estado. |
-| cancellationNotices     | Proyecta los avisos del cliente con fechas UTC del contrato REST.              |
-| acknowledgeCancellation | Confirma lectura sin permitir acceder a avisos de otro cliente.                |
-
-### saveCancellation
-
-```ts
-export function saveCancellation(
-  id: string,
-  actorId: string,
-  reason: string,
-  executor: Executor,
-);
-```
-
-- @param id Turno bloqueado por la operación de cancelación.
-- @param actorId Autor obtenido de la sesión autenticada.
-- @param reason Motivo obligatorio; se normalizan espacios antes de guardarlo.
-- @param executor Conexión de la transacción que conserva estado, autor e historial.
-- @returns Resultado de persistir la cancelación; un rechazo revierte la transacción completa.
-
-### cancellationNotices
-
-```ts
-export async function cancellationNotices(actor: Actor);
-```
-
-- @param actor Cliente autenticado por la ruta protegida.
-- @returns Avisos pendientes que sobreviven al cierre de sesión o cambio de dispositivo.
-
-### acknowledgeCancellation
-
-```ts
-export async function acknowledgeCancellation(actor: Actor, id: string);
-```
-
-- @param actor Cliente autenticado que confirma haber leído el aviso.
-- @param id Identificador validado del turno cancelado.
-- @returns Confirmación idempotente; conserva motivo, notas e historial del turno.
-
-## src/modules/appointments/clientEmployee.routes.ts
-
-Monta limpieza visual privada y cierre cobrado con permisos distintos.
-
-[Abrir fuente](../src/modules/appointments/clientEmployee.routes.ts)
-
-| Exportación               | Responsabilidad                                                        |
-| ------------------------- | ---------------------------------------------------------------------- |
-| mountClientEmployeeRoutes | Monta limpieza visual privada y cierre cobrado con permisos distintos. |
-
-### mountClientEmployeeRoutes
-
-```ts
-export function mountClientEmployeeRoutes(router: Router);
-```
-
-- @param router Router de turnos con autenticación instalada.
-- @returns void.
-
-## src/modules/appointments/homeClear.service.ts
-
-Oculta las visitas del inicio propio; no cancela ni elimina reservas o cobros.
-
-[Abrir fuente](../src/modules/appointments/homeClear.service.ts)
-
-| Exportación     | Responsabilidad                                                                |
-| --------------- | ------------------------------------------------------------------------------ |
-| clearClientHome | Oculta las visitas del inicio propio; no cancela ni elimina reservas o cobros. |
-
-### clearClientHome
-
-```ts
-export function clearClientHome(actor: Actor);
-```
-
-- @param actor Cliente autenticado, nunca elegido en el cuerpo de la petición.
-- @returns Cantidad ocultada; repetir la acción no modifica el historial.
-
-## src/modules/appointments/intervals.ts
-
-Convierte filas SQL UTC al formato único del cálculo de capacidad.
-
-[Abrir fuente](../src/modules/appointments/intervals.ts)
-
-| Exportación      | Responsabilidad                                                    |
-| ---------------- | ------------------------------------------------------------------ |
-| bookingIntervals | Convierte filas SQL UTC al formato único del cálculo de capacidad. |
-
-### bookingIntervals
-
-```ts
-export function bookingIntervals(bookings: BookingIntervalRow[]): Interval[];
-```
-
-- @param bookings - Reservas existentes que participan en el cálculo de ocupación.
-- @returns `Interval[]`.
-
-## src/modules/appointments/mutation.service.ts
-
-Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda.
-
-[Abrir fuente](../src/modules/appointments/mutation.service.ts)
-
-| Exportación    | Responsabilidad                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| changeStatus   | Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda. |
-| assignEmployee | Guarda un responsable activo sin confirmar ni cambiar el estado del turno.                     |
-
-### changeStatus
-
-```ts
-export async function changeStatus(
-  actor: Actor,
-  id: string,
-  status: AppointmentStatus,
-  reason = '',
-);
-```
-
-- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param status - Estado solicitado; el servicio comprueba si la transición está permitida.
-- @param reason - Motivo de cancelación conservado en el historial.
-- @returns `Promise<{ updated: boolean; status: "pending" | "confirmed" | "in_progress" | "completed" | "cancelled"; }>`.
-- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
-
-### assignEmployee
-
-```ts
-export async function assignEmployee(actor: Actor, id: string, employeeId: string);
-```
-
-- @param actor Administrador autenticado y autorizado por la ruta; no se acepta un actor elegido por el body.
-- @param id Turno que todavía admite reasignación; se bloquea después de la configuración común.
-- @param employeeId Empleado activo; cambiarlo exige capacidad y ausencia de superposiciones.
-- @returns assigned true; guardar al responsable vigente no incrementa la versión ni agrega ocupación.
-- @throws AppError INVALID_EMPLOYEE, ASSIGNMENT_CLOSED o EMPLOYEE_BUSY si no se cumple la regla correspondiente.
-
-## src/modules/appointments/notes.repository.ts
-
-Lee notas atribuidas a su autor, después de autorizar el turno en service.
-
-[Abrir fuente](../src/modules/appointments/notes.repository.ts)
-
-| Exportación | Responsabilidad                                                            |
-| ----------- | -------------------------------------------------------------------------- |
-| readNotes   | Lee notas atribuidas a su autor, después de autorizar el turno en service. |
-| insertNote  | Persiste una observación; el autor proviene de la sesión autenticada.      |
-
-### readNotes
-
-```ts
-export function readNotes(id: string);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @returns `Promise<import("mysql2").RowDataPacket[]>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-### insertNote
-
-```ts
-export function insertNote(id: string, authorId: string, body: string);
-```
-
-- @param id - Identificador del recurso dentro del proyecto actual.
-- @param authorId - Identificador del autor conservado en el historial.
-- @param body - Carga validada de la operación de escritura.
-- @returns `Promise<import("mysql2").ResultSetHeader>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
-
-## src/modules/appointments/paidFinish.service.ts
-
-Finaliza directamente un lavado cobrado por su responsable, con parte y hora verificables.
-
-[Abrir fuente](../src/modules/appointments/paidFinish.service.ts)
-
-| Exportación    | Responsabilidad                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| finishPaidWash | Finaliza directamente un lavado cobrado por su responsable, con parte y hora verificables. |
-
-### finishPaidWash
-
-```ts
-export function finishPaidWash(actor: Actor, id: string, description: string);
-```
-
-- @param actor Empleado activo con permiso de cobros; el administrador no se suplanta como revisor.
-- @param id Turno propio del responsable.
-- @param description Descripción validada del trabajo efectivamente realizado.
-- @returns Estado finalizado; el reintento del mismo cierre no duplica parte ni historial.
-
-## src/modules/appointments/responsibility.repository.ts
-
-Asigna un empleado activo y libre, dando prioridad a quien lleva más tiempo sin asignación.
-
-[Abrir fuente](../src/modules/appointments/responsibility.repository.ts)
-
-| Exportación             | Responsabilidad                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------- |
-| assignAvailableEmployee | Asigna un empleado activo y libre, dando prioridad a quien lleva más tiempo sin asignación. |
-
-### assignAvailableEmployee
-
-```ts
-export async function assignAvailableEmployee(
-  id: string,
-  startsAt: string,
-  endsAt: string,
-  connection: Executor,
-);
-```
-
-- @param id - Turno confirmado al que se intenta asignar un responsable.
-- @param startsAt - Inicio del contrato, en UTC y formato SQL.
-- @param endsAt - Fin exclusivo del contrato, en UTC y formato SQL.
-- @param connection - Conexión de la reserva que ya mantiene el bloqueo común de agenda.
-- @returns Promesa sin valor; si nadie está libre el turno sigue confirmado y visible en la agenda compartida.
-
-## src/modules/appointments/schedule.ts
+## src/modules/appointments/horarios.ts
 
 Interpreta un DATETIME de MySQL como UTC sin depender de la zona del servidor.
 
-[Abrir fuente](../src/modules/appointments/schedule.ts)
+[Abrir fuente](../src/modules/appointments/horarios.ts)
 
 | Exportación          | Responsabilidad                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------- |
@@ -1416,80 +832,48 @@ export function assertWorkingTime(
 - @returns `void`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/appointments/teamCapacity.ts
+## src/modules/appointments/ingresoSinTurno.esquema.ts
 
-Revalida capacidad física y vehículo al activar un turno, sin exclusividad por empleado.
+Alta presencial mínima; el servidor decide horario, importes y responsable.
 
-[Abrir fuente](../src/modules/appointments/teamCapacity.ts)
+[Abrir fuente](../src/modules/appointments/ingresoSinTurno.esquema.ts)
 
-| Exportación        | Responsabilidad                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| assertTeamCapacity | Revalida capacidad física y vehículo al activar un turno, sin exclusividad por empleado. |
+| Exportación  | Responsabilidad                                                             |
+| ------------ | --------------------------------------------------------------------------- |
+| walkInSchema | Alta presencial mínima; el servidor decide horario, importes y responsable. |
 
-### assertTeamCapacity
+## src/modules/appointments/ingresoSinTurno.horario.ts
+
+Elige la primera ventana de hoy bajo el mismo lock que las reservas de clientes.
+
+[Abrir fuente](../src/modules/appointments/ingresoSinTurno.horario.ts)
+
+| Exportación | Responsabilidad                                                                  |
+| ----------- | -------------------------------------------------------------------------------- |
+| walkInSlot  | Elige la primera ventana de hoy bajo el mismo lock que las reservas de clientes. |
+
+### walkInSlot
 
 ```ts
-export async function assertTeamCapacity(
-  appointment: Appointment,
-  capacity: number,
+export async function walkInSlot(
+  duration: number,
+  settings: Settings,
+  vehicleId: string | null,
   connection: Executor,
 );
 ```
 
-- @param appointment Turno bloqueado por el llamador bajo el lock común de agenda.
-- @param capacity Cantidad de autos que el negocio admite simultáneamente.
-- @param connection Transacción que serializa reservas y cambios de estado.
-- @returns Promesa vacía si la capacidad continúa disponible.
-- @throws AppError Si reactivar un turno excedería la capacidad o duplicaría el vehículo.
+- @param duration Minutos completos de los servicios.
+- @param settings Configuración vigente bloqueada por la transacción.
+- @param vehicleId Identidad de un auto registrado, opcional.
+- @param connection Transacción del ingreso.
+- @returns Inicio y fin UTC SQL y límites del día para comprobar duplicados.
 
-## src/modules/appointments/transitions.ts
-
-Autoriza el cambio genérico; finalizar y revisar tienen sus propios servicios y controles.
-
-[Abrir fuente](../src/modules/appointments/transitions.ts)
-
-| Exportación      | Responsabilidad                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| assertTransition | Autoriza el cambio genérico; finalizar y revisar tienen sus propios servicios y controles. |
-
-### assertTransition
-
-```ts
-export function assertTransition(from: AppointmentStatus, to: AppointmentStatus, role: Role);
-```
-
-- @param from Estado persistido del turno que ya debe estar bloqueado por el servicio.
-- @param to Estado solicitado; repetir el estado actual también se rechaza.
-- @param role Rol vigente: el empleado solo inicia; el cliente cancela; Administración confirma pendientes o cancela.
-- @returns No devuelve valor; continuar significa que esta transición está permitida para el rol.
-- @throws ConflictError Si la combinación de estado de origen, destino y rol no está habilitada.
-
-## src/modules/appointments/vehicleDetail.service.ts
-
-El titular agrega observaciones al turno confirmado, sin cambiar lo contratado.
-
-[Abrir fuente](../src/modules/appointments/vehicleDetail.service.ts)
-
-| Exportación       | Responsabilidad                                                                 |
-| ----------------- | ------------------------------------------------------------------------------- |
-| saveVehicleDetail | El titular agrega observaciones al turno confirmado, sin cambiar lo contratado. |
-
-### saveVehicleDetail
-
-```ts
-export async function saveVehicleDetail(actor: Actor, id: string, description: string);
-```
-
-- @param actor - Titular autenticado; id y description identifican la descripción del turno.
-- @param id - Turno cuya titularidad se comprueba antes de guardar.
-- @param description - Descripción validada del vehículo para esta visita; queda ligada al turno.
-- @returns Confirmación del guardado.
-
-## src/modules/appointments/walkIn.repository.ts
+## src/modules/appointments/ingresoSinTurno.repositorio.ts
 
 Busca un reintento para no duplicar un ingreso al reenviar la solicitud.
 
-[Abrir fuente](../src/modules/appointments/walkIn.repository.ts)
+[Abrir fuente](../src/modules/appointments/ingresoSinTurno.repositorio.ts)
 
 | Exportación       | Responsabilidad                                                                  |
 | ----------------- | -------------------------------------------------------------------------------- |
@@ -1552,11 +936,11 @@ export async function saveArrival(
 - @param connection Transacción de la reserva.
 - @returns Promesa resuelta al guardar todos los datos.
 
-## src/modules/appointments/walkIn.routes.ts
+## src/modules/appointments/ingresoSinTurno.rutas.ts
 
 Monta el alta presencial antes de las rutas con parámetro id.
 
-[Abrir fuente](../src/modules/appointments/walkIn.routes.ts)
+[Abrir fuente](../src/modules/appointments/ingresoSinTurno.rutas.ts)
 
 | Exportación       | Responsabilidad                                               |
 | ----------------- | ------------------------------------------------------------- |
@@ -1571,21 +955,11 @@ export function mountWalkInRoutes(router: Router);
 - @param router Router de turnos ya autenticado.
 - @returns void.
 
-## src/modules/appointments/walkIn.schema.ts
-
-Alta presencial mínima; el servidor decide horario, importes y responsable.
-
-[Abrir fuente](../src/modules/appointments/walkIn.schema.ts)
-
-| Exportación  | Responsabilidad                                                             |
-| ------------ | --------------------------------------------------------------------------- |
-| walkInSchema | Alta presencial mínima; el servidor decide horario, importes y responsable. |
-
-## src/modules/appointments/walkIn.service.ts
+## src/modules/appointments/ingresoSinTurno.servicio.ts
 
 Registra llegada, contrato y observaciones atómicamente; nunca crea cuentas ficticias.
 
-[Abrir fuente](../src/modules/appointments/walkIn.service.ts)
+[Abrir fuente](../src/modules/appointments/ingresoSinTurno.servicio.ts)
 
 | Exportación  | Responsabilidad                                                                        |
 | ------------ | -------------------------------------------------------------------------------------- |
@@ -1601,38 +975,49 @@ export function createWalkIn(actor: Actor, input: z.infer<typeof walkInSchema>);
 - @param input Datos mínimos del ingreso presencial.
 - @returns Turno confirmado, o el mismo turno ante un reintento de su UUID.
 
-## src/modules/appointments/walkIn.slot.ts
+## src/modules/appointments/inicioLimpiar.servicio.ts
 
-Elige la primera ventana de hoy bajo el mismo lock que las reservas de clientes.
+Oculta las visitas del inicio propio; no cancela ni elimina reservas o cobros.
 
-[Abrir fuente](../src/modules/appointments/walkIn.slot.ts)
+[Abrir fuente](../src/modules/appointments/inicioLimpiar.servicio.ts)
 
-| Exportación | Responsabilidad                                                                  |
-| ----------- | -------------------------------------------------------------------------------- |
-| walkInSlot  | Elige la primera ventana de hoy bajo el mismo lock que las reservas de clientes. |
+| Exportación     | Responsabilidad                                                                |
+| --------------- | ------------------------------------------------------------------------------ |
+| clearClientHome | Oculta las visitas del inicio propio; no cancela ni elimina reservas o cobros. |
 
-### walkInSlot
+### clearClientHome
 
 ```ts
-export async function walkInSlot(
-  duration: number,
-  settings: Settings,
-  vehicleId: string | null,
-  connection: Executor,
-);
+export function clearClientHome(actor: Actor);
 ```
 
-- @param duration Minutos completos de los servicios.
-- @param settings Configuración vigente bloqueada por la transacción.
-- @param vehicleId Identidad de un auto registrado, opcional.
-- @param connection Transacción del ingreso.
-- @returns Inicio y fin UTC SQL y límites del día para comprobar duplicados.
+- @param actor Cliente autenticado, nunca elegido en el cuerpo de la petición.
+- @returns Cantidad ocultada; repetir la acción no modifica el historial.
 
-## src/modules/appointments/wash.repository.ts
+## src/modules/appointments/intervalos.ts
+
+Convierte filas SQL UTC al formato único del cálculo de capacidad.
+
+[Abrir fuente](../src/modules/appointments/intervalos.ts)
+
+| Exportación      | Responsabilidad                                                    |
+| ---------------- | ------------------------------------------------------------------ |
+| bookingIntervals | Convierte filas SQL UTC al formato único del cálculo de capacidad. |
+
+### bookingIntervals
+
+```ts
+export function bookingIntervals(bookings: BookingIntervalRow[]): Interval[];
+```
+
+- @param bookings - Reservas existentes que participan en el cálculo de ocupación.
+- @returns `Interval[]`.
+
+## src/modules/appointments/lavado.repositorio.ts
 
 El parte guarda el responsable real, su declaración y la decisión administrativa.
 
-[Abrir fuente](../src/modules/appointments/wash.repository.ts)
+[Abrir fuente](../src/modules/appointments/lavado.repositorio.ts)
 
 | Exportación           | Responsabilidad                                                                      |
 | --------------------- | ------------------------------------------------------------------------------------ |
@@ -1698,17 +1083,17 @@ export function markEmployeeCompleted(id: number, executor: Executor);
 - @param executor Conexión que conserva los bloqueos de agenda y turno.
 - @returns Resultado SQL; la escritura se confirma junto al cambio de estado del turno.
 
-## src/modules/appointments/wash.service.ts
+## src/modules/appointments/lavado.servicio.ts
 
-Flujo de revisión conservado para compatibilidad; el cierre actual del empleado usa paidFinish.service.
+Flujo de revisión conservado para compatibilidad; el cierre actual del empleado usa finalizacionPagada.servicio.
 
-[Abrir fuente](../src/modules/appointments/wash.service.ts)
+[Abrir fuente](../src/modules/appointments/lavado.servicio.ts)
 
-| Exportación       | Responsabilidad                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------- |
-| sendWashForReview | Flujo de revisión conservado para compatibilidad; el cierre actual del empleado usa paidFinish.service. |
-| reviewWash        | Valida el parte exacto inspeccionado; una revisión desactualizada no decide un parte nuevo.             |
-| presentWash       | El cliente ve el parte aprobado; el equipo también ve envíos y correcciones internas.                   |
+| Exportación       | Responsabilidad                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| sendWashForReview | Flujo de revisión conservado para compatibilidad; el cierre actual del empleado usa finalizacionPagada.servicio. |
+| reviewWash        | Valida el parte exacto inspeccionado; una revisión desactualizada no decide un parte nuevo.                      |
+| presentWash       | El cliente ve el parte aprobado; el equipo también ve envíos y correcciones internas.                            |
 
 ### sendWashForReview
 
@@ -1742,11 +1127,106 @@ export async function presentWash(actor: Actor, id: string);
 - @param id - Turno previamente autorizado por el servicio que llama a este presentador.
 - @returns Parte proyectado o null cuando aún no es visible.
 
-## src/modules/appointments/work.routes.ts
+## src/modules/appointments/observaciones.repositorio.ts
+
+Lee notas atribuidas a su autor, después de autorizar el turno en service.
+
+[Abrir fuente](../src/modules/appointments/observaciones.repositorio.ts)
+
+| Exportación | Responsabilidad                                                            |
+| ----------- | -------------------------------------------------------------------------- |
+| readNotes   | Lee notas atribuidas a su autor, después de autorizar el turno en service. |
+| insertNote  | Persiste una observación; el autor proviene de la sesión autenticada.      |
+
+### readNotes
+
+```ts
+export function readNotes(id: string);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @returns `Promise<import("mysql2").RowDataPacket[]>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### insertNote
+
+```ts
+export function insertNote(id: string, authorId: string, body: string);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param authorId - Identificador del autor conservado en el historial.
+- @param body - Carga validada de la operación de escritura.
+- @returns `Promise<import("mysql2").ResultSetHeader>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+## src/modules/appointments/reserva.servicio.ts
+
+Reserva y guarda el contrato histórico bajo el bloqueo compartido de agenda.
+
+[Abrir fuente](../src/modules/appointments/reserva.servicio.ts)
+
+| Exportación       | Responsabilidad                                                              |
+| ----------------- | ---------------------------------------------------------------------------- |
+| createAppointment | Reserva y guarda el contrato histórico bajo el bloqueo compartido de agenda. |
+
+### createAppointment
+
+```ts
+export async function createAppointment(actor: Actor, input: BookingInput);
+```
+
+- @param actor - Cuenta autenticada; un cliente solo puede reservar para sí mismo.
+- @param input - Categoría o vehículo, servicios y hora; vehículo opcional hasta después de confirmar.
+- @returns Turno confirmado automáticamente para la agenda compartida con precios y duraciones recalculados por el servidor.
+- @throws AppError Si falta configuración, el titular no corresponde o el horario se ocupó.
+- @remarks El lock de settings serializa reservas, asignaciones y cambios de configuración.
+
+## src/modules/appointments/responsabilidad.repositorio.ts
+
+Asigna un empleado activo y libre, dando prioridad a quien lleva más tiempo sin asignación.
+
+[Abrir fuente](../src/modules/appointments/responsabilidad.repositorio.ts)
+
+| Exportación             | Responsabilidad                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| assignAvailableEmployee | Asigna un empleado activo y libre, dando prioridad a quien lleva más tiempo sin asignación. |
+
+### assignAvailableEmployee
+
+```ts
+export async function assignAvailableEmployee(
+  id: string,
+  startsAt: string,
+  endsAt: string,
+  connection: Executor,
+);
+```
+
+- @param id - Turno confirmado al que se intenta asignar un responsable.
+- @param startsAt - Inicio del contrato, en UTC y formato SQL.
+- @param endsAt - Fin exclusivo del contrato, en UTC y formato SQL.
+- @param connection - Conexión de la reserva que ya mantiene el bloqueo común de agenda.
+- @returns Promesa sin valor; si nadie está libre el turno sigue confirmado y visible en la agenda compartida.
+
+## src/modules/appointments/trabajo.esquema.ts
+
+Datos adicionales del auto ingresados después de confirmar.
+
+[Abrir fuente](../src/modules/appointments/trabajo.esquema.ts)
+
+| Exportación         | Responsabilidad                                                                   |
+| ------------------- | --------------------------------------------------------------------------------- |
+| vehicleDetailSchema | Datos adicionales del auto ingresados después de confirmar.                       |
+| washSchema          | Descripción obligatoria del trabajo realizado.                                    |
+| attachVehicleSchema | Identidad existente o nuevo vehículo sin tipo ni dueño editable desde la reserva. |
+| reviewSchema        | Una devolución requiere instrucciones para el empleado.                           |
+
+## src/modules/appointments/trabajo.rutas.ts
 
 Cambios del auto, envío del responsable y decisión exclusiva de Administración.
 
-[Abrir fuente](../src/modules/appointments/work.routes.ts)
+[Abrir fuente](../src/modules/appointments/trabajo.rutas.ts)
 
 | Exportación     | Responsabilidad                                                                 |
 | --------------- | ------------------------------------------------------------------------------- |
@@ -1761,24 +1241,544 @@ export function mountWorkRoutes(router: Router);
 - @param router - Router de turnos, con autenticación ya instalada.
 - @returns Registra rutas en el router recibido.
 
-## src/modules/appointments/work.schema.ts
+## src/modules/appointments/transiciones.ts
 
-Datos adicionales del auto ingresados después de confirmar.
+Autoriza el cambio genérico; finalizar y revisar tienen sus propios servicios y controles.
 
-[Abrir fuente](../src/modules/appointments/work.schema.ts)
+[Abrir fuente](../src/modules/appointments/transiciones.ts)
 
-| Exportación         | Responsabilidad                                                                   |
-| ------------------- | --------------------------------------------------------------------------------- |
-| vehicleDetailSchema | Datos adicionales del auto ingresados después de confirmar.                       |
-| washSchema          | Descripción obligatoria del trabajo realizado.                                    |
-| attachVehicleSchema | Identidad existente o nuevo vehículo sin tipo ni dueño editable desde la reserva. |
-| reviewSchema        | Una devolución requiere instrucciones para el empleado.                           |
+| Exportación      | Responsabilidad                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| assertTransition | Autoriza el cambio genérico; finalizar y revisar tienen sus propios servicios y controles. |
 
-## src/modules/attendance/attendance.repository.ts
+### assertTransition
+
+```ts
+export function assertTransition(from: AppointmentStatus, to: AppointmentStatus, role: Role);
+```
+
+- @param from Estado persistido del turno que ya debe estar bloqueado por el servicio.
+- @param to Estado solicitado; repetir el estado actual también se rechaza.
+- @param role Rol vigente: el empleado solo inicia; el cliente cancela; Administración confirma pendientes o cancela.
+- @returns No devuelve valor; continuar significa que esta transición está permitida para el rol.
+- @throws ConflictError Si la combinación de estado de origen, destino y rol no está habilitada.
+
+## src/modules/appointments/turnos.acceso.ts
+
+Oculta turnos de otros clientes; el equipo comparte la agenda operativa.
+
+[Abrir fuente](../src/modules/appointments/turnos.acceso.ts)
+
+| Exportación             | Responsabilidad                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| assertAppointmentAccess | Oculta turnos de otros clientes; el equipo comparte la agenda operativa.                |
+| presentAppointment      | Proyecta el turno por actor sin serializar la fila interna completa.                    |
+| canReassign             | Un turno en proceso puede recuperarse si el responsable anterior ya no está habilitado. |
+
+### assertAppointmentAccess
+
+```ts
+export function assertAppointmentAccess(
+  actor: Actor,
+  appointment: Appointment | undefined,
+): asserts appointment is Appointment;
+```
+
+- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
+- @param appointment - Turno autorizado que conserva datos históricos del contrato.
+- @returns No devuelve datos; al terminar estrecha el tipo y garantiza que el actor puede acceder al turno.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+
+### presentAppointment
+
+```ts
+export function presentAppointment(v: Appointment, actor: Actor);
+```
+
+- @param v Turno interno con claves de cuenta e importes históricos.
+- @param actor Identidad vigente que determina los campos autorizados.
+- @returns Datos operativos; el empleado recibe importes solo con canRecordPayments.
+
+### canReassign
+
+```ts
+export function canReassign(v: Appointment);
+```
+
+- @param v - Turno y disponibilidad vigente del responsable.
+- @returns Si Administración puede elegir otro responsable.
+
+## src/modules/appointments/turnos.controlador.ts
+
+Lista por rol y filtros.
+
+[Abrir fuente](../src/modules/appointments/turnos.controlador.ts)
+
+| Exportación | Responsabilidad                        |
+| ----------- | -------------------------------------- |
+| list        | Lista por rol y filtros.               |
+| get         | Detalle autorizado.                    |
+| slots       | Cotización/horarios.                   |
+| create      | Alta de turno.                         |
+| status      | Cambio de estado por empleado o admin. |
+| cancel      | Cancelación del cliente/admin.         |
+| assign      | Asignación administrativa.             |
+| note        | Observación de trabajo.                |
+| receipt     | Comprobante histórico.                 |
+
+### list
+
+```ts
+export function list(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns Promesa de un objeto con items, total, page, limit.
+
+### get
+
+```ts
+export function get(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns Promesa de un objeto con services, notes, totalCents, paidCents, currencyCode, id, status, startsAt, endsAt, plate.
+
+### slots
+
+```ts
+export function slots(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns `Promise<{ items: import("./turnos.tipos.js").QuoteItem[]; totalCents: number; durationMinutes: number; slots: string[]; currencyCode: string; }>`.
+
+### create
+
+```ts
+export function create(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns Promesa de un objeto con totalCents, paidCents, currencyCode, id, status, startsAt, endsAt, plate, brand, model.
+
+### status
+
+```ts
+export function status(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns `Promise<{ updated: boolean; status: "pending" | "confirmed" | "in_progress" | "completed" | "cancelled"; }>`.
+
+### cancel
+
+```ts
+export function cancel(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns `Promise<{ updated: boolean; status: "pending" | "confirmed" | "in_progress" | "completed" | "cancelled"; }>`.
+
+### assign
+
+```ts
+export function assign(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns `Promise<{ assigned: boolean; }>`.
+
+### note
+
+```ts
+export function note(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns `Promise<{ created: boolean; }>`.
+
+### receipt
+
+```ts
+export function receipt(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns Promesa de un objeto con receiptNumber, issuedAt, fiscalInvoice, services, notes, totalCents, paidCents, currencyCode, id, status.
+
+## src/modules/appointments/turnos.escritura.repositorio.ts
+
+Inserta turno pendiente. El llamador mantiene lock de agenda y snapshot de precios.
+
+[Abrir fuente](../src/modules/appointments/turnos.escritura.repositorio.ts)
+
+| Exportación        | Responsabilidad                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| insertAppointment  | Inserta turno pendiente. El llamador mantiene lock de agenda y snapshot de precios. |
+| insertItems        | Guarda snapshot de cada servicio.                                                   |
+| setStatus          | Cambia estado incrementando versión; las reglas viven en service.                   |
+| setEmployee        | Asignación administrativa.                                                          |
+| recordCancellation | Autor y motivo de cancelación.                                                      |
+
+### insertAppointment
+
+```ts
+export async function insertAppointment(
+  v: {
+    clientId: string | null;
+    vehicleId: string | null;
+    vehicleTypeId: string;
+    startsAt: string;
+    endsAt: string;
+    createdById: string;
+    currencyCode: string;
+  },
+  executor: Executor,
+);
+```
+
+- @param v - Datos tipados del elemento o formulario que se transforma.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @returns `Promise<string>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### insertItems
+
+```ts
+export async function insertItems(id: string, items: QuoteItem[], executor: Executor);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param items - Renglones tipados que conservan precio, nombre y duración del contrato.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @returns `Promise<void>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### setStatus
+
+```ts
+export async function setStatus(
+  id: string,
+  status: AppointmentStatus,
+  actorId: string,
+  executor: Executor,
+);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param status - Estado solicitado; el servicio comprueba si la transición está permitida.
+- @param actorId - Usuario autenticado que realizó el cambio para el historial de auditoría.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @returns `Promise<void>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### setEmployee
+
+```ts
+export function setEmployee(id: string, employeeId: string, executor: Executor);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param employeeId - Empleado activo que se asigna o consulta.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @returns `Promise<import("mysql2/promise").ResultSetHeader>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### recordCancellation
+
+```ts
+export function recordCancellation(
+  id: string,
+  actorId: string,
+  reason: string,
+  executor: Executor,
+);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param actorId - Usuario autenticado que realizó el cambio para el historial de auditoría.
+- @param reason - Motivo de cancelación conservado en el historial.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @returns `Promise<import("mysql2/promise").ResultSetHeader>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+## src/modules/appointments/turnos.esquema.ts
+
+Valores únicos y acotados evitan consultas y totales ambiguos.
+
+[Abrir fuente](../src/modules/appointments/turnos.esquema.ts)
+
+| Exportación            | Responsabilidad                                                       |
+| ---------------------- | --------------------------------------------------------------------- |
+| serviceIdsSchema       | Valores únicos y acotados evitan consultas y totales ambiguos.        |
+| appointmentSchema      | Alta de reserva: fechas ISO con offset, convertidas a UTC.            |
+| appointmentQuerySchema | Búsqueda y filtros; servicio limita visibilidad según rol.            |
+| availabilitySchema     | Selección de disponibilidad sin crear reservas.                       |
+| statusSchema           | Estados admitidos; la transición se decide exclusivamente en service. |
+| assignmentSchema       | Solo un administrador puede elegir empleado.                          |
+| cancelSchema           | Cancelación con un motivo obligatorio que el titular puede consultar. |
+| noteSchema             | Observación atribuida al actor, no a un autor elegido en el body.     |
+
+## src/modules/appointments/turnos.filtros.repositorio.ts
+
+Construye únicamente predicados cerrados; los datos siempre viajan como parámetros.
+
+[Abrir fuente](../src/modules/appointments/turnos.filtros.repositorio.ts)
+
+| Exportación       | Responsabilidad                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| appointmentFilter | Construye únicamente predicados cerrados; los datos siempre viajan como parámetros. |
+
+### appointmentFilter
+
+```ts
+export function appointmentFilter(actor: Actor, input: Filters, timeZone: string);
+```
+
+- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
+- @param input - Entrada validada por el esquema del caso de uso.
+- @param timeZone - Zona IANA usada para convertir el calendario local a UTC.
+- @returns `{ where: string; values: unknown[]; }`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+## src/modules/appointments/turnos.repositorio.ts
+
+Busca un turno sin revelar datos fuera del servicio autorizado.
+
+[Abrir fuente](../src/modules/appointments/turnos.repositorio.ts)
+
+| Exportación        | Responsabilidad                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| findAppointment    | Busca un turno sin revelar datos fuera del servicio autorizado.                                                  |
+| listAppointments   | Lista mediante condiciones SQL construidas exclusivamente en el repositorio de filtros, nunca desde input libre. |
+| quoteServices      | Obtiene precios activos para todos los servicios de una cotización.                                              |
+| overlapping        | Intervalos que intersectan una ventana. Reservas canceladas no ocupan capacidad.                                 |
+| insertAppointment  | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
+| insertItems        | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
+| recordCancellation | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
+| setEmployee        | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
+| setStatus          | Contrato de tipos o reexportación; consultar la fuente enlazada.                                                 |
+| readItems          | Lee servicios históricos.                                                                                        |
+
+### findAppointment
+
+```ts
+export async function findAppointment(id: string, executor?: Executor, lock = false);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @param lock - Si es verdadero, bloquea la fila hasta el final de la transacción.
+- @returns `Promise<Appointment | undefined>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### listAppointments
+
+```ts
+export async function listAppointments(
+  filter: string,
+  values: unknown[],
+  page: number,
+  limit: number,
+  order: 'ASC' | 'DESC' | 'NEWEST' = 'DESC',
+);
+```
+
+- @param filter - Predicados cerrados construidos por el repositorio de filtros.
+- @param values - Valores del formulario o parámetros que se serializan para la operación.
+- @param page - Número de página desde uno.
+- @param limit - Cantidad máxima de filas permitida por el esquema de paginación.
+- @param order - Orden permitido ASC o DESC; nunca se acepta SQL libre.
+- @returns `Promise<{ items: Appointment[]; total: number; page: number; limit: number; }>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### quoteServices
+
+```ts
+export function quoteServices(ids: string[], typeId: string, executor?: Executor);
+```
+
+- @param ids - Identificadores de servicios seleccionados, únicos y validados.
+- @param typeId - Tipo de vehículo para resolver su tarifa vigente.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @returns `Promise<QuoteItem[]>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### overlapping
+
+```ts
+export function overlapping(
+  start: string,
+  end: string,
+  excludeId: string | undefined,
+  executor?: Executor,
+);
+```
+
+- @param start - Inicio UTC en formato SQL; extremo incluido.
+- @param end - Fin UTC en formato SQL; extremo excluido.
+- @param excludeId - Turno que debe excluirse al comprobar una reasignación o cambio de estado.
+- @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
+- @returns `Promise<BookingIntervalRow[]>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+### readItems
+
+```ts
+export function readItems(id: string);
+```
+
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @returns `Promise<RowDataPacket[]>`.
+- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+## src/modules/appointments/turnos.rutas.ts
+
+Turnos con controles adicionales de propiedad/asignación dentro de cada servicio.
+
+[Abrir fuente](../src/modules/appointments/turnos.rutas.ts)
+
+| Exportación              | Responsabilidad                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| createAppointmentsRoutes | Turnos con controles adicionales de propiedad/asignación dentro de cada servicio. |
+| createAvailabilityRoutes | Disponibilidad usa el mismo cálculo que la creación transaccional.                |
+
+### createAppointmentsRoutes
+
+```ts
+export function createAppointmentsRoutes();
+```
+
+- @returns `import("express-serve-static-core").Router`.
+
+### createAvailabilityRoutes
+
+```ts
+export function createAvailabilityRoutes();
+```
+
+- @returns `import("express-serve-static-core").Router`.
+
+## src/modules/appointments/turnos.servicio.ts
+
+Lista turnos propios para clientes y agenda compartida para el equipo y admite filtros administrativos sin ampliar acceso.
+
+[Abrir fuente](../src/modules/appointments/turnos.servicio.ts)
+
+| Exportación      | Responsabilidad                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| listAppointments | Lista turnos propios para clientes y agenda compartida para el equipo y admite filtros administrativos sin ampliar acceso. |
+| getAppointment   | Detalle autorizado con servicios/observaciones; empleado recibe solo datos operativos.                                     |
+| addNote          | Registra observación por el equipo o administrador, con autor autenticado.                                                 |
+| receipt          | Comprobante de trabajo finalizado, visible al dueño y admin. No equivale a una factura fiscal.                             |
+
+### listAppointments
+
+```ts
+export async function listAppointments(
+  actor: Actor,
+  input: z.infer<typeof appointmentQuerySchema>,
+);
+```
+
+- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
+- @param input - Entrada validada por el esquema del caso de uso.
+- @returns Promesa de un objeto con items, total, page, limit.
+
+### getAppointment
+
+```ts
+export async function getAppointment(actor: Actor, id: string);
+```
+
+- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @returns Promesa de un objeto con services, notes, totalCents, paidCents, currencyCode, id, status, startsAt, endsAt, plate.
+
+### addNote
+
+```ts
+export async function addNote(actor: Actor, id: string, body: string);
+```
+
+- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @param body - Carga validada de la operación de escritura.
+- @returns `Promise<{ created: boolean; }>`.
+
+### receipt
+
+```ts
+export async function receipt(actor: Actor, id: string);
+```
+
+- @param actor - Actor autenticado por el middleware; determina rol y propiedad.
+- @param id - Identificador del recurso dentro del proyecto actual.
+- @returns Promesa de un objeto con receiptNumber, issuedAt, fiscalInvoice, services, notes, totalCents, paidCents, currencyCode, id, status.
+- @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+
+## src/modules/appointments/turnos.tipos.ts
+
+Flujo compartido por rutas y reglas del módulo.
+
+[Abrir fuente](../src/modules/appointments/turnos.tipos.ts)
+
+| Exportación        | Responsabilidad                                                        |
+| ------------------ | ---------------------------------------------------------------------- |
+| AppointmentStatus  | Flujo compartido por rutas y reglas del módulo.                        |
+| Appointment        | Reserva proyectada según el contrato REST.                             |
+| QuoteItem          | Renglón contratado y precio vigente para el tipo elegido.              |
+| Interval           | Intervalo ocupado, con extremos UTC en milisegundos para cálculo puro. |
+| BookingIntervalRow | Fila mínima usada para calcular ocupación sin cargar datos personales. |
+
+## src/modules/appointments/vehiculoDetalle.servicio.ts
+
+El titular agrega observaciones al turno confirmado, sin cambiar lo contratado.
+
+[Abrir fuente](../src/modules/appointments/vehiculoDetalle.servicio.ts)
+
+| Exportación       | Responsabilidad                                                                 |
+| ----------------- | ------------------------------------------------------------------------------- |
+| saveVehicleDetail | El titular agrega observaciones al turno confirmado, sin cambiar lo contratado. |
+
+### saveVehicleDetail
+
+```ts
+export async function saveVehicleDetail(actor: Actor, id: string, description: string);
+```
+
+- @param actor - Titular autenticado; id y description identifican la descripción del turno.
+- @param id - Turno cuya titularidad se comprueba antes de guardar.
+- @param description - Descripción validada del vehículo para esta visita; queda ligada al turno.
+- @returns Confirmación del guardado.
+
+## src/modules/appointments/vincularVehiculo.servicio.ts
+
+Vincula un vehículo a un turno ya confirmado bajo el mismo bloqueo que usa la agenda.
+
+[Abrir fuente](../src/modules/appointments/vincularVehiculo.servicio.ts)
+
+| Exportación   | Responsabilidad                                                                       |
+| ------------- | ------------------------------------------------------------------------------------- |
+| attachVehicle | Vincula un vehículo a un turno ya confirmado bajo el mismo bloqueo que usa la agenda. |
+
+### attachVehicle
+
+```ts
+export function attachVehicle(actor: Actor, id: string, input: Attachment);
+```
+
+- @param actor Cliente titular autenticado; Administración y empleados solo consultan los datos.
+- @param id Identificador del turno.
+- @param input Identificador de un vehículo propio o sus datos para crearlo.
+- @returns Identificador vinculado, incluso ante un reintento del mismo formulario.
+
+## src/modules/attendance/asistencia.repositorio.ts
 
 Muestra el plantel activo para el día actual e incluye fichajes históricos aunque cambie el plantel.
 
-[Abrir fuente](../src/modules/attendance/attendance.repository.ts)
+[Abrir fuente](../src/modules/attendance/asistencia.repositorio.ts)
 
 | Exportación    | Responsabilidad                                                                                      |
 | -------------- | ---------------------------------------------------------------------------------------------------- |
@@ -1812,11 +1812,11 @@ export function insertArrival(
 - @param executor - Conexión de la transacción; el primer fichaje del día prevalece.
 - @returns Resultado SQL del fichaje.
 
-## src/modules/attendance/attendance.routes.ts
+## src/modules/attendance/asistencia.rutas.ts
 
 Solamente Administración puede leer y registrar la asistencia del equipo.
 
-[Abrir fuente](../src/modules/attendance/attendance.routes.ts)
+[Abrir fuente](../src/modules/attendance/asistencia.rutas.ts)
 
 | Exportación            | Responsabilidad                                                           |
 | ---------------------- | ------------------------------------------------------------------------- |
@@ -1830,11 +1830,11 @@ export function createAttendanceRoutes();
 
 - @returns Router protegido de fichajes.
 
-## src/modules/attendance/attendance.service.ts
+## src/modules/attendance/asistencia.servicio.ts
 
 Consulta fichajes por fecha argentina, con un registro como máximo por persona y día.
 
-[Abrir fuente](../src/modules/attendance/attendance.service.ts)
+[Abrir fuente](../src/modules/attendance/asistencia.servicio.ts)
 
 | Exportación   | Responsabilidad                                                                                |
 | ------------- | ---------------------------------------------------------------------------------------------- |
@@ -1861,11 +1861,11 @@ export function recordArrival(admin: Actor, employeeId: string, expectedDate: st
 - @param expectedDate - Día mostrado por la pantalla; debe coincidir con hoy según el servidor.
 - @returns Confirmación del registro y fecha.
 
-## src/modules/attendance/attendance.window.ts
+## src/modules/attendance/asistencia.ventana.ts
 
 Determina si el reloj oficial permite fichar hoy, sin aceptar horas del navegador.
 
-[Abrir fuente](../src/modules/attendance/attendance.window.ts)
+[Abrir fuente](../src/modules/attendance/asistencia.ventana.ts)
 
 | Exportación      | Responsabilidad                                                                    |
 | ---------------- | ---------------------------------------------------------------------------------- |
@@ -1881,11 +1881,11 @@ export function attendanceWindow(settings: Settings, hours: BusinessHour[]);
 - @param hours Días laborales y horas locales vigentes.
 - @returns Fecha oficial, permiso y explicación para la pantalla administrativa.
 
-## src/modules/auth/auth.controller.ts
+## src/modules/auth/autenticacion.controlador.ts
 
 Registra cuenta pública sin permisos elegibles.
 
-[Abrir fuente](../src/modules/auth/auth.controller.ts)
+[Abrir fuente](../src/modules/auth/autenticacion.controlador.ts)
 
 | Exportación | Responsabilidad                                 |
 | ----------- | ----------------------------------------------- |
@@ -1901,7 +1901,7 @@ export function register(request: Request);
 ```
 
 - @param request - Petición HTTP de Express; su entrada se valida antes de ejecutar el caso de uso.
-- @returns `Promise<{ user: import("../../types/domain.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
+- @returns `Promise<{ user: import("../../types/dominio.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
 
 ### login
 
@@ -1910,7 +1910,7 @@ export function login(request: Request);
 ```
 
 - @param request - Petición HTTP de Express; su entrada se valida antes de ejecutar el caso de uso.
-- @returns `Promise<{ user: import("../../types/domain.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
+- @returns `Promise<{ user: import("../../types/dominio.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
 
 ### refresh
 
@@ -1919,7 +1919,7 @@ export function refresh(request: Request);
 ```
 
 - @param request - Petición HTTP de Express; su entrada se valida antes de ejecutar el caso de uso.
-- @returns `Promise<{ user: import("../../types/domain.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
+- @returns `Promise<{ user: import("../../types/dominio.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
 
 ### logout
 
@@ -1930,11 +1930,23 @@ export function logout(request: Request);
 - @param request - Petición HTTP de Express; su entrada se valida antes de ejecutar el caso de uso.
 - @returns `Promise<{ loggedOut: boolean; }>`.
 
-## src/modules/auth/auth.routes.ts
+## src/modules/auth/autenticacion.esquema.ts
+
+Registro público estricto: rol y habilitación de cobros no son aceptados.
+
+[Abrir fuente](../src/modules/auth/autenticacion.esquema.ts)
+
+| Exportación    | Responsabilidad                                                           |
+| -------------- | ------------------------------------------------------------------------- |
+| registerSchema | Registro público estricto: rol y habilitación de cobros no son aceptados. |
+| loginSchema    | Login tradicional.                                                        |
+| refreshSchema  | Refresh opaco de 32 bytes, no JWT externo.                                |
+
+## src/modules/auth/autenticacion.rutas.ts
 
 Rutas públicas de autenticación con límite por origen; sin estado de negocio en routes.
 
-[Abrir fuente](../src/modules/auth/auth.routes.ts)
+[Abrir fuente](../src/modules/auth/autenticacion.rutas.ts)
 
 | Exportación      | Responsabilidad                                                                         |
 | ---------------- | --------------------------------------------------------------------------------------- |
@@ -1948,23 +1960,11 @@ export function createAuthRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/auth/auth.schema.ts
-
-Registro público estricto: rol y habilitación de cobros no son aceptados.
-
-[Abrir fuente](../src/modules/auth/auth.schema.ts)
-
-| Exportación    | Responsabilidad                                                           |
-| -------------- | ------------------------------------------------------------------------- |
-| registerSchema | Registro público estricto: rol y habilitación de cobros no son aceptados. |
-| loginSchema    | Login tradicional.                                                        |
-| refreshSchema  | Refresh opaco de 32 bytes, no JWT externo.                                |
-
-## src/modules/auth/auth.service.ts
+## src/modules/auth/autenticacion.servicio.ts
 
 Crea una cuenta Cliente y su sesión; el rol nunca se toma de la solicitud.
 
-[Abrir fuente](../src/modules/auth/auth.service.ts)
+[Abrir fuente](../src/modules/auth/autenticacion.servicio.ts)
 
 | Exportación | Responsabilidad                                                               |
 | ----------- | ----------------------------------------------------------------------------- |
@@ -1991,11 +1991,11 @@ export async function login(input: z.infer<typeof loginSchema>);
 - @returns Perfil público y sesión con access/refresh; conserva el rol vigente de la cuenta.
 - @throws AppError INVALID_CREDENTIALS para cuenta desconocida, social sin contraseña, inactiva o contraseña incorrecta.
 
-## src/modules/auth/auth.types.ts
+## src/modules/auth/autenticacion.tipos.ts
 
 Devuelve solo el contrato de sesión; el ID interno de rotación no se publica.
 
-[Abrir fuente](../src/modules/auth/auth.types.ts)
+[Abrir fuente](../src/modules/auth/autenticacion.tipos.ts)
 
 | Exportación    | Responsabilidad                                                               |
 | -------------- | ----------------------------------------------------------------------------- |
@@ -2008,94 +2008,13 @@ export function presentSession(session: Awaited<ReturnType<typeof createSession>
 ```
 
 - @param session - Sesión del backend en memoria, o null para cerrar el acceso local.
-- @returns `{ user: import("../../types/domain.js").User; accessToken: string; refreshToken: string; expiresIn: number; }`.
+- @returns `{ user: import("../../types/dominio.js").User; accessToken: string; refreshToken: string; expiresIn: number; }`.
 
-## src/modules/auth/oauth.controller.ts
-
-Disponibilidad de botones sociales.
-
-[Abrir fuente](../src/modules/auth/oauth.controller.ts)
-
-| Exportación | Responsabilidad                                                             |
-| ----------- | --------------------------------------------------------------------------- |
-| providers   | Disponibilidad de botones sociales.                                         |
-| authorize   | Inicio OAuth con state/PKCE validado.                                       |
-| start       | Prepara la URL social sin redirigir el navegador hacia un servidor dormido. |
-| callback    | Callback HTTPS validado, después redirección allowlisted al cliente.        |
-| exchange    | Canje final de grant y verifier por sesión propia.                          |
-
-### providers
-
-```ts
-export async function providers();
-```
-
-- @returns `Promise<{ provider: string; enabled: boolean; }[]>`.
-
-### authorize
-
-```ts
-export async function authorize(r: Request, s: Response);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @param s - Respuesta HTTP usada para emitir la redirección del flujo.
-- @returns `Promise<void>`.
-
-### start
-
-```ts
-export async function start(r: Request);
-```
-
-- @param r Petición con state, retorno y desafío PKCE validados.
-- @returns URL HTTPS de un proveedor configurado en el servidor.
-
-### callback
-
-```ts
-export async function callback(r: Request, s: Response);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @param s - Respuesta HTTP usada para emitir la redirección del flujo.
-- @returns `Promise<void>`.
-
-### exchange
-
-```ts
-export function exchange(r: Request);
-```
-
-- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ user: import("../../types/domain.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
-
-## src/modules/auth/oauth.exchange.service.ts
-
-Canjea un grant de un solo uso con PKCE y confirma la vinculación local cuando corresponde.
-
-[Abrir fuente](../src/modules/auth/oauth.exchange.service.ts)
-
-| Exportación | Responsabilidad                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| exchange    | Canjea un grant de un solo uso con PKCE y confirma la vinculación local cuando corresponde. |
-
-### exchange
-
-```ts
-export async function exchange(input: z.infer<typeof oauthExchangeSchema>);
-```
-
-- @param input Código efímero, verifier y contraseña opcional de una cuenta local existente.
-- @returns Sesión propia del backend, conservando usuario y rol al vincular.
-- @throws AppError INVALID_OAUTH_CODE, ACCOUNT_DISABLED, OAUTH_LINK_REQUIRED, INVALID_CREDENTIALS u OAUTH_LINK_LOCKED.
-- @remarks El contador de fallos se confirma antes de emitir el error fuera de la transacción.
-
-## src/modules/auth/oauth.grants.repository.ts
+## src/modules/auth/oauth.autorizacionesTemporales.repositorio.ts
 
 Candidato verificado por el proveedor; aún no vinculado a la cuenta local.
 
-[Abrir fuente](../src/modules/auth/oauth.grants.repository.ts)
+[Abrir fuente](../src/modules/auth/oauth.autorizacionesTemporales.repositorio.ts)
 
 | Exportación  | Responsabilidad                                                                      |
 | ------------ | ------------------------------------------------------------------------------------ |
@@ -2159,11 +2078,104 @@ export function consumeGrant(hash: Buffer, executor: Executor);
 - @returns `Promise<import("mysql2/promise").ResultSetHeader>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/auth/oauth.identity.service.ts
+## src/modules/auth/oauth.canje.servicio.ts
+
+Canjea un grant de un solo uso con PKCE y confirma la vinculación local cuando corresponde.
+
+[Abrir fuente](../src/modules/auth/oauth.canje.servicio.ts)
+
+| Exportación | Responsabilidad                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| exchange    | Canjea un grant de un solo uso con PKCE y confirma la vinculación local cuando corresponde. |
+
+### exchange
+
+```ts
+export async function exchange(input: z.infer<typeof oauthExchangeSchema>);
+```
+
+- @param input Código efímero, verifier y contraseña opcional de una cuenta local existente.
+- @returns Sesión propia del backend, conservando usuario y rol al vincular.
+- @throws AppError INVALID_OAUTH_CODE, ACCOUNT_DISABLED, OAUTH_LINK_REQUIRED, INVALID_CREDENTIALS u OAUTH_LINK_LOCKED.
+- @remarks El contador de fallos se confirma antes de emitir el error fuera de la transacción.
+
+## src/modules/auth/oauth.controlador.ts
+
+Disponibilidad de botones sociales.
+
+[Abrir fuente](../src/modules/auth/oauth.controlador.ts)
+
+| Exportación | Responsabilidad                                                             |
+| ----------- | --------------------------------------------------------------------------- |
+| providers   | Disponibilidad de botones sociales.                                         |
+| authorize   | Inicio OAuth con state/PKCE validado.                                       |
+| start       | Prepara la URL social sin redirigir el navegador hacia un servidor dormido. |
+| callback    | Callback HTTPS validado, después redirección allowlisted al cliente.        |
+| exchange    | Canje final de grant y verifier por sesión propia.                          |
+
+### providers
+
+```ts
+export async function providers();
+```
+
+- @returns `Promise<{ provider: string; enabled: boolean; }[]>`.
+
+### authorize
+
+```ts
+export async function authorize(r: Request, s: Response);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @param s - Respuesta HTTP usada para emitir la redirección del flujo.
+- @returns `Promise<void>`.
+
+### start
+
+```ts
+export async function start(r: Request);
+```
+
+- @param r Petición con state, retorno y desafío PKCE validados.
+- @returns URL HTTPS de un proveedor configurado en el servidor.
+
+### callback
+
+```ts
+export async function callback(r: Request, s: Response);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @param s - Respuesta HTTP usada para emitir la redirección del flujo.
+- @returns `Promise<void>`.
+
+### exchange
+
+```ts
+export function exchange(r: Request);
+```
+
+- @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
+- @returns `Promise<{ user: import("../../types/dominio.js").User; accessToken: string; refreshToken: string; expiresIn: number; }>`.
+
+## src/modules/auth/oauth.esquema.ts
+
+Provider cerrado evita redirecciones y SSRF por URLs recibidas del cliente.
+
+[Abrir fuente](../src/modules/auth/oauth.esquema.ts)
+
+| Exportación         | Responsabilidad                                                                 |
+| ------------------- | ------------------------------------------------------------------------------- |
+| providerSchema      | Provider cerrado evita redirecciones y SSRF por URLs recibidas del cliente.     |
+| authorizeSchema     | Contrato AuthSession: exige PKCE S256, state y redirect allowlisted en service. |
+| oauthExchangeSchema | Código propio canjeable únicamente con el verifier que inició la app.           |
+
+## src/modules/auth/oauth.identidad.servicio.ts
 
 Emite un código de un uso; una cuenta local requiere probar su contraseña antes de vincular.
 
-[Abrir fuente](../src/modules/auth/oauth.identity.service.ts)
+[Abrir fuente](../src/modules/auth/oauth.identidad.servicio.ts)
 
 | Exportación | Responsabilidad                                                                              |
 | ----------- | -------------------------------------------------------------------------------------------- |
@@ -2180,11 +2192,34 @@ export function issueGrant(provider: Provider, profile: SocialIdentity, state: O
 - @param state - Estado del flujo con sus datos y vencimiento.
 - @returns `Promise<string>`.
 
-## src/modules/auth/oauth.repository.ts
+## src/modules/auth/oauth.regreso.ts
+
+Retorna errores públicos únicamente al redirect de un estado ya validado y consumido.
+
+[Abrir fuente](../src/modules/auth/oauth.regreso.ts)
+
+| Exportación      | Responsabilidad                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| oauthErrorReturn | Retorna errores públicos únicamente al redirect de un estado ya validado y consumido. |
+
+### oauthErrorReturn
+
+```ts
+export function oauthErrorReturn(
+  state: OAuthState,
+  error: 'access_denied' | 'provider_unavailable',
+);
+```
+
+- @param state Estado persistido por authorize, nunca datos directos del callback.
+- @param error Código público; no incluye tokens ni detalles del proveedor.
+- @returns URL allowlisted con el state original del cliente.
+
+## src/modules/auth/oauth.repositorio.ts
 
 Persiste estado opaco con vencimiento corto.
 
-[Abrir fuente](../src/modules/auth/oauth.repository.ts)
+[Abrir fuente](../src/modules/auth/oauth.repositorio.ts)
 
 | Exportación | Responsabilidad                                                 |
 | ----------- | --------------------------------------------------------------- |
@@ -2254,34 +2289,11 @@ export function linkSocial(
 - @returns `Promise<import("mysql2/promise").ResultSetHeader>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/auth/oauth.return.ts
-
-Retorna errores públicos únicamente al redirect de un estado ya validado y consumido.
-
-[Abrir fuente](../src/modules/auth/oauth.return.ts)
-
-| Exportación      | Responsabilidad                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| oauthErrorReturn | Retorna errores públicos únicamente al redirect de un estado ya validado y consumido. |
-
-### oauthErrorReturn
-
-```ts
-export function oauthErrorReturn(
-  state: OAuthState,
-  error: 'access_denied' | 'provider_unavailable',
-);
-```
-
-- @param state Estado persistido por authorize, nunca datos directos del callback.
-- @param error Código público; no incluye tokens ni detalles del proveedor.
-- @returns URL allowlisted con el state original del cliente.
-
-## src/modules/auth/oauth.routes.ts
+## src/modules/auth/oauth.rutas.ts
 
 Inicio, retorno y canje de códigos sociales; todos limitados por origen.
 
-[Abrir fuente](../src/modules/auth/oauth.routes.ts)
+[Abrir fuente](../src/modules/auth/oauth.rutas.ts)
 
 | Exportación       | Responsabilidad                                                          |
 | ----------------- | ------------------------------------------------------------------------ |
@@ -2295,23 +2307,11 @@ export function createOAuthRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/auth/oauth.schema.ts
-
-Provider cerrado evita redirecciones y SSRF por URLs recibidas del cliente.
-
-[Abrir fuente](../src/modules/auth/oauth.schema.ts)
-
-| Exportación         | Responsabilidad                                                                 |
-| ------------------- | ------------------------------------------------------------------------------- |
-| providerSchema      | Provider cerrado evita redirecciones y SSRF por URLs recibidas del cliente.     |
-| authorizeSchema     | Contrato AuthSession: exige PKCE S256, state y redirect allowlisted en service. |
-| oauthExchangeSchema | Código propio canjeable únicamente con el verifier que inició la app.           |
-
-## src/modules/auth/oauth.service.ts
+## src/modules/auth/oauth.servicio.ts
 
 Metadatos públicos, solo habilitado/deshabilitado por proveedor.
 
-[Abrir fuente](../src/modules/auth/oauth.service.ts)
+[Abrir fuente](../src/modules/auth/oauth.servicio.ts)
 
 | Exportación   | Responsabilidad                                                                  |
 | ------------- | -------------------------------------------------------------------------------- |
@@ -2353,11 +2353,11 @@ export async function callback(
 - @returns `Promise<string>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/auth/oauth.types.ts
+## src/modules/auth/oauth.tipos.ts
 
 Proveedores OAuth admitidos. URLs nunca se reciben del usuario.
 
-[Abrir fuente](../src/modules/auth/oauth.types.ts)
+[Abrir fuente](../src/modules/auth/oauth.tipos.ts)
 
 | Exportación    | Responsabilidad                                                              |
 | -------------- | ---------------------------------------------------------------------------- |
@@ -2396,11 +2396,11 @@ export function assertGrantChallenge(challenge: string | undefined, verifier: st
 - @returns `void`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/auth/provider.http.ts
+## src/modules/auth/proveedor.http.ts
 
 Consulta HTTP al proveedor con timeout; solo acepta respuesta JSON exitosa.
 
-[Abrir fuente](../src/modules/auth/provider.http.ts)
+[Abrir fuente](../src/modules/auth/proveedor.http.ts)
 
 | Exportación | Responsabilidad                                                             |
 | ----------- | --------------------------------------------------------------------------- |
@@ -2417,11 +2417,11 @@ export async function fetchJson(url: string, init: RequestInit);
 - @returns `Promise<Record<string, unknown>>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/auth/provider.profile.ts
+## src/modules/auth/proveedor.perfil.ts
 
 Selecciona un endpoint cerrado; el cliente no puede introducir URLs de proveedor.
 
-[Abrir fuente](../src/modules/auth/provider.profile.ts)
+[Abrir fuente](../src/modules/auth/proveedor.perfil.ts)
 
 | Exportación     | Responsabilidad                                                                   |
 | --------------- | --------------------------------------------------------------------------------- |
@@ -2437,11 +2437,11 @@ export function providerProfile(provider: Provider, token: string);
 - @param token - Token recibido; se valida o transforma antes de utilizarlo.
 - @returns `Promise<SocialIdentity>`.
 
-## src/modules/auth/provider.service.ts
+## src/modules/auth/proveedor.servicio.ts
 
 Canjea código solo en backend con client secret y PKCE del proveedor cuando es compatible.
 
-[Abrir fuente](../src/modules/auth/provider.service.ts)
+[Abrir fuente](../src/modules/auth/proveedor.servicio.ts)
 
 | Exportación      | Responsabilidad                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------ |
@@ -2456,62 +2456,13 @@ export async function exchangeProvider(provider: Provider, code: string, verifie
 - @param provider - Proveedor permitido: Google, Discord o GitHub.
 - @param code - Código efímero recibido del flujo de autorización.
 - @param verifier - Secreto PKCE generado por el dispositivo que inició el acceso.
-- @returns `Promise<import("./oauth.types.js").SocialIdentity>`.
+- @returns `Promise<import("./oauth.tipos.js").SocialIdentity>`.
 
-## src/modules/auth/recovery.delivery.ts
-
-Procesa un correo pendiente. Los fallos no se exponen al request ni se imprimen.
-
-[Abrir fuente](../src/modules/auth/recovery.delivery.ts)
-
-| Exportación      | Responsabilidad                                                                  |
-| ---------------- | -------------------------------------------------------------------------------- |
-| dispatchRecovery | Procesa un correo pendiente. Los fallos no se exponen al request ni se imprimen. |
-
-### dispatchRecovery
-
-```ts
-export async function dispatchRecovery(send: RecoverySender = sendRecoveryMail);
-```
-
-- @param send - Transporte sustituible únicamente en pruebas del módulo.
-- @returns Verdadero si se reclamó un trabajo, aunque fuera descartado.
-
-## src/modules/auth/recovery.limiter.ts
-
-Límite compartido entre solicitudes y consumo de tokens por dirección de red.
-
-[Abrir fuente](../src/modules/auth/recovery.limiter.ts)
-
-| Exportación     | Responsabilidad                                                               |
-| --------------- | ----------------------------------------------------------------------------- |
-| recoveryLimiter | Límite compartido entre solicitudes y consumo de tokens por dirección de red. |
-
-## src/modules/auth/recovery.mailtrap.ts
-
-Envía exclusivamente a la bandeja Sandbox por HTTPS; no utiliza puertos SMTP.
-
-[Abrir fuente](../src/modules/auth/recovery.mailtrap.ts)
-
-| Exportación      | Responsabilidad                                                               |
-| ---------------- | ----------------------------------------------------------------------------- |
-| sendRecoveryMail | Envía exclusivamente a la bandeja Sandbox por HTTPS; no utiliza puertos SMTP. |
-
-### sendRecoveryMail
-
-```ts
-export async function sendRecoveryMail(email: string, url: string);
-```
-
-- @param email - Destinatario ficticio o real capturado en Sandbox, sin entrega externa.
-- @param url - Enlace fijo del sitio con token en el fragmento.
-- @returns Promesa resuelta solo si Mailtrap acepta el mensaje.
-
-## src/modules/auth/recovery.queue.repository.ts
+## src/modules/auth/recuperacion.cola.repositorio.ts
 
 Cola con límite transaccional de tres solicitudes por correo y hora, exista o no.
 
-[Abrir fuente](../src/modules/auth/recovery.queue.repository.ts)
+[Abrir fuente](../src/modules/auth/recuperacion.cola.repositorio.ts)
 
 | Exportación     | Responsabilidad                                                                    |
 | --------------- | ---------------------------------------------------------------------------------- |
@@ -2546,11 +2497,71 @@ export async function finishDelivery(id: string, success: boolean);
 - @param success - Mailtrap aceptó el mensaje.
 - @returns Promesa de persistencia.
 
-## src/modules/auth/recovery.repository.ts
+## src/modules/auth/recuperacion.entrega.ts
+
+Procesa un correo pendiente. Los fallos no se exponen al request ni se imprimen.
+
+[Abrir fuente](../src/modules/auth/recuperacion.entrega.ts)
+
+| Exportación      | Responsabilidad                                                                  |
+| ---------------- | -------------------------------------------------------------------------------- |
+| dispatchRecovery | Procesa un correo pendiente. Los fallos no se exponen al request ni se imprimen. |
+
+### dispatchRecovery
+
+```ts
+export async function dispatchRecovery(send: RecoverySender = sendRecoveryMail);
+```
+
+- @param send - Transporte sustituible únicamente en pruebas del módulo.
+- @returns Verdadero si se reclamó un trabajo, aunque fuera descartado.
+
+## src/modules/auth/recuperacion.esquema.ts
+
+El retorno lo fija el servidor, jamás se acepta una URL del solicitante.
+
+[Abrir fuente](../src/modules/auth/recuperacion.esquema.ts)
+
+| Exportación          | Responsabilidad                                                          |
+| -------------------- | ------------------------------------------------------------------------ |
+| forgotPasswordSchema | El retorno lo fija el servidor, jamás se acepta una URL del solicitante. |
+| resetPasswordSchema  | Solo el POST consume el token; abrir el enlace no cambia la cuenta.      |
+
+## src/modules/auth/recuperacion.limitador.ts
+
+Límite compartido entre solicitudes y consumo de tokens por dirección de red.
+
+[Abrir fuente](../src/modules/auth/recuperacion.limitador.ts)
+
+| Exportación     | Responsabilidad                                                               |
+| --------------- | ----------------------------------------------------------------------------- |
+| recoveryLimiter | Límite compartido entre solicitudes y consumo de tokens por dirección de red. |
+
+## src/modules/auth/recuperacion.mailtrap.ts
+
+Envía exclusivamente a la bandeja Sandbox por HTTPS; no utiliza puertos SMTP.
+
+[Abrir fuente](../src/modules/auth/recuperacion.mailtrap.ts)
+
+| Exportación      | Responsabilidad                                                               |
+| ---------------- | ----------------------------------------------------------------------------- |
+| sendRecoveryMail | Envía exclusivamente a la bandeja Sandbox por HTTPS; no utiliza puertos SMTP. |
+
+### sendRecoveryMail
+
+```ts
+export async function sendRecoveryMail(email: string, url: string);
+```
+
+- @param email - Destinatario ficticio o real capturado en Sandbox, sin entrega externa.
+- @param url - Enlace fijo del sitio con token en el fragmento.
+- @returns Promesa resuelta solo si Mailtrap acepta el mensaje.
+
+## src/modules/auth/recuperacion.repositorio.ts
 
 Consulta un token por hash; el bloqueo se toma después del usuario para evitar deadlocks.
 
-[Abrir fuente](../src/modules/auth/recovery.repository.ts)
+[Abrir fuente](../src/modules/auth/recuperacion.repositorio.ts)
 
 | Exportación     | Responsabilidad                                                                                 |
 | --------------- | ----------------------------------------------------------------------------------------------- |
@@ -2620,11 +2631,11 @@ export async function discardRecovery(id: string, executor?: Executor);
 - @param executor - Conexión opcional de transacción.
 - @returns Promesa de persistencia.
 
-## src/modules/auth/recovery.routes.ts
+## src/modules/auth/recuperacion.rutas.ts
 
 Recuperación pública con límites por IP y correo y respuestas no almacenables.
 
-[Abrir fuente](../src/modules/auth/recovery.routes.ts)
+[Abrir fuente](../src/modules/auth/recuperacion.rutas.ts)
 
 | Exportación          | Responsabilidad                                                                |
 | -------------------- | ------------------------------------------------------------------------------ |
@@ -2638,22 +2649,11 @@ export function createRecoveryRoutes();
 
 - @returns Router sin credenciales ni datos de la cola expuestos.
 
-## src/modules/auth/recovery.schema.ts
-
-El retorno lo fija el servidor, jamás se acepta una URL del solicitante.
-
-[Abrir fuente](../src/modules/auth/recovery.schema.ts)
-
-| Exportación          | Responsabilidad                                                          |
-| -------------------- | ------------------------------------------------------------------------ |
-| forgotPasswordSchema | El retorno lo fija el servidor, jamás se acepta una URL del solicitante. |
-| resetPasswordSchema  | Solo el POST consume el token; abrir el enlace no cambia la cuenta.      |
-
-## src/modules/auth/recovery.service.ts
+## src/modules/auth/recuperacion.servicio.ts
 
 Respuesta idéntica para correos conocidos, desconocidos o limitados; no hace lookup de cuentas.
 
-[Abrir fuente](../src/modules/auth/recovery.service.ts)
+[Abrir fuente](../src/modules/auth/recuperacion.servicio.ts)
 
 | Exportación     | Responsabilidad                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------- |
@@ -2678,11 +2678,11 @@ export async function resetPassword(input: { token: string; newPassword: string 
 - @param input - Token opaco y nueva contraseña; nunca se registran en logs.
 - @returns Confirmación que exige volver a iniciar sesión.
 
-## src/modules/auth/recovery.time.ts
+## src/modules/auth/recuperacion.tiempo.ts
 
 MariaDB entrega strings UTC sin sufijo; nunca se interpretan en la zona local del servidor.
 
-[Abrir fuente](../src/modules/auth/recovery.time.ts)
+[Abrir fuente](../src/modules/auth/recuperacion.tiempo.ts)
 
 | Exportación     | Responsabilidad                                                                             |
 | --------------- | ------------------------------------------------------------------------------------------- |
@@ -2697,11 +2697,22 @@ export function recoveryExpired(timestamp: string);
 - @param timestamp - DATETIME de sesión UTC.
 - @returns Verdadero ante una fecha inválida o vencida.
 
-## src/modules/auth/recovery.token.ts
+## src/modules/auth/recuperacion.tipos.ts
+
+Trabajo privado; nunca se serializa en una respuesta HTTP.
+
+[Abrir fuente](../src/modules/auth/recuperacion.tipos.ts)
+
+| Exportación    | Responsabilidad                                                             |
+| -------------- | --------------------------------------------------------------------------- |
+| RecoveryJob    | Trabajo privado; nunca se serializa en una respuesta HTTP.                  |
+| RecoverySender | Puerto de entrega inyectable para pruebas sin consumir el cupo de Mailtrap. |
+
+## src/modules/auth/recuperacion.token.ts
 
 Reconstruye el mismo secreto en los reintentos sin guardar el enlace en la base.
 
-[Abrir fuente](../src/modules/auth/recovery.token.ts)
+[Abrir fuente](../src/modules/auth/recuperacion.token.ts)
 
 | Exportación   | Responsabilidad                                                                  |
 | ------------- | -------------------------------------------------------------------------------- |
@@ -2716,22 +2727,11 @@ export function recoveryToken(job: Pick<RecoveryJob, 'id' | 'nonce'>);
 - @param job - ID y nonce aleatorio de 256 bits; ambos pertenecen al trabajo privado.
 - @returns Token de 256 bits derivado con una clave separada de la firma JWT.
 
-## src/modules/auth/recovery.types.ts
-
-Trabajo privado; nunca se serializa en una respuesta HTTP.
-
-[Abrir fuente](../src/modules/auth/recovery.types.ts)
-
-| Exportación    | Responsabilidad                                                             |
-| -------------- | --------------------------------------------------------------------------- |
-| RecoveryJob    | Trabajo privado; nunca se serializa en una respuesta HTTP.                  |
-| RecoverySender | Puerto de entrega inyectable para pruebas sin consumir el cupo de Mailtrap. |
-
-## src/modules/auth/recovery.worker.ts
+## src/modules/auth/recuperacion.trabajador.ts
 
 Trabajador duradero: el cierre del proceso deja el trabajo disponible tras vencer el bloqueo.
 
-[Abrir fuente](../src/modules/auth/recovery.worker.ts)
+[Abrir fuente](../src/modules/auth/recuperacion.trabajador.ts)
 
 | Exportación         | Responsabilidad                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------- |
@@ -2745,11 +2745,11 @@ export function startRecoveryWorker();
 
 - @returns Temporizador cancelable, o undefined si no se configuró Mailtrap.
 
-## src/modules/auth/session.repository.ts
+## src/modules/auth/sesion.repositorio.ts
 
 Sesión interna bloqueada durante rotación.
 
-[Abrir fuente](../src/modules/auth/session.repository.ts)
+[Abrir fuente](../src/modules/auth/sesion.repositorio.ts)
 
 | Exportación    | Responsabilidad                                                           |
 | -------------- | ------------------------------------------------------------------------- |
@@ -2823,11 +2823,11 @@ export async function isFamilyActive(userId: string, familyId: string);
 - @returns Si queda alguna sesión no revocada y no vencida para esa cuenta y familia.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/auth/session.service.ts
+## src/modules/auth/sesion.servicio.ts
 
 Crea una sesión propia; el llamador debe haber comprobado que la cuenta siga activa.
 
-[Abrir fuente](../src/modules/auth/session.service.ts)
+[Abrir fuente](../src/modules/auth/sesion.servicio.ts)
 
 | Exportación    | Responsabilidad                                                                      |
 | -------------- | ------------------------------------------------------------------------------------ |
@@ -2870,11 +2870,11 @@ export async function logoutSession(token: string);
 - @param token Refresh del dispositivo; se busca por hash, sin almacenar la credencial legible.
 - @returns loggedOut true incluso si ya no existía la sesión; repetir el cierre es seguro.
 
-## src/modules/auth/token.service.ts
+## src/modules/auth/token.servicio.ts
 
 Emite JWT de quince minutos con audiencia e issuer restringidos.
 
-[Abrir fuente](../src/modules/auth/token.service.ts)
+[Abrir fuente](../src/modules/auth/token.servicio.ts)
 
 | Exportación  | Responsabilidad                                                         |
 | ------------ | ----------------------------------------------------------------------- |
@@ -2920,11 +2920,23 @@ export function tokenHash(token: string);
 - @param token - Token recibido; se valida o transforma antes de utilizarlo.
 - @returns `NonSharedBuffer`.
 
-## src/modules/customerMessages/messages.repository.ts
+## src/modules/customerMessages/mensajes.esquema.ts
+
+Reclamo general o devolución del titular sobre un lavado finalizado.
+
+[Abrir fuente](../src/modules/customerMessages/mensajes.esquema.ts)
+
+| Exportación   | Responsabilidad                                                         |
+| ------------- | ----------------------------------------------------------------------- |
+| messageSchema | Reclamo general o devolución del titular sobre un lavado finalizado.    |
+| messageQuery  | Filtra por estado y pagina la bandeja sin descargar datos innecesarios. |
+| replySchema   | El cliente recibe la respuesta al cerrar el caso.                       |
+
+## src/modules/customerMessages/mensajes.repositorio.ts
 
 Bandeja paginada. clientId nulo corresponde únicamente a Administración.
 
-[Abrir fuente](../src/modules/customerMessages/messages.repository.ts)
+[Abrir fuente](../src/modules/customerMessages/mensajes.repositorio.ts)
 
 | Exportación    | Responsabilidad                                                                              |
 | -------------- | -------------------------------------------------------------------------------------------- |
@@ -2979,11 +2991,11 @@ export function resolveMessage(id: string, adminId: string, reply: string);
 - @param reply - Respuesta validada que verá el cliente en su bandeja.
 - @returns Resultado SQL; cero filas si el caso está cerrado o ausente.
 
-## src/modules/customerMessages/messages.routes.ts
+## src/modules/customerMessages/mensajes.rutas.ts
 
 La bandeja está disponible únicamente para clientes y Administración.
 
-[Abrir fuente](../src/modules/customerMessages/messages.routes.ts)
+[Abrir fuente](../src/modules/customerMessages/mensajes.rutas.ts)
 
 | Exportación         | Responsabilidad                                                       |
 | ------------------- | --------------------------------------------------------------------- |
@@ -2997,23 +3009,11 @@ export function createMessageRoutes();
 
 - @returns Router autenticado de mensajes y respuestas.
 
-## src/modules/customerMessages/messages.schema.ts
-
-Reclamo general o devolución del titular sobre un lavado finalizado.
-
-[Abrir fuente](../src/modules/customerMessages/messages.schema.ts)
-
-| Exportación   | Responsabilidad                                                         |
-| ------------- | ----------------------------------------------------------------------- |
-| messageSchema | Reclamo general o devolución del titular sobre un lavado finalizado.    |
-| messageQuery  | Filtra por estado y pagina la bandeja sin descargar datos innecesarios. |
-| replySchema   | El cliente recibe la respuesta al cerrar el caso.                       |
-
-## src/modules/customerMessages/messages.service.ts
+## src/modules/customerMessages/mensajes.servicio.ts
 
 Administración ve la bandeja completa; el cliente solo ve sus propios mensajes.
 
-[Abrir fuente](../src/modules/customerMessages/messages.service.ts)
+[Abrir fuente](../src/modules/customerMessages/mensajes.servicio.ts)
 
 | Exportación    | Responsabilidad                                                                 |
 | -------------- | ------------------------------------------------------------------------------- |
@@ -3052,11 +3052,29 @@ export async function replyToMessage(actor: Actor, id: string, reply: string);
 - @param reply - Respuesta validada y visible para el titular del caso.
 - @returns Confirmación del cierre.
 
-## src/modules/health/health.controller.ts
+## src/modules/health/informacion.rutas.ts
+
+Publica el aviso de uso de datos necesario para la configuración de identidad.
+
+[Abrir fuente](../src/modules/health/informacion.rutas.ts)
+
+| Exportación             | Responsabilidad                                                                |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| createInformationRoutes | Publica el aviso de uso de datos necesario para la configuración de identidad. |
+
+### createInformationRoutes
+
+```ts
+export function createInformationRoutes();
+```
+
+- @returns `import("express-serve-static-core").Router`.
+
+## src/modules/health/salud.controlador.ts
 
 Devuelve salud del proceso sin depender de MySQL.
 
-[Abrir fuente](../src/modules/health/health.controller.ts)
+[Abrir fuente](../src/modules/health/salud.controlador.ts)
 
 | Exportación     | Responsabilidad                                                                      |
 | --------------- | ------------------------------------------------------------------------------------ |
@@ -3072,11 +3090,11 @@ export function createReadiness(check: () => Promise<void>): RequestHandler;
 - @param check - Operación que comprueba la disponibilidad de infraestructura.
 - @returns `RequestHandler<import("express-serve-static-core").ParamsDictionary, any, any, import("qs").ParsedQs, Record<string, any>>`.
 
-## src/modules/health/health.repository.ts
+## src/modules/health/salud.repositorio.ts
 
 Verifica MySQL sin escribir. @throws Error si MySQL no responde o no está configurado.
 
-[Abrir fuente](../src/modules/health/health.repository.ts)
+[Abrir fuente](../src/modules/health/salud.repositorio.ts)
 
 | Exportación   | Responsabilidad                                                                        |
 | ------------- | -------------------------------------------------------------------------------------- |
@@ -3091,11 +3109,11 @@ export async function checkDatabase(): Promise<void>;
 - @returns `Promise<void>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/health/health.routes.ts
+## src/modules/health/salud.rutas.ts
 
 Expone sondas públicas sin incluir datos sensibles.
 
-[Abrir fuente](../src/modules/health/health.routes.ts)
+[Abrir fuente](../src/modules/health/salud.rutas.ts)
 
 | Exportación        | Responsabilidad                                     |
 | ------------------ | --------------------------------------------------- |
@@ -3110,29 +3128,11 @@ export function createHealthRoutes(check: () => Promise<void>);
 - @param check - Operación que comprueba la disponibilidad de infraestructura.
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/health/information.routes.ts
-
-Publica el aviso de uso de datos necesario para la configuración de identidad.
-
-[Abrir fuente](../src/modules/health/information.routes.ts)
-
-| Exportación             | Responsabilidad                                                                |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| createInformationRoutes | Publica el aviso de uso de datos necesario para la configuración de identidad. |
-
-### createInformationRoutes
-
-```ts
-export function createInformationRoutes();
-```
-
-- @returns `import("express-serve-static-core").Router`.
-
-## src/modules/payments/payments.controller.ts
+## src/modules/payments/cobros.controlador.ts
 
 Cobros del turno autorizado.
 
-[Abrir fuente](../src/modules/payments/payments.controller.ts)
+[Abrir fuente](../src/modules/payments/cobros.controlador.ts)
 
 | Exportación | Responsabilidad                |
 | ----------- | ------------------------------ |
@@ -3157,11 +3157,21 @@ export function create(r: Request);
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
 - @returns `Promise<{ recorded: boolean; replayed: boolean; id?: never; } | { recorded: boolean; id: string; replayed: boolean; }>`.
 
-## src/modules/payments/payments.repository.ts
+## src/modules/payments/cobros.esquema.ts
+
+Cobro idempotente en centavos ARS. Clave estable al reintentar desde móvil.
+
+[Abrir fuente](../src/modules/payments/cobros.esquema.ts)
+
+| Exportación   | Responsabilidad                                                             |
+| ------------- | --------------------------------------------------------------------------- |
+| paymentSchema | Cobro idempotente en centavos ARS. Clave estable al reintentar desde móvil. |
+
+## src/modules/payments/cobros.repositorio.ts
 
 Lista cobros del turno sin datos de autenticación.
 
-[Abrir fuente](../src/modules/payments/payments.repository.ts)
+[Abrir fuente](../src/modules/payments/cobros.repositorio.ts)
 
 | Exportación   | Responsabilidad                                          |
 | ------------- | -------------------------------------------------------- |
@@ -3214,11 +3224,11 @@ export async function insertPayment(
 - @returns `Promise<string>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/payments/payments.routes.ts
+## src/modules/payments/cobros.rutas.ts
 
 Rutas anidadas que conservan appointment id por mergeParams.
 
-[Abrir fuente](../src/modules/payments/payments.routes.ts)
+[Abrir fuente](../src/modules/payments/cobros.rutas.ts)
 
 | Exportación          | Responsabilidad                                              |
 | -------------------- | ------------------------------------------------------------ |
@@ -3232,21 +3242,11 @@ export function createPaymentsRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/payments/payments.schema.ts
-
-Cobro idempotente en centavos ARS. Clave estable al reintentar desde móvil.
-
-[Abrir fuente](../src/modules/payments/payments.schema.ts)
-
-| Exportación   | Responsabilidad                                                             |
-| ------------- | --------------------------------------------------------------------------- |
-| paymentSchema | Cobro idempotente en centavos ARS. Clave estable al reintentar desde móvil. |
-
-## src/modules/payments/payments.service.ts
+## src/modules/payments/cobros.servicio.ts
 
 Consulta los cobros después de comprobar acceso al turno.
 
-[Abrir fuente](../src/modules/payments/payments.service.ts)
+[Abrir fuente](../src/modules/payments/cobros.servicio.ts)
 
 | Exportación   | Responsabilidad                                                            |
 | ------------- | -------------------------------------------------------------------------- |
@@ -3279,11 +3279,11 @@ export async function recordPayment(
 - @returns replayed true para un reintento idéntico; una alta nueva incluye id.
 - @throws AppError PAYMENT_PERMISSION, PAYMENT_STATE, OVERPAYMENT o IDEMPOTENCY_CONFLICT.
 
-## src/modules/reports/reportAggregation.ts
+## src/modules/reports/informeAgrupacion.ts
 
 Completa días vacíos y acumula trabajo e ingresos según sus fechas respectivas.
 
-[Abrir fuente](../src/modules/reports/reportAggregation.ts)
+[Abrir fuente](../src/modules/reports/informeAgrupacion.ts)
 
 | Exportación     | Responsabilidad                                                                 |
 | --------------- | ------------------------------------------------------------------------------- |
@@ -3304,11 +3304,11 @@ export function aggregateReport(
 - @param payments - Cobros registrados en el período, expresados en centavos.
 - @returns `{ days: Map<string, Day>; employees: Map<string, Employee>; }`.
 
-## src/modules/reports/reportWeeks.ts
+## src/modules/reports/informeSemanas.ts
 
 Agrupa los días locales en semanas ISO, incluyendo ceros y semanas parciales.
 
-[Abrir fuente](../src/modules/reports/reportWeeks.ts)
+[Abrir fuente](../src/modules/reports/informeSemanas.ts)
 
 | Exportación | Responsabilidad                                                               |
 | ----------- | ----------------------------------------------------------------------------- |
@@ -3323,11 +3323,11 @@ export function reportWeeks(days: Day[]);
 - @param days Días del período ya contabilizados en la zona del negocio.
 - @returns Semanas de lunes a domingo recortadas al período solicitado, sin duplicar ingresos.
 
-## src/modules/reports/reports.controller.ts
+## src/modules/reports/informes.controlador.ts
 
 Reporte administrativo.
 
-[Abrir fuente](../src/modules/reports/reports.controller.ts)
+[Abrir fuente](../src/modules/reports/informes.controlador.ts)
 
 | Exportación | Responsabilidad             |
 | ----------- | --------------------------- |
@@ -3352,11 +3352,21 @@ export function personal(r: Request);
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
 - @returns `Promise<{ date: string; completed: number; pending: number; }>`.
 
-## src/modules/reports/reports.repository.ts
+## src/modules/reports/informes.esquema.ts
+
+Período calendario local del negocio.
+
+[Abrir fuente](../src/modules/reports/informes.esquema.ts)
+
+| Exportación  | Responsabilidad                       |
+| ------------ | ------------------------------------- |
+| reportSchema | Período calendario local del negocio. |
+
+## src/modules/reports/informes.repositorio.ts
 
 Trabajos finalizados según fin agendado, no según la hora real del cierre.
 
-[Abrir fuente](../src/modules/reports/reports.repository.ts)
+[Abrir fuente](../src/modules/reports/informes.repositorio.ts)
 
 | Exportación     | Responsabilidad                                                                     |
 | --------------- | ----------------------------------------------------------------------------------- |
@@ -3405,11 +3415,11 @@ export function employeeSummary(from: string, to: string);
 - @param to Fin UTC exclusivo; permite consultar días consecutivos sin contar dos veces el límite.
 - @returns Cantidad de turnos por estado; el resultado pertenece al equipo y no a un empleado en particular.
 
-## src/modules/reports/reports.routes.ts
+## src/modules/reports/informes.rutas.ts
 
 Reportes de ingresos solo admin; resumen de jornada solo empleado.
 
-[Abrir fuente](../src/modules/reports/reports.routes.ts)
+[Abrir fuente](../src/modules/reports/informes.rutas.ts)
 
 | Exportación         | Responsabilidad                                                    |
 | ------------------- | ------------------------------------------------------------------ |
@@ -3423,21 +3433,11 @@ export function createReportsRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/reports/reports.schema.ts
-
-Período calendario local del negocio.
-
-[Abrir fuente](../src/modules/reports/reports.schema.ts)
-
-| Exportación  | Responsabilidad                       |
-| ------------ | ------------------------------------- |
-| reportSchema | Período calendario local del negocio. |
-
-## src/modules/reports/reports.service.ts
+## src/modules/reports/informes.servicio.ts
 
 Reporte administrativo: lavados, ingresos, populares y rendimiento por empleado.
 
-[Abrir fuente](../src/modules/reports/reports.service.ts)
+[Abrir fuente](../src/modules/reports/informes.servicio.ts)
 
 | Exportación    | Responsabilidad                                                                  |
 | -------------- | -------------------------------------------------------------------------------- |
@@ -3463,11 +3463,11 @@ export async function personalReport(_id: string, input: z.infer<typeof reportSc
 - @param input - Entrada validada por el esquema del caso de uso.
 - @returns `Promise<{ date: string; completed: number; pending: number; }>`.
 
-## src/modules/reports/reports.window.ts
+## src/modules/reports/informes.ventana.ts
 
 Resuelve límites de un día/semana/mes con calendario y zona IANA del negocio.
 
-[Abrir fuente](../src/modules/reports/reports.window.ts)
+[Abrir fuente](../src/modules/reports/informes.ventana.ts)
 
 | Exportación  | Responsabilidad                                                               |
 | ------------ | ----------------------------------------------------------------------------- |
@@ -3484,11 +3484,11 @@ export async function reportWindow(input: z.infer<typeof reportSchema>);
 - @returns Promesa de un objeto con settings, start, end, from, to.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/services/catalogRules.ts
+## src/modules/services/catalogoReglas.ts
 
 El lavado de moto y el catálogo de los demás vehículos no se mezclan.
 
-[Abrir fuente](../src/modules/services/catalogRules.ts)
+[Abrir fuente](../src/modules/services/catalogoReglas.ts)
 
 | Exportación         | Responsabilidad                                                                |
 | ------------------- | ------------------------------------------------------------------------------ |
@@ -3515,11 +3515,11 @@ export function assertWashSelection(codes: string[]);
 - @returns Cuando hay como máximo un lavado base y los extras son compatibles.
 - @throws AppError Si se combinan dos bases o se pide cera sin exterior.
 
-## src/modules/services/services.controller.ts
+## src/modules/services/servicios.controlador.ts
 
 Catálogo según rol.
 
-[Abrir fuente](../src/modules/services/services.controller.ts)
+[Abrir fuente](../src/modules/services/servicios.controlador.ts)
 
 | Exportación | Responsabilidad                            |
 | ----------- | ------------------------------------------ |
@@ -3584,11 +3584,23 @@ export function price(r: Request);
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
 - @returns `Promise<{ updated: boolean; }>`.
 
-## src/modules/services/services.repository.ts
+## src/modules/services/servicios.esquema.ts
+
+Servicio administrable con duración explícita en minutos.
+
+[Abrir fuente](../src/modules/services/servicios.esquema.ts)
+
+| Exportación        | Responsabilidad                                           |
+| ------------------ | --------------------------------------------------------- |
+| serviceSchema      | Servicio administrable con duración explícita en minutos. |
+| priceSchema        | Precio en centavos ARS.                                   |
+| servicePatchSchema | Actualización parcial del servicio.                       |
+
+## src/modules/services/servicios.repositorio.ts
 
 Servicio de catálogo.
 
-[Abrir fuente](../src/modules/services/services.repository.ts)
+[Abrir fuente](../src/modules/services/servicios.repositorio.ts)
 
 | Exportación   | Responsabilidad                                                  |
 | ------------- | ---------------------------------------------------------------- |
@@ -3690,11 +3702,11 @@ export function savePrice(id: string, typeId: string, cents: number, executor?: 
 - @returns `Promise<import("mysql2/promise").ResultSetHeader>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/services/services.routes.ts
+## src/modules/services/servicios.rutas.ts
 
 Catálogo autenticado y escritura administrativa.
 
-[Abrir fuente](../src/modules/services/services.routes.ts)
+[Abrir fuente](../src/modules/services/servicios.rutas.ts)
 
 | Exportación          | Responsabilidad                                  |
 | -------------------- | ------------------------------------------------ |
@@ -3708,23 +3720,11 @@ export function createServicesRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/services/services.schema.ts
-
-Servicio administrable con duración explícita en minutos.
-
-[Abrir fuente](../src/modules/services/services.schema.ts)
-
-| Exportación        | Responsabilidad                                           |
-| ------------------ | --------------------------------------------------------- |
-| serviceSchema      | Servicio administrable con duración explícita en minutos. |
-| priceSchema        | Precio en centavos ARS.                                   |
-| servicePatchSchema | Actualización parcial del servicio.                       |
-
-## src/modules/services/services.service.ts
+## src/modules/services/servicios.servicio.ts
 
 Retorna catálogo con tarifas por tipo y duración estimada.
 
-[Abrir fuente](../src/modules/services/services.service.ts)
+[Abrir fuente](../src/modules/services/servicios.servicio.ts)
 
 | Exportación   | Responsabilidad                                                       |
 | ------------- | --------------------------------------------------------------------- |
@@ -3797,11 +3797,11 @@ export async function getService(id: string, admin: boolean);
 - @returns `Promise<{ isActive: boolean; prices: import("mysql2").RowDataPacket[]; id: string; code: string; name: string; description: string; durationMinutes: number; constructor: { name: "RowDataPacket"; }; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/settings/settings.controller.ts
+## src/modules/settings/configuracion.controlador.ts
 
 Consulta configuración del negocio.
 
-[Abrir fuente](../src/modules/settings/settings.controller.ts)
+[Abrir fuente](../src/modules/settings/configuracion.controlador.ts)
 
 | Exportación | Responsabilidad                               |
 | ----------- | --------------------------------------------- |
@@ -3825,11 +3825,21 @@ export function save(r: Request);
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
 - @returns Promesa de un objeto con hours, currencyCode, timeZone, cancellationNoticeMinutes, simultaneousCapacity, slotStepMinutes, constructor.
 
-## src/modules/settings/settings.repository.ts
+## src/modules/settings/configuracion.esquema.ts
+
+Configuración tipada de agenda de una única sucursal.
+
+[Abrir fuente](../src/modules/settings/configuracion.esquema.ts)
+
+| Exportación    | Responsabilidad                                       |
+| -------------- | ----------------------------------------------------- |
+| settingsSchema | Configuración tipada de agenda de una única sucursal. |
+
+## src/modules/settings/configuracion.repositorio.ts
 
 Configuración interna de una sucursal.
 
-[Abrir fuente](../src/modules/settings/settings.repository.ts)
+[Abrir fuente](../src/modules/settings/configuracion.repositorio.ts)
 
 | Exportación    | Responsabilidad                                                                         |
 | -------------- | --------------------------------------------------------------------------------------- |
@@ -3894,11 +3904,11 @@ export async function updateHours(
 - @returns `Promise<void>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/settings/settings.routes.ts
+## src/modules/settings/configuracion.rutas.ts
 
 Todos pueden conocer horarios; solo admin puede editarlos.
 
-[Abrir fuente](../src/modules/settings/settings.routes.ts)
+[Abrir fuente](../src/modules/settings/configuracion.rutas.ts)
 
 | Exportación          | Responsabilidad                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------ |
@@ -3921,21 +3931,11 @@ export function createBusinessRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/settings/settings.schema.ts
-
-Configuración tipada de agenda de una única sucursal.
-
-[Abrir fuente](../src/modules/settings/settings.schema.ts)
-
-| Exportación    | Responsabilidad                                       |
-| -------------- | ----------------------------------------------------- |
-| settingsSchema | Configuración tipada de agenda de una única sucursal. |
-
-## src/modules/settings/settings.service.ts
+## src/modules/settings/configuracion.servicio.ts
 
 Lee configuración pública de operación, sin datos privados.
 
-[Abrir fuente](../src/modules/settings/settings.service.ts)
+[Abrir fuente](../src/modules/settings/configuracion.servicio.ts)
 
 | Exportación  | Responsabilidad                                                                                  |
 | ------------ | ------------------------------------------------------------------------------------------------ |
@@ -3960,11 +3960,11 @@ export async function saveSettings(input: z.infer<typeof settingsSchema>);
 - @param input - Entrada validada por el esquema del caso de uso.
 - @returns `Promise<{ hours: repo.BusinessHour[]; currencyCode: string; timeZone: string; cancellationNoticeMinutes: number; simultaneousCapacity: number; slotStepMinutes: number; constructor: { name: "RowDataPacket"; }; }>`.
 
-## src/modules/users/admin.repository.ts
+## src/modules/users/administracion.repositorio.ts
 
 Serializa todos los cambios que podrían eliminar el último administrador.
 
-[Abrir fuente](../src/modules/users/admin.repository.ts)
+[Abrir fuente](../src/modules/users/administracion.repositorio.ts)
 
 | Exportación       | Responsabilidad                                                              |
 | ----------------- | ---------------------------------------------------------------------------- |
@@ -4040,11 +4040,11 @@ export async function setPassword(id: string, hash: string, executor: Executor);
 - @returns `Promise<void>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/users/admin.service.ts
+## src/modules/users/administracion.servicio.ts
 
 Impide autoexclusión y pérdida del último admin bajo lock común.
 
-[Abrir fuente](../src/modules/users/admin.service.ts)
+[Abrir fuente](../src/modules/users/administracion.servicio.ts)
 
 | Exportación | Responsabilidad                                                                |
 | ----------- | ------------------------------------------------------------------------------ |
@@ -4060,7 +4060,7 @@ export async function changeRole(current: Actor, id: string, role: Role);
 - @param current - Identidad o entidad actual usada para conservar sus invariantes.
 - @param id - Identificador del recurso dentro del proyecto actual.
 - @param role - Rol permitido del catálogo de seguridad.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
 ### editAccount
@@ -4081,11 +4081,11 @@ export async function editAccount(
 - @returns `Promise<{ updated: boolean; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/users/users.controller.ts
+## src/modules/users/usuarios.controlador.ts
 
 Devuelve perfil de sesión.
 
-[Abrir fuente](../src/modules/users/users.controller.ts)
+[Abrir fuente](../src/modules/users/usuarios.controlador.ts)
 
 | Exportación | Responsabilidad                      |
 | ----------- | ------------------------------------ |
@@ -4106,7 +4106,7 @@ export function me(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 
 ### editMe
 
@@ -4115,7 +4115,7 @@ export function editMe(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 
 ### password
 
@@ -4133,7 +4133,7 @@ export function list(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ items: import("../../types/domain.js").User[]; total: number; page: number; limit: number; }>`.
+- @returns `Promise<{ items: import("../../types/dominio.js").User[]; total: number; page: number; limit: number; }>`.
 
 ### create
 
@@ -4142,7 +4142,7 @@ export function create(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 
 ### get
 
@@ -4151,7 +4151,7 @@ export function get(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 
 ### edit
 
@@ -4169,7 +4169,7 @@ export function role(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 
 ### remove
 
@@ -4180,11 +4180,26 @@ export function remove(r: Request);
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
 - @returns `Promise<{ updated: boolean; }>`.
 
-## src/modules/users/users.repository.ts
+## src/modules/users/usuarios.esquema.ts
+
+Perfil propio sin campos de privilegios.
+
+[Abrir fuente](../src/modules/users/usuarios.esquema.ts)
+
+| Exportación          | Responsabilidad                                            |
+| -------------------- | ---------------------------------------------------------- |
+| profileSchema        | Perfil propio sin campos de privilegios.                   |
+| createUserSchema     | Alta por administrador con rol explícito opcional.         |
+| adminPatchSchema     | Edición administrativa, separada de promoción/degradación. |
+| passwordChangeSchema | Cambio de contraseña exige acreditar la contraseña actual. |
+| usersQuerySchema     | Filtro de usuarios administrativo.                         |
+| roleSchema           | Rol sin posibilidad de incluir campos de perfil.           |
+
+## src/modules/users/usuarios.repositorio.ts
 
 Obtiene identidad interna por ID, incluyendo estado lógico.
 
-[Abrir fuente](../src/modules/users/users.repository.ts)
+[Abrir fuente](../src/modules/users/usuarios.repositorio.ts)
 
 | Exportación        | Responsabilidad                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------- |
@@ -4291,11 +4306,11 @@ export async function revokeUserSessions(id: string, executor: Executor);
 - @returns `Promise<void>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/users/users.routes.ts
+## src/modules/users/usuarios.rutas.ts
 
 Perfil para todos; gestión de cuentas exclusivamente administrativa.
 
-[Abrir fuente](../src/modules/users/users.routes.ts)
+[Abrir fuente](../src/modules/users/usuarios.rutas.ts)
 
 | Exportación       | Responsabilidad                                                      |
 | ----------------- | -------------------------------------------------------------------- |
@@ -4309,26 +4324,11 @@ export function createUsersRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/users/users.schema.ts
-
-Perfil propio sin campos de privilegios.
-
-[Abrir fuente](../src/modules/users/users.schema.ts)
-
-| Exportación          | Responsabilidad                                            |
-| -------------------- | ---------------------------------------------------------- |
-| profileSchema        | Perfil propio sin campos de privilegios.                   |
-| createUserSchema     | Alta por administrador con rol explícito opcional.         |
-| adminPatchSchema     | Edición administrativa, separada de promoción/degradación. |
-| passwordChangeSchema | Cambio de contraseña exige acreditar la contraseña actual. |
-| usersQuerySchema     | Filtro de usuarios administrativo.                         |
-| roleSchema           | Rol sin posibilidad de incluir campos de perfil.           |
-
-## src/modules/users/users.service.ts
+## src/modules/users/usuarios.servicio.ts
 
 Lee perfil por ID y exige que la cuenta exista.
 
-[Abrir fuente](../src/modules/users/users.service.ts)
+[Abrir fuente](../src/modules/users/usuarios.servicio.ts)
 
 | Exportación      | Responsabilidad                                                                    |
 | ---------------- | ---------------------------------------------------------------------------------- |
@@ -4345,7 +4345,7 @@ export async function getProfile(id: string);
 ```
 
 - @param id - Identificador del recurso dentro del proyecto actual.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
 ### updateOwnProfile
@@ -4356,7 +4356,7 @@ export async function updateOwnProfile(current: Actor, input: z.infer<typeof pro
 
 - @param current - Identidad o entidad actual usada para conservar sus invariantes.
 - @param input - Entrada validada por el esquema del caso de uso.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 
 ### createUser
 
@@ -4365,7 +4365,7 @@ export async function createUser(input: z.infer<typeof createUserSchema>);
 ```
 
 - @param input - Entrada validada por el esquema del caso de uso.
-- @returns `Promise<import("../../types/domain.js").User>`.
+- @returns `Promise<import("../../types/dominio.js").User>`.
 
 ### listUsers
 
@@ -4374,7 +4374,7 @@ export async function listUsers(input: z.infer<typeof usersQuerySchema>);
 ```
 
 - @param input - Entrada validada por el esquema del caso de uso.
-- @returns `Promise<{ items: import("../../types/domain.js").User[]; total: number; page: number; limit: number; }>`.
+- @returns `Promise<{ items: import("../../types/dominio.js").User[]; total: number; page: number; limit: number; }>`.
 
 ### changePassword
 
@@ -4390,11 +4390,11 @@ export async function changePassword(
 - @returns `Promise<{ passwordChanged: boolean; requiresLogin: boolean; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/users/users.types.ts
+## src/modules/users/usuarios.tipos.ts
 
 Registro interno de identidad. passwordHash nunca se serializa.
 
-[Abrir fuente](../src/modules/users/users.types.ts)
+[Abrir fuente](../src/modules/users/usuarios.tipos.ts)
 
 | Exportación | Responsabilidad                                                          |
 | ----------- | ------------------------------------------------------------------------ |
@@ -4410,11 +4410,11 @@ export function publicUser(row: Identity): User;
 - @param row - Fila de persistencia que se proyecta al dominio o a la respuesta pública.
 - @returns `User`.
 
-## src/modules/vehicleTypes/vehicleTypes.controller.ts
+## src/modules/vehicleTypes/vehiculoTipos.controlador.ts
 
 Catálogo de tipos.
 
-[Abrir fuente](../src/modules/vehicleTypes/vehicleTypes.controller.ts)
+[Abrir fuente](../src/modules/vehicleTypes/vehiculoTipos.controlador.ts)
 
 | Exportación | Responsabilidad         |
 | ----------- | ----------------------- |
@@ -4459,11 +4459,21 @@ export function remove(r: Request);
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
 - @returns `Promise<{ deleted: boolean; }>`.
 
-## src/modules/vehicleTypes/vehicleTypes.repository.ts
+## src/modules/vehicleTypes/vehiculoTipos.esquema.ts
+
+Tipo de vehículo administrable con código estable.
+
+[Abrir fuente](../src/modules/vehicleTypes/vehiculoTipos.esquema.ts)
+
+| Exportación       | Responsabilidad                                    |
+| ----------------- | -------------------------------------------------- |
+| vehicleTypeSchema | Tipo de vehículo administrable con código estable. |
+
+## src/modules/vehicleTypes/vehiculoTipos.repositorio.ts
 
 Consulta la categoría de una cotización o una tarifa.
 
-[Abrir fuente](../src/modules/vehicleTypes/vehicleTypes.repository.ts)
+[Abrir fuente](../src/modules/vehicleTypes/vehiculoTipos.repositorio.ts)
 
 | Exportación    | Responsabilidad                                       |
 | -------------- | ----------------------------------------------------- |
@@ -4533,11 +4543,11 @@ export function deactivateType(id: string);
 - @returns `Promise<import("mysql2").ResultSetHeader>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/vehicleTypes/vehicleTypes.routes.ts
+## src/modules/vehicleTypes/vehiculoTipos.rutas.ts
 
 Tipos visibles para todos, administrables solo por admin.
 
-[Abrir fuente](../src/modules/vehicleTypes/vehicleTypes.routes.ts)
+[Abrir fuente](../src/modules/vehicleTypes/vehiculoTipos.rutas.ts)
 
 | Exportación              | Responsabilidad                                           |
 | ------------------------ | --------------------------------------------------------- |
@@ -4551,21 +4561,11 @@ export function createVehicleTypesRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/vehicleTypes/vehicleTypes.schema.ts
-
-Tipo de vehículo administrable con código estable.
-
-[Abrir fuente](../src/modules/vehicleTypes/vehicleTypes.schema.ts)
-
-| Exportación       | Responsabilidad                                    |
-| ----------------- | -------------------------------------------------- |
-| vehicleTypeSchema | Tipo de vehículo administrable con código estable. |
-
-## src/modules/vehicleTypes/vehicleTypes.service.ts
+## src/modules/vehicleTypes/vehiculoTipos.servicio.ts
 
 Catálogo con booleanos serializables.
 
-[Abrir fuente](../src/modules/vehicleTypes/vehicleTypes.service.ts)
+[Abrir fuente](../src/modules/vehicleTypes/vehiculoTipos.servicio.ts)
 
 | Exportación | Responsabilidad                                                         |
 | ----------- | ----------------------------------------------------------------------- |
@@ -4613,11 +4613,11 @@ export async function deleteType(id: string);
 - @returns `Promise<{ deleted: boolean; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/modules/vehicles/vehicles.controller.ts
+## src/modules/vehicles/vehiculos.controlador.ts
 
 Lista visibles para el actor, con búsqueda/paginación.
 
-[Abrir fuente](../src/modules/vehicles/vehicles.controller.ts)
+[Abrir fuente](../src/modules/vehicles/vehiculos.controlador.ts)
 
 | Exportación | Responsabilidad                                        |
 | ----------- | ------------------------------------------------------ |
@@ -4634,7 +4634,7 @@ export function list(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<{ items: import("./vehicles.repository.js").Vehicle[]; page: number; limit: number; total: number; }>`.
+- @returns `Promise<{ items: import("./vehiculos.repositorio.js").Vehicle[]; page: number; limit: number; total: number; }>`.
 
 ### get
 
@@ -4643,7 +4643,7 @@ export function get(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("./vehicles.repository.js").Vehicle>`.
+- @returns `Promise<import("./vehiculos.repositorio.js").Vehicle>`.
 
 ### create
 
@@ -4652,7 +4652,7 @@ export function create(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("./vehicles.repository.js").Vehicle>`.
+- @returns `Promise<import("./vehiculos.repositorio.js").Vehicle>`.
 
 ### edit
 
@@ -4661,7 +4661,7 @@ export function edit(r: Request);
 ```
 
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
-- @returns `Promise<import("./vehicles.repository.js").Vehicle>`.
+- @returns `Promise<import("./vehiculos.repositorio.js").Vehicle>`.
 
 ### remove
 
@@ -4672,11 +4672,23 @@ export function remove(r: Request);
 - @param r - Petición HTTP; los valores se validan antes de ejecutar el servicio.
 - @returns `Promise<{ deleted: boolean; }>`.
 
-## src/modules/vehicles/vehicles.repository.ts
+## src/modules/vehicles/vehiculos.esquema.ts
+
+Filtros validados; el servicio ignora ownerId para actores que no son administradores.
+
+[Abrir fuente](../src/modules/vehicles/vehiculos.esquema.ts)
+
+| Exportación        | Responsabilidad                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| vehicleQuerySchema | Filtros validados; el servicio ignora ownerId para actores que no son administradores. |
+| vehicleSchema      | Formulario de vehículo: el cliente no puede seleccionar un dueño ajeno.                |
+| vehiclePatchSchema | Edición parcial, siempre validada como vehículo completo al combinarse en el servicio. |
+
+## src/modules/vehicles/vehiculos.repositorio.ts
 
 Vehículo con IDs serializables y campos propios.
 
-[Abrir fuente](../src/modules/vehicles/vehicles.repository.ts)
+[Abrir fuente](../src/modules/vehicles/vehiculos.repositorio.ts)
 
 | Exportación         | Responsabilidad                                                          |
 | ------------------- | ------------------------------------------------------------------------ |
@@ -4764,11 +4776,11 @@ export async function isVehicleTypeActive(id: string);
 - @returns `Promise<boolean>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
-## src/modules/vehicles/vehicles.routes.ts
+## src/modules/vehicles/vehiculos.rutas.ts
 
 Vehículos: clientes propietarios y administración; empleados excluidos.
 
-[Abrir fuente](../src/modules/vehicles/vehicles.routes.ts)
+[Abrir fuente](../src/modules/vehicles/vehiculos.rutas.ts)
 
 | Exportación          | Responsabilidad                                                         |
 | -------------------- | ----------------------------------------------------------------------- |
@@ -4782,23 +4794,11 @@ export function createVehiclesRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/modules/vehicles/vehicles.schema.ts
-
-Filtros validados; el servicio ignora ownerId para actores que no son administradores.
-
-[Abrir fuente](../src/modules/vehicles/vehicles.schema.ts)
-
-| Exportación        | Responsabilidad                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------- |
-| vehicleQuerySchema | Filtros validados; el servicio ignora ownerId para actores que no son administradores. |
-| vehicleSchema      | Formulario de vehículo: el cliente no puede seleccionar un dueño ajeno.                |
-| vehiclePatchSchema | Edición parcial, siempre validada como vehículo completo al combinarse en el servicio. |
-
-## src/modules/vehicles/vehicles.service.ts
+## src/modules/vehicles/vehiculos.servicio.ts
 
 Delimita el listado por identidad antes de consultar SQL.
 
-[Abrir fuente](../src/modules/vehicles/vehicles.service.ts)
+[Abrir fuente](../src/modules/vehicles/vehiculos.servicio.ts)
 
 | Exportación   | Responsabilidad                                                              |
 | ------------- | ---------------------------------------------------------------------------- |
@@ -4867,11 +4867,11 @@ export async function deleteVehicle(current: Actor, id: string);
 - @returns `Promise<{ deleted: boolean; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
-## src/routes.ts
+## src/rutas.ts
 
 Compone módulos autónomos bajo /api/v1 sin lógica de negocio.
 
-[Abrir fuente](../src/routes.ts)
+[Abrir fuente](../src/rutas.ts)
 
 | Exportación     | Responsabilidad                                               |
 | --------------- | ------------------------------------------------------------- |
@@ -4885,17 +4885,17 @@ export function createApiRoutes();
 
 - @returns `import("express-serve-static-core").Router`.
 
-## src/server.ts
+## src/servidor.ts
 
 Cierra conexiones para permitir un despliegue o apagado ordenado.
 
-[Abrir fuente](../src/server.ts)
+[Abrir fuente](../src/servidor.ts)
 
-## src/types/domain.ts
+## src/types/dominio.ts
 
 Roles persistidos y emitidos en JWT; el backend verifica siempre su vigencia.
 
-[Abrir fuente](../src/types/domain.ts)
+[Abrir fuente](../src/types/dominio.ts)
 
 | Exportación | Responsabilidad                                                               |
 | ----------- | ----------------------------------------------------------------------------- |
@@ -4910,11 +4910,11 @@ Composición interna; los tipos y el flujo se consultan en la fuente.
 
 [Abrir fuente](../src/types/express.d.ts)
 
-## src/utils/db.ts
+## src/utils/baseDeDatos.ts
 
 Ejecutor SQL utilizado exclusivamente por repositories e infraestructura.
 
-[Abrir fuente](../src/utils/db.ts)
+[Abrir fuente](../src/utils/baseDeDatos.ts)
 
 | Exportación | Responsabilidad                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------ |
@@ -4957,6 +4957,37 @@ export async function execute(sql: string, values: unknown[] = [], executor: Exe
 - @param values - Valores del formulario o parámetros que se serializan para la operación.
 - @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
 - @returns `Promise<ResultSetHeader>`.
+
+## src/utils/contrasena.ts
+
+Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar.
+
+[Abrir fuente](../src/utils/contrasena.ts)
+
+| Exportación     | Responsabilidad                                                   |
+| --------------- | ----------------------------------------------------------------- |
+| passwordSchema  | Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar. |
+| hashPassword    | Hashea con costo 12.                                              |
+| comparePassword | Compara sin exponer el hash al frontend.                          |
+
+### hashPassword
+
+```ts
+export function hashPassword(password: string): Promise<string>;
+```
+
+- @param password - Contraseña validada de entre 12 caracteres y 72 bytes UTF-8.
+- @returns Hash bcrypt; nunca contraseña legible.
+
+### comparePassword
+
+```ts
+export function comparePassword(password: string, hash: string): Promise<boolean>;
+```
+
+- @param password - Contraseña de la cuenta, usada solo para comprobar su propiedad.
+- @param hash - Hash bcrypt almacenado de la cuenta que se autentica.
+- @returns `Promise<boolean>`.
 
 ## src/utils/http.ts
 
@@ -5003,11 +5034,11 @@ export function paramId(request: Request, name = 'id'): string;
 - @param name - Nombre del campo o etiqueta según el contrato declarado.
 - @returns `string`.
 
-## src/utils/pagination.ts
+## src/utils/paginacion.ts
 
 Paginación limitada y búsqueda opcional para listas administrativas.
 
-[Abrir fuente](../src/utils/pagination.ts)
+[Abrir fuente](../src/utils/paginacion.ts)
 
 | Exportación      | Responsabilidad                                                      |
 | ---------------- | -------------------------------------------------------------------- |
@@ -5026,42 +5057,11 @@ export function pageResult<T>(items: T[], total: number, page: number, limit: nu
 - @param limit - Cantidad máxima de filas permitida por el esquema de paginación.
 - @returns `{ items: T[]; total: number; page: number; limit: number; }`.
 
-## src/utils/password.ts
-
-Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar.
-
-[Abrir fuente](../src/utils/password.ts)
-
-| Exportación     | Responsabilidad                                                   |
-| --------------- | ----------------------------------------------------------------- |
-| passwordSchema  | Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar. |
-| hashPassword    | Hashea con costo 12.                                              |
-| comparePassword | Compara sin exponer el hash al frontend.                          |
-
-### hashPassword
-
-```ts
-export function hashPassword(password: string): Promise<string>;
-```
-
-- @param password - Contraseña validada de entre 12 caracteres y 72 bytes UTF-8.
-- @returns Hash bcrypt; nunca contraseña legible.
-
-### comparePassword
-
-```ts
-export function comparePassword(password: string, hash: string): Promise<boolean>;
-```
-
-- @param password - Contraseña de la cuenta, usada solo para comprobar su propiedad.
-- @param hash - Hash bcrypt almacenado de la cuenta que se autentica.
-- @returns `Promise<boolean>`.
-
-## src/utils/transaction.ts
+## src/utils/transaccion.ts
 
 Ejecuta el caso de uso en una conexión y siempre libera el recurso.
 
-[Abrir fuente](../src/utils/transaction.ts)
+[Abrir fuente](../src/utils/transaccion.ts)
 
 | Exportación | Responsabilidad                                                     |
 | ----------- | ------------------------------------------------------------------- |
@@ -5079,11 +5079,56 @@ export async function transaction<T>(
 - @returns Resultado de operation después del commit.
 - @throws Error Conserva el fallo de la operación o del driver después del rollback.
 
-## database/inTransaction.ts
+## database/cargarDatosIniciales.ts
+
+Inserta catálogos, configuración y administrador sin sobrescribir registros existentes.
+
+[Abrir fuente](../database/cargarDatosIniciales.ts)
+
+## database/conMigracionBloqueo.ts
+
+Ejecuta una tarea bajo lock de esquema y libera el lock si la tarea falla.
+
+[Abrir fuente](../database/conMigracionBloqueo.ts)
+
+| Exportación       | Responsabilidad                                                            |
+| ----------------- | -------------------------------------------------------------------------- |
+| withMigrationLock | Ejecuta una tarea bajo lock de esquema y libera el lock si la tarea falla. |
+
+### withMigrationLock
+
+```ts
+export async function withMigrationLock(connection: PoolConnection, task: () => Promise<void>);
+```
+
+- @param connection - Conexión de sesión que adquiere y libera el lock.
+- @param task - Tarea de esquema ejecutada una vez adquirido el bloqueo de esta base.
+- @returns Promesa sin valor; libera el lock incluso si task falla y propaga ese error.
+
+## database/ejecutarConBaseDeDatos.ts
+
+Presta conexión a una tarea y cierra el pool incluso si falla la adquisición.
+
+[Abrir fuente](../database/ejecutarConBaseDeDatos.ts)
+
+| Exportación     | Responsabilidad                                                               |
+| --------------- | ----------------------------------------------------------------------------- |
+| runWithDatabase | Presta conexión a una tarea y cierra el pool incluso si falla la adquisición. |
+
+### runWithDatabase
+
+```ts
+export async function runWithDatabase(task: (connection: PoolConnection) => Promise<void>);
+```
+
+- @param task - Operación de migración o semilla que usa la conexión prestada, sin conservarla después.
+- @returns Promesa sin valor; siempre libera la conexión y cierra el pool del comando.
+
+## database/enTransaccion.ts
 
 Confirma DML exitoso o revierte ante fallos. No usar para DDL MySQL.
 
-[Abrir fuente](../database/inTransaction.ts)
+[Abrir fuente](../database/enTransaccion.ts)
 
 | Exportación   | Responsabilidad                                                      |
 | ------------- | -------------------------------------------------------------------- |
@@ -5099,17 +5144,69 @@ export async function inTransaction(connection: PoolConnection, task: () => Prom
 - @param task - Escrituras DML que comparten esta conexión; no usar DDL con commit implícito.
 - @returns Promesa sin valor después del commit; ante error hace rollback y propaga el fallo.
 
-## database/migrate.ts
+## database/exigirBaseDeDatos.ts
 
-Aplica archivos ordenados. DDL MySQL hace commit implícito y no permite rollback general.
+Obtiene el pool configurado. @throws Error si falta DATABASE_URL.
 
-[Abrir fuente](../database/migrate.ts)
+[Abrir fuente](../database/exigirBaseDeDatos.ts)
 
-## database/migration.repository.ts
+| Exportación     | Responsabilidad                                                   |
+| --------------- | ----------------------------------------------------------------- |
+| requireDatabase | Obtiene el pool configurado. @throws Error si falta DATABASE_URL. |
+
+### requireDatabase
+
+```ts
+export function requireDatabase();
+```
+
+- @returns Pool configurado con la conexión y TLS del entorno; falla si DATABASE_URL no está definido.
+
+## database/huellaMigracion.ts
+
+Usa LF para que el SQL nuevo se ejecute y registre igual en Windows y Linux.
+
+[Abrir fuente](../database/huellaMigracion.ts)
+
+| Exportación              | Responsabilidad                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| canonicalSql             | Usa LF para que el SQL nuevo se ejecute y registre igual en Windows y Linux.                 |
+| migrationChecksum        | Calcula la identidad canónica de una migración nueva.                                        |
+| matchesMigrationChecksum | Conserva compatibilidad con registros históricos calculados con CRLF, sin aceptar ediciones. |
+
+### canonicalSql
+
+```ts
+export function canonicalSql(sql: string): string;
+```
+
+- @param sql - Contenido del archivo de migración versionado.
+- @returns SQL con saltos LF; no cambia ningún otro carácter.
+
+### migrationChecksum
+
+```ts
+export function migrationChecksum(sql: string): string;
+```
+
+- @param sql - Contenido del archivo de migración versionado.
+- @returns SHA-256 hexadecimal del SQL con saltos LF.
+
+### matchesMigrationChecksum
+
+```ts
+export function matchesMigrationChecksum(sql: string, expected: string): boolean;
+```
+
+- @param sql - SQL actual, que debe conservar exactamente el contenido histórico.
+- @param expected - Checksum almacenado al aplicar la migración.
+- @returns Verdadero solo si coincide la representación LF o la histórica CRLF del mismo SQL.
+
+## database/migracion.repositorio.ts
 
 Serializa migraciones por base para evitar dos arranques modificando el esquema a la vez.
 
-[Abrir fuente](../database/migration.repository.ts)
+[Abrir fuente](../database/migracion.repositorio.ts)
 
 | Exportación          | Responsabilidad                                                                           |
 | -------------------- | ----------------------------------------------------------------------------------------- |
@@ -5146,100 +5243,23 @@ export async function applyMigration(connection: PoolConnection, name: string, s
 - @param sql - Contenido original inmutable; se valida su checksum antes de adaptar el dialecto.
 - @returns Promesa sin valor tras verificar una versión existente o registrar la nueva; un DDL parcial exige revisión manual.
 
-## database/migrationChecksum.ts
+## database/migrar.ts
 
-Usa LF para que el SQL nuevo se ejecute y registre igual en Windows y Linux.
+Aplica archivos ordenados. DDL MySQL hace commit implícito y no permite rollback general.
 
-[Abrir fuente](../database/migrationChecksum.ts)
+[Abrir fuente](../database/migrar.ts)
 
-| Exportación              | Responsabilidad                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| canonicalSql             | Usa LF para que el SQL nuevo se ejecute y registre igual en Windows y Linux.                 |
-| migrationChecksum        | Calcula la identidad canónica de una migración nueva.                                        |
-| matchesMigrationChecksum | Conserva compatibilidad con registros históricos calculados con CRLF, sin aceptar ediciones. |
-
-### canonicalSql
-
-```ts
-export function canonicalSql(sql: string): string;
-```
-
-- @param sql - Contenido del archivo de migración versionado.
-- @returns SQL con saltos LF; no cambia ningún otro carácter.
-
-### migrationChecksum
-
-```ts
-export function migrationChecksum(sql: string): string;
-```
-
-- @param sql - Contenido del archivo de migración versionado.
-- @returns SHA-256 hexadecimal del SQL con saltos LF.
-
-### matchesMigrationChecksum
-
-```ts
-export function matchesMigrationChecksum(sql: string, expected: string): boolean;
-```
-
-- @param sql - SQL actual, que debe conservar exactamente el contenido histórico.
-- @param expected - Checksum almacenado al aplicar la migración.
-- @returns Verdadero solo si coincide la representación LF o la histórica CRLF del mismo SQL.
-
-## database/requireDatabase.ts
-
-Obtiene el pool configurado. @throws Error si falta DATABASE_URL.
-
-[Abrir fuente](../database/requireDatabase.ts)
-
-| Exportación     | Responsabilidad                                                   |
-| --------------- | ----------------------------------------------------------------- |
-| requireDatabase | Obtiene el pool configurado. @throws Error si falta DATABASE_URL. |
-
-### requireDatabase
-
-```ts
-export function requireDatabase();
-```
-
-- @returns Pool configurado con la conexión y TLS del entorno; falla si DATABASE_URL no está definido.
-
-## database/retireLegacyViews.ts
+## database/retirarAnterioresVistas.ts
 
 Solo alias de la transición; nunca elimina tablas ni filas de negocio.
 
-[Abrir fuente](../database/retireLegacyViews.ts)
+[Abrir fuente](../database/retirarAnterioresVistas.ts)
 
-## database/runWithDatabase.ts
-
-Presta conexión a una tarea y cierra el pool incluso si falla la adquisición.
-
-[Abrir fuente](../database/runWithDatabase.ts)
-
-| Exportación     | Responsabilidad                                                               |
-| --------------- | ----------------------------------------------------------------------------- |
-| runWithDatabase | Presta conexión a una tarea y cierra el pool incluso si falla la adquisición. |
-
-### runWithDatabase
-
-```ts
-export async function runWithDatabase(task: (connection: PoolConnection) => Promise<void>);
-```
-
-- @param task - Operación de migración o semilla que usa la conexión prestada, sin conservarla después.
-- @returns Promesa sin valor; siempre libera la conexión y cierra el pool del comando.
-
-## database/seed.ts
-
-Inserta catálogos, configuración y administrador sin sobrescribir registros existentes.
-
-[Abrir fuente](../database/seed.ts)
-
-## database/seeds/seedAdmin.repository.ts
+## database/seeds/cargarDatosInicialesAdministracion.repositorio.ts
 
 Crea solo el administrador inicial. Nunca promueve cuentas existentes ni resetea claves.
 
-[Abrir fuente](../database/seeds/seedAdmin.repository.ts)
+[Abrir fuente](../database/seeds/cargarDatosInicialesAdministracion.repositorio.ts)
 
 | Exportación | Responsabilidad                                                                          |
 | ----------- | ---------------------------------------------------------------------------------------- |
@@ -5256,40 +5276,11 @@ export async function seedAdmin(connection: PoolConnection, email: string, passw
 - @param password - Contraseña inicial validada; solo se guarda su hash y no reemplaza la existente.
 - @returns Promesa sin valor; crea la cuenta inicial si falta y conserva cuentas ya existentes.
 
-## database/seeds/seedConfig.ts
-
-Lee configuración semilla validada.
-
-[Abrir fuente](../database/seeds/seedConfig.ts)
-
-| Exportación    | Responsabilidad                     |
-| -------------- | ----------------------------------- |
-| readSeedConfig | Lee configuración semilla validada. |
-
-### readSeedConfig
-
-```ts
-export function readSeedConfig();
-```
-
-- @returns Configuración tipada de administrador y negocio.
-- @throws ZodError si las variables no cumplen los límites documentados.
-
-## database/seeds/seedSchema.ts
-
-Esquema de datos iniciales; valida límites de bcrypt y valores de agenda.
-
-[Abrir fuente](../database/seeds/seedSchema.ts)
-
-| Exportación | Responsabilidad                                                           |
-| ----------- | ------------------------------------------------------------------------- |
-| seedSchema  | Esquema de datos iniciales; valida límites de bcrypt y valores de agenda. |
-
-## database/seeds/seedSettings.repository.ts
+## database/seeds/cargarDatosInicialesConfiguracion.repositorio.ts
 
 Inserta configuración inicial sin sobrescribir cambios posteriores del administrador.
 
-[Abrir fuente](../database/seeds/seedSettings.repository.ts)
+[Abrir fuente](../database/seeds/cargarDatosInicialesConfiguracion.repositorio.ts)
 
 | Exportación  | Responsabilidad                                                                       |
 | ------------ | ------------------------------------------------------------------------------------- |
@@ -5308,11 +5299,40 @@ export async function seedSettings(
 - @param config - Moneda, zona, capacidad y días/horas validados de BUSINESS_*; no sobrescribe edición administrativa.
 - @returns Promesa sin valor tras insertar únicamente la configuración y horarios ausentes.
 
-## database/splitSqlStatements.ts
+## database/seeds/cargarDatosInicialesConfiguracion.ts
+
+Lee configuración semilla validada.
+
+[Abrir fuente](../database/seeds/cargarDatosInicialesConfiguracion.ts)
+
+| Exportación    | Responsabilidad                     |
+| -------------- | ----------------------------------- |
+| readSeedConfig | Lee configuración semilla validada. |
+
+### readSeedConfig
+
+```ts
+export function readSeedConfig();
+```
+
+- @returns Configuración tipada de administrador y negocio.
+- @throws ZodError si las variables no cumplen los límites documentados.
+
+## database/seeds/cargarDatosInicialesEsquema.ts
+
+Esquema de datos iniciales; valida límites de bcrypt y valores de agenda.
+
+[Abrir fuente](../database/seeds/cargarDatosInicialesEsquema.ts)
+
+| Exportación | Responsabilidad                                                           |
+| ----------- | ------------------------------------------------------------------------- |
+| seedSchema  | Esquema de datos iniciales; valida límites de bcrypt y valores de agenda. |
+
+## database/separarSqlSentencias.ts
 
 Separa bloques delimitados con statement-breakpoint.
 
-[Abrir fuente](../database/splitSqlStatements.ts)
+[Abrir fuente](../database/separarSqlSentencias.ts)
 
 | Exportación        | Responsabilidad                                      |
 | ------------------ | ---------------------------------------------------- |
@@ -5327,11 +5347,11 @@ export function splitSqlStatements(sql: string): string[];
 - @param sql Archivo de migración o semilla.
 - @returns Sentencias no vacías, sin romper puntos y coma dentro de cadenas.
 
-## database/sqlDialect.ts
+## database/sqlDialecto.ts
 
 Detecta el motor real; nunca interpreta MySQL como si fuera MariaDB.
 
-[Abrir fuente](../database/sqlDialect.ts)
+[Abrir fuente](../database/sqlDialecto.ts)
 
 | Exportación  | Responsabilidad                                                                   |
 | ------------ | --------------------------------------------------------------------------------- |
@@ -5357,61 +5377,29 @@ export function migrationSql(sql: string, mariaDb: boolean);
 - @param mariaDb Motor comprobado en la misma conexión.
 - @returns SQL equivalente, con restricciones CHECK igualmente activas.
 
-## database/withMigrationLock.ts
-
-Ejecuta una tarea bajo lock de esquema y libera el lock si la tarea falla.
-
-[Abrir fuente](../database/withMigrationLock.ts)
-
-| Exportación       | Responsabilidad                                                            |
-| ----------------- | -------------------------------------------------------------------------- |
-| withMigrationLock | Ejecuta una tarea bajo lock de esquema y libera el lock si la tarea falla. |
-
-### withMigrationLock
-
-```ts
-export async function withMigrationLock(connection: PoolConnection, task: () => Promise<void>);
-```
-
-- @param connection - Conexión de sesión que adquiere y libera el lock.
-- @param task - Tarea de esquema ejecutada una vez adquirido el bloqueo de esta base.
-- @returns Promesa sin valor; libera el lock incluso si task falla y propaga ese error.
-
-## scripts/audit-source.mjs
+## scripts/auditar-codigo.mjs
 
 Punto de entrada del backend: comparte reglas con frontend y revisa también database/.
 
-[Abrir fuente](../scripts/audit-source.mjs)
+[Abrir fuente](../scripts/auditar-codigo.mjs)
 
-## scripts/document-source.mjs
+## scripts/documentar-codigo.mjs
 
 Genera documentación desde AST usando las herramientas comunes del repositorio.
 
-[Abrir fuente](../scripts/document-source.mjs)
+[Abrir fuente](../scripts/documentar-codigo.mjs)
 
-## scripts/exportSchemas.ts
+## scripts/exportarEsquemas.ts
 
 Esquemas de entrada OpenAPI obtenidos de las mismas validaciones que ejecuta Express.
 
-[Abrir fuente](../scripts/exportSchemas.ts)
+[Abrir fuente](../scripts/exportarEsquemas.ts)
 
-## tests/admin-panel.integration.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/admin-panel.integration.ts)
-
-## tests/admin-rules.test.ts
+## tests/agenda-equipo.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/admin-rules.test.ts)
-
-## tests/admin-updates.integration.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/admin-updates.integration.ts)
+[Abrir fuente](../tests/agenda-equipo.integration.ts)
 
 ## tests/agenda.integration.ts
 
@@ -5419,77 +5407,71 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/agenda.integration.ts)
 
-## tests/availability-reason.test.ts
+## tests/baseDeDatos.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/availability-reason.test.ts)
+[Abrir fuente](../tests/baseDeDatos.integration.ts)
 
-## tests/booking.integration.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/booking.integration.ts)
-
-## tests/business-hours.integration.ts
+## tests/cancelacion.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/business-hours.integration.ts)
+[Abrir fuente](../tests/cancelacion.integration.ts)
 
-## tests/cancellation.integration.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/cancellation.integration.ts)
-
-## tests/client-employee.integration.ts
+## tests/cliente-empleado.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/client-employee.integration.ts)
+[Abrir fuente](../tests/cliente-empleado.integration.ts)
 
-## tests/database.integration.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/database.integration.ts)
-
-## tests/env.test.ts
+## tests/correcciones-administracion.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/env.test.ts)
+[Abrir fuente](../tests/correcciones-administracion.integration.ts)
 
-## tests/health.test.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/health.test.ts)
-
-## tests/maintenance.test.ts
+## tests/disponibilidad-motivo.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/maintenance.test.ts)
+[Abrir fuente](../tests/disponibilidad-motivo.test.ts)
 
-## tests/management.integration.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/management.integration.ts)
-
-## tests/migrationChecksum.test.ts
+## tests/entorno.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/migrationChecksum.test.ts)
+[Abrir fuente](../tests/entorno.test.ts)
 
-## tests/oauth-link.integration.ts
+## tests/gestion.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/oauth-link.integration.ts)
+[Abrir fuente](../tests/gestion.integration.ts)
+
+## tests/horarios-atencion.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/horarios-atencion.integration.ts)
+
+## tests/horarios.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/horarios.test.ts)
+
+## tests/huellaMigracion.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/huellaMigracion.test.ts)
+
+## tests/mantenimiento.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/mantenimiento.test.ts)
 
 ## tests/oauth.integration.ts
 
@@ -5497,41 +5479,59 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/oauth.integration.ts)
 
-## tests/operations.integration.ts
+## tests/operaciones.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/operations.integration.ts)
+[Abrir fuente](../tests/operaciones.integration.ts)
 
-## tests/recovery.integration.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/recovery.integration.ts)
-
-## tests/recovery.test.ts
+## tests/panel-administracion.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/recovery.test.ts)
+[Abrir fuente](../tests/panel-administracion.integration.ts)
 
-## tests/schedule.test.ts
-
-Escenarios y aserciones que verifican el comportamiento descrito por cada test.
-
-[Abrir fuente](../tests/schedule.test.ts)
-
-## tests/security.integration.ts
+## tests/proveedores-sociales.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/security.integration.ts)
+[Abrir fuente](../tests/proveedores-sociales.test.ts)
 
-## tests/social-providers.test.ts
+## tests/recuperacion.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/social-providers.test.ts)
+[Abrir fuente](../tests/recuperacion.integration.ts)
+
+## tests/recuperacion.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/recuperacion.test.ts)
+
+## tests/reglas-administracion.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/reglas-administracion.test.ts)
+
+## tests/reserva.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/reserva.integration.ts)
+
+## tests/salud.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/salud.test.ts)
+
+## tests/seguridad.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/seguridad.integration.ts)
 
 ## tests/sql.test.ts
 
@@ -5539,11 +5539,11 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/sql.test.ts)
 
-## tests/support/context.ts
+## tests/support/contexto.ts
 
 Sesión tipada de un usuario de pruebas.
 
-[Abrir fuente](../tests/support/context.ts)
+[Abrir fuente](../tests/support/contexto.ts)
 
 | Exportación    | Responsabilidad                                                                         |
 | -------------- | --------------------------------------------------------------------------------------- |
@@ -5626,17 +5626,17 @@ export function future(offset: number);
 export async function firstSlot(token: string, vehicleId: string, date: string);
 ```
 
-## tests/team-agenda.integration.ts
+## tests/vehiculo-posterior.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/team-agenda.integration.ts)
+[Abrir fuente](../tests/vehiculo-posterior.integration.ts)
 
-## tests/vehicle-later.integration.ts
+## tests/vinculacion-oauth.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
-[Abrir fuente](../tests/vehicle-later.integration.ts)
+[Abrir fuente](../tests/vinculacion-oauth.integration.ts)
 
 ## eslint.config.ts
 

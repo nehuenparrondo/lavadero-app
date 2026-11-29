@@ -83,24 +83,24 @@ test('capas: prohíbe saltar servicio o repositorio, conservando imports solo de
   assert.equal(
     architectureFailures(
       ts,
-      parse("import { list } from './users.repository.js';"),
-      'src/users.controller.ts',
+      parse("import { list } from './usuarios.repositorio.js';"),
+      'src/usuarios.controlador.ts',
     ).length,
     1,
   );
   assert.equal(
     architectureFailures(
       ts,
-      parse("import { execute } from '../../utils/db.js';"),
-      'src/users.service.ts',
+      parse("import { execute } from '../../utils/baseDeDatos.js';"),
+      'src/usuarios.servicio.ts',
     ).length,
     1,
   );
   assert.deepEqual(
     architectureFailures(
       ts,
-      parse("import type { Executor } from '../../utils/db.js';"),
-      'src/users.service.ts',
+      parse("import type { Executor } from '../../utils/baseDeDatos.js';"),
+      'src/usuarios.servicio.ts',
     ),
     [],
   );

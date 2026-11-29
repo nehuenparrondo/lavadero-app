@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { useTheme } from '../../hooks/useTheme';
-import { Text } from './Text';
+import { useTheme } from '../../hooks/useTema';
+import { Text } from './Texto';
 /** Identidad con iniciales; no carga fotos ni recursos de terceros.
  * @param props - Nombre del perfil; url se conserva por compatibilidad del contrato.
  * @returns Monograma accesible y consistente para todos los roles.

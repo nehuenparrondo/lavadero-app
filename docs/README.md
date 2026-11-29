@@ -4,6 +4,8 @@ Esta es la entrada actual a la documentación del repositorio único. El código
 
 ## Orden de lectura
 
+La [guía para el profesor](../GUIA-PARA-EL-PROFESOR.md) resume qué archivo abrir para explicar cada función. Las [equivalencias de nombres](nombres-de-archivos.json) permiten seguir referencias de versiones anteriores.
+
 Para operar el lavadero, ir directamente al [manual de usuario de la raíz](../MANUAL-DE-USUARIO.md). Es la única guía operativa vigente; los manuales anteriores enlazan allí para evitar instrucciones contradictorias.
 
 1. [Arrancar el proyecto](../README.md): instalación, desarrollo local y publicación.

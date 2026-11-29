@@ -8,7 +8,7 @@ Cada componente tiene una responsabilidad y recibe datos/callbacks tipados. Los 
 
 Ícono vectorial decorativo; la acción contenedora debe aportar su nombre accesible.
 
-[Fuente](../src/components/atoms/AppIcon.tsx)
+[Fuente](../src/components/atoms/AplicacionIcono.tsx)
 
 Tipo del parámetro:
 
@@ -55,37 +55,11 @@ Uso:
 <Avatar name={name} />
 ```
 
-### Badge
-
-Etiqueta compacta con tono semántico.
-
-[Fuente](../src/components/atoms/Badge.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  label: string;
-  tone?: 'primary' | 'success' | 'danger' | 'warning';
-}
-```
-
-| Prop  | Obligatoria | Tipo                                              |
-| ----- | ----------- | ------------------------------------------------- |
-| label | Sí          | `string`                                          |
-| tone  | No          | `'primary' \| 'success' \| 'danger' \| 'warning'` |
-
-Uso:
-
-```tsx
-<Badge label="Guardar" />
-```
-
 ### Button
 
 Acción de 48 puntos con texto, ícono opcional y estado ocupado accesible.
 
-[Fuente](../src/components/atoms/Button.tsx)
+[Fuente](../src/components/atoms/Boton.tsx)
 
 Tipo del parámetro:
 
@@ -112,7 +86,7 @@ Uso:
 
 Contenido visual del botón, independiente de Pressable y de su política de interacción.
 
-[Fuente](../src/components/atoms/ButtonContent.tsx)
+[Fuente](../src/components/atoms/BotonContenido.tsx)
 
 Tipo del parámetro:
 
@@ -142,7 +116,7 @@ Uso:
 
 Acción visual pequeña con objetivo táctil amplio y etiqueta para lectores de pantalla.
 
-[Fuente](../src/components/atoms/CompactIconButton.tsx)
+[Fuente](../src/components/atoms/CompactoIconoBoton.tsx)
 
 Tipo del parámetro:
 
@@ -170,11 +144,55 @@ Uso:
 <CompactIconButton icon={icon} label="Guardar" onPress={handleAction} />
 ```
 
+### Input
+
+Entrada controlada accesible, con tema y altura táctil suficiente.
+
+[Fuente](../src/components/atoms/Entrada.tsx)
+
+Tipo del parámetro:
+
+```ts
+TextInputProps;
+```
+
+Uso:
+
+```tsx
+<Input />
+```
+
+### Badge
+
+Etiqueta compacta con tono semántico.
+
+[Fuente](../src/components/atoms/Etiqueta.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  label: string;
+  tone?: 'primary' | 'success' | 'danger' | 'warning';
+}
+```
+
+| Prop  | Obligatoria | Tipo                                              |
+| ----- | ----------- | ------------------------------------------------- |
+| label | Sí          | `string`                                          |
+| tone  | No          | `'primary' \| 'success' \| 'danger' \| 'warning'` |
+
+Uso:
+
+```tsx
+<Badge label="Guardar" />
+```
+
 ### FloatingAction
 
 Acción circular con nombre accesible y contraste adaptado al tema.
 
-[Fuente](../src/components/atoms/FloatingAction.tsx)
+[Fuente](../src/components/atoms/FlotantesAccion.tsx)
 
 Tipo del parámetro:
 
@@ -202,7 +220,7 @@ Uso:
 
 Símbolo decorativo; el control que lo contiene aporta la etiqueta accesible.
 
-[Fuente](../src/components/atoms/Icon.tsx)
+[Fuente](../src/components/atoms/Icono.tsx)
 
 Tipo del parámetro:
 
@@ -226,29 +244,11 @@ Uso:
 <Icon symbol={symbol} />
 ```
 
-### Input
-
-Entrada controlada accesible, con tema y altura táctil suficiente.
-
-[Fuente](../src/components/atoms/Input.tsx)
-
-Tipo del parámetro:
-
-```ts
-TextInputProps;
-```
-
-Uso:
-
-```tsx
-<Input />
-```
-
 ### Spinner
 
 Indicador de espera con color semántico y descripción accesible.
 
-[Fuente](../src/components/atoms/Spinner.tsx)
+[Fuente](../src/components/atoms/IndicadorCarga.tsx)
 
 Tipo del parámetro:
 
@@ -271,7 +271,7 @@ Uso:
 
 Texto con color semántico y tamaño consistente.
 
-[Fuente](../src/components/atoms/Text.tsx)
+[Fuente](../src/components/atoms/Texto.tsx)
 
 Tipo del parámetro:
 
@@ -287,107 +287,55 @@ Uso:
 
 ## molecules
 
-### AppointmentCancellation
+### ResponsiveGrid
 
-Conserva el motivo visible en el detalle, incluso después de leer el aviso de Inicio.
+Cuadrícula de dos columnas que conserva las claves y el orden de los elementos.
 
-[Fuente](../src/components/molecules/AppointmentCancellation.tsx)
+[Fuente](../src/components/molecules/AdaptableGrilla.tsx)
+
+Tipo del parámetro:
+
+```ts
+PropsWithChildren;
+```
+
+Uso:
+
+```tsx
+<ResponsiveGrid />
+```
+
+### OpeningHoursCard
+
+Muestra el horario confirmado y el estado real de conexión.
+
+[Fuente](../src/components/molecules/AperturaHorariosTarjeta.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  appointment: Appointment;
+  state: HealthState;
+  onRetry: () => void;
 }
 ```
 
-| Prop        | Obligatoria | Tipo          |
-| ----------- | ----------- | ------------- |
-| appointment | Sí          | `Appointment` |
+| Prop    | Obligatoria | Tipo          |
+| ------- | ----------- | ------------- |
+| state   | Sí          | `HealthState` |
+| onRetry | Sí          | `() => void`  |
 
 Uso:
 
 ```tsx
-<AppointmentCancellation appointment={appointment} />
-```
-
-### AppointmentCardFooter
-
-La ausencia de importe significa falta de permiso, nunca un total cero.
-
-[Fuente](../src/components/molecules/AppointmentCardFooter.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  appointment: Appointment;
-}
-```
-
-| Prop        | Obligatoria | Tipo          |
-| ----------- | ----------- | ------------- |
-| appointment | Sí          | `Appointment` |
-
-Uso:
-
-```tsx
-<AppointmentCardFooter appointment={appointment} />
-```
-
-### AppointmentNote
-
-Observación guardada con autor y fecha, diferenciada del campo para escribir otra.
-
-[Fuente](../src/components/molecules/AppointmentNote.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  note: NonNullable < Appointment['notes'] > [number];
-}
-```
-
-| Prop | Obligatoria | Tipo                                        |
-| ---- | ----------- | ------------------------------------------- |
-| note | Sí          | `NonNullable<Appointment['notes']>[number]` |
-
-Uso:
-
-```tsx
-<AppointmentNote note={note} />
-```
-
-### AppointmentVehicle
-
-Datos operativos presentes en la proyección de todos los roles.
-
-[Fuente](../src/components/molecules/AppointmentVehicle.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  appointment: Appointment;
-}
-```
-
-| Prop        | Obligatoria | Tipo          |
-| ----------- | ----------- | ------------- |
-| appointment | Sí          | `Appointment` |
-
-Uso:
-
-```tsx
-<AppointmentVehicle appointment={appointment} />
+<OpeningHoursCard state={state} onRetry={handleAction} />
 ```
 
 ### AuthReturnLink
 
 Regreso al ingreso desde registro o recuperación.
 
-[Fuente](../src/components/molecules/AuthReturnLink.tsx)
+[Fuente](../src/components/molecules/AutenticacionRegresoEnlace.tsx)
 
 No recibe propiedades.
 
@@ -397,17 +345,71 @@ Uso:
 <AuthReturnLink />
 ```
 
-### AvailableSlots
+### Notice
 
-Horarios ya validados por el servidor y estado vacío cuando la fecha está completa.
+Mensaje de error/éxito anunciado a lectores de pantalla.
 
-[Fuente](../src/components/molecules/AvailableSlots.tsx)
+[Fuente](../src/components/molecules/Aviso.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  quote: Availability;
+  error?: string | undefined;
+  message?: string | undefined;
+  onRetry?: () => void;
+}
+```
+
+| Prop    | Obligatoria | Tipo                  |
+| ------- | ----------- | --------------------- |
+| error   | No          | `string \| undefined` |
+| message | No          | `string \| undefined` |
+| onRetry | No          | `() => void`          |
+
+Uso:
+
+```tsx
+<Notice />
+```
+
+### SidebarLink
+
+Destino lateral con selección persistente y respuesta de hover/teclado del Pressable.
+
+[Fuente](../src/components/molecules/BarraLateralEnlace.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  item: NavigationItem;
+  active: boolean;
+}
+```
+
+| Prop   | Obligatoria | Tipo             |
+| ------ | ----------- | ---------------- |
+| item   | Sí          | `NavigationItem` |
+| active | Sí          | `boolean`        |
+
+Uso:
+
+```tsx
+<SidebarLink item={item} active={active} />
+```
+
+### SearchBar
+
+Búsqueda controlada, con etiqueta accesible y teclado de búsqueda.
+
+[Fuente](../src/components/molecules/BuscarBarra.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  label: string;
   value: string;
   onChange: (value: string) => void;
 }
@@ -415,66 +417,81 @@ Tipo del parámetro:
 
 | Prop     | Obligatoria | Tipo                      |
 | -------- | ----------- | ------------------------- |
-| quote    | Sí          | `Availability`            |
+| label    | Sí          | `string`                  |
 | value    | Sí          | `string`                  |
 | onChange | Sí          | `(value: string) => void` |
 
 Uso:
 
 ```tsx
-<AvailableSlots quote={quote} value={value} onChange={handleAction} />
+<SearchBar label="Guardar" value={value} onChange={handleAction} />
 ```
 
-### BookingSection
+### SearchSelect
 
-Agrupa un paso de la reserva con una jerarquía visual consistente.
+Selecciona una opción en un diálogo buscable sin ocupar toda la agenda.
 
-[Fuente](../src/components/molecules/BookingSection.tsx)
+[Fuente](../src/components/molecules/BuscarSeleccionar.tsx)
 
 Tipo del parámetro:
 
 ```ts
-PropsWithChildren<{ number: string; title: string }>;
+{
+  label: string;
+  options: Choice[];
+  value: string;
+  onChange: (value: string) => void;
+}
 ```
 
-| Prop   | Obligatoria | Tipo     |
-| ------ | ----------- | -------- |
-| number | Sí          | `string` |
-| title  | Sí          | `string` |
+| Prop     | Obligatoria | Tipo                      |
+| -------- | ----------- | ------------------------- |
+| label    | Sí          | `string`                  |
+| options  | Sí          | `Choice[]`                |
+| value    | Sí          | `string`                  |
+| onChange | Sí          | `(value: string) => void` |
 
 Uso:
 
 ```tsx
-<BookingSection number={number} title="Guardar" />
+<SearchSelect label="Guardar" options={options} value={value} onChange={handleAction} />
 ```
 
-### BrandLockup
+### SearchSelectResults
 
-Firma de marca compacta para acceso, menú y cabecera.
+Busca en todas las opciones, limitando las filas dibujadas para mantener fluidez.
 
-[Fuente](../src/components/molecules/BrandLockup.tsx)
+[Fuente](../src/components/molecules/BuscarSeleccionarResultados.tsx)
 
 Tipo del parámetro:
 
 ```ts
-{ inverse?: boolean }
+{
+  options: Choice[];
+  search: string;
+  value: string;
+  onChange: (value: string) => void;
+}
 ```
 
-| Prop    | Obligatoria | Tipo      |
-| ------- | ----------- | --------- |
-| inverse | No          | `boolean` |
+| Prop     | Obligatoria | Tipo                      |
+| -------- | ----------- | ------------------------- |
+| options  | Sí          | `Choice[]`                |
+| search   | Sí          | `string`                  |
+| value    | Sí          | `string`                  |
+| onChange | Sí          | `(value: string) => void` |
 
 Uso:
 
 ```tsx
-<BrandLockup />
+<SearchSelectResults options={options} search={search} value={value} onChange={handleAction} />
 ```
 
 ### CalendarDay
 
 Celda táctil del calendario o espacio vacío de la semana.
 
-[Fuente](../src/components/molecules/CalendarDay.tsx)
+[Fuente](../src/components/molecules/CalendarioDia.tsx)
 
 Tipo del parámetro:
 
@@ -502,7 +519,7 @@ Uso:
 
 Seis semanas de calendario, compartidas por web y dispositivos nativos.
 
-[Fuente](../src/components/molecules/CalendarGrid.tsx)
+[Fuente](../src/components/molecules/CalendarioGrilla.tsx)
 
 Tipo del parámetro:
 
@@ -530,7 +547,7 @@ Uso:
 
 Cambia el mes visible sin modificar la fecha del formulario.
 
-[Fuente](../src/components/molecules/CalendarNavigation.tsx)
+[Fuente](../src/components/molecules/CalendarioNavegacion.tsx)
 
 Tipo del parámetro:
 
@@ -552,298 +569,11 @@ Uso:
 <CalendarNavigation month={month} onChange={handleAction} />
 ```
 
-### CancellationNoticeMessage
-
-Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo.
-
-[Fuente](../src/components/molecules/CancellationNoticeMessage.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  notice: CancellationNotice;
-}
-```
-
-| Prop   | Obligatoria | Tipo                 |
-| ------ | ----------- | -------------------- |
-| notice | Sí          | `CancellationNotice` |
-
-Uso:
-
-```tsx
-<CancellationNoticeMessage notice={notice} />
-```
-
-### Card
-
-Superficie neutra para agrupar información; el estilo permite componer grids sin duplicarla.
-
-[Fuente](../src/components/molecules/Card.tsx)
-
-Tipo del parámetro:
-
-```ts
-PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
-```
-
-| Prop  | Obligatoria | Tipo                   |
-| ----- | ----------- | ---------------------- |
-| style | No          | `StyleProp<ViewStyle>` |
-
-Uso:
-
-```tsx
-<Card />
-```
-
-### CareGuide
-
-Ayuda basada en funciones existentes, sin prometer servicios ni tiempos fijos.
-
-[Fuente](../src/components/molecules/CareGuide.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<CareGuide />
-```
-
-### ChoiceButton
-
-Opción táctil con estado seleccionado accesible y contraste del tema.
-
-[Fuente](../src/components/molecules/ChoiceButton.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  option: Choice;
-  selected: boolean;
-  onPress: () => void;
-}
-```
-
-| Prop     | Obligatoria | Tipo         |
-| -------- | ----------- | ------------ |
-| option   | Sí          | `Choice`     |
-| selected | Sí          | `boolean`    |
-| onPress  | Sí          | `() => void` |
-
-Uso:
-
-```tsx
-<ChoiceButton option={option} selected={selected} onPress={handleAction} />
-```
-
-### ChoiceGroup
-
-Selector simple o múltiple; delega apariencia y transformación en piezas independientes.
-
-[Fuente](../src/components/molecules/ChoiceGroup.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  options: Choice[];
-  value: string;
-  onChange: (value: string) => void;
-  multiple?: boolean;
-}
-```
-
-| Prop     | Obligatoria | Tipo                      |
-| -------- | ----------- | ------------------------- |
-| options  | Sí          | `Choice[]`                |
-| value    | Sí          | `string`                  |
-| onChange | Sí          | `(value: string) => void` |
-| multiple | No          | `boolean`                 |
-
-Uso:
-
-```tsx
-<ChoiceGroup options={options} value={value} onChange={handleAction} />
-```
-
-### ConnectionNotice
-
-Aviso global durante el arranque, sin sacar al usuario de su pantalla.
-
-[Fuente](../src/components/molecules/ConnectionNotice.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<ConnectionNotice />
-```
-
-### ConnectionStatus
-
-Estado real de red.
-
-[Fuente](../src/components/molecules/ConnectionStatus.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  state: HealthState;
-  onRetry: () => void;
-}
-```
-
-| Prop    | Obligatoria | Tipo          |
-| ------- | ----------- | ------------- |
-| state   | Sí          | `HealthState` |
-| onRetry | Sí          | `() => void`  |
-
-Uso:
-
-```tsx
-<ConnectionStatus state={state} onRetry={handleAction} />
-```
-
-### ContractServiceLines
-
-Servicios históricos; solo muestra importes que el servidor incluyó en la proyección del rol.
-
-[Fuente](../src/components/molecules/ContractServiceLines.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  items: NonNullable<Appointment['services']>;
-  showDuration?: boolean;
-}
-```
-
-| Prop         | Obligatoria | Tipo                                   |
-| ------------ | ----------- | -------------------------------------- |
-| items        | Sí          | `NonNullable<Appointment['services']>` |
-| showDuration | No          | `boolean`                              |
-
-Uso:
-
-```tsx
-<ContractServiceLines items={items} />
-```
-
-### ControlledField
-
-Adapta un campo RHF a la molécula de entrada, incluyendo errores y blur.
-
-[Fuente](../src/components/molecules/ControlledField.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  field: FormFieldDefinition;
-  control: Control<Record<string, string>>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                              |
-| ------- | ----------- | --------------------------------- |
-| field   | Sí          | `FormFieldDefinition`             |
-| control | Sí          | `Control<Record<string, string>>` |
-
-Uso:
-
-```tsx
-<ControlledField field={field} control={control} />
-```
-
-### ControlledScrollView
-
-Asocia medidas y referencia con un controlador sin introducir otra región desplazable.
-
-[Fuente](../src/components/molecules/ControlledScrollView.tsx)
-
-Tipo del parámetro:
-
-```ts
-ComponentProps<typeof ScrollView> & {
-  controls: ReturnType<typeof useScrollControls>;
-}
-```
-
-| Prop     | Obligatoria | Tipo                                   |
-| -------- | ----------- | -------------------------------------- |
-| controls | Sí          | `ReturnType<typeof useScrollControls>` |
-
-Uso:
-
-```tsx
-<ControlledScrollView controls={controls} />
-```
-
-### DateInput
-
-Selección de fecha mediante calendario, con valor ISO separado de su presentación.
-
-[Fuente](../src/components/molecules/DateInput.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  onBlur?: (() => void) | undefined;
-}
-```
-
-| Prop     | Obligatoria | Tipo                        |
-| -------- | ----------- | --------------------------- |
-| label    | Sí          | `string`                    |
-| value    | Sí          | `string`                    |
-| onChange | Sí          | `(value: string) => void`   |
-| onBlur   | No          | `(() => void) \| undefined` |
-
-Uso:
-
-```tsx
-<DateInput label="Guardar" value={value} onChange={handleAction} />
-```
-
-### EmptyState
-
-Explica una colección vacía sin confundirla con carga o error de red.
-
-[Fuente](../src/components/molecules/EmptyState.tsx)
-
-Tipo del parámetro:
-
-```ts
-{ title: string; detail?: string }
-```
-
-| Prop   | Obligatoria | Tipo     |
-| ------ | ----------- | -------- |
-| title  | Sí          | `string` |
-| detail | No          | `string` |
-
-Uso:
-
-```tsx
-<EmptyState title="Guardar" />
-```
-
 ### FieldInput
 
 Ajusta teclado y privacidad según el tipo semántico del campo.
 
-[Fuente](../src/components/molecules/FieldInput.tsx)
+[Fuente](../src/components/molecules/CampoEntrada.tsx)
 
 Tipo del parámetro:
 
@@ -869,11 +599,345 @@ Uso:
 <FieldInput field={field} value={value} onChange={handleAction} />
 ```
 
+### CancellationNoticeMessage
+
+Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo.
+
+[Fuente](../src/components/molecules/CancelacionAvisoMensaje.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  notice: CancellationNotice;
+}
+```
+
+| Prop   | Obligatoria | Tipo                 |
+| ------ | ----------- | -------------------- |
+| notice | Sí          | `CancellationNotice` |
+
+Uso:
+
+```tsx
+<CancellationNoticeMessage notice={notice} />
+```
+
+### LoadingState
+
+Estado visible mientras se verifica sesión o se carga una lista.
+
+[Fuente](../src/components/molecules/CargaEstado.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ label?: string }
+```
+
+| Prop  | Obligatoria | Tipo     |
+| ----- | ----------- | -------- |
+| label | No          | `string` |
+
+Uso:
+
+```tsx
+<LoadingState />
+```
+
+### ConnectionNotice
+
+Aviso global durante el arranque, sin sacar al usuario de su pantalla.
+
+[Fuente](../src/components/molecules/ConexionAviso.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<ConnectionNotice />
+```
+
+### ConnectionStatus
+
+Estado real de red.
+
+[Fuente](../src/components/molecules/ConexionEstado.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  state: HealthState;
+  onRetry: () => void;
+}
+```
+
+| Prop    | Obligatoria | Tipo          |
+| ------- | ----------- | ------------- |
+| state   | Sí          | `HealthState` |
+| onRetry | Sí          | `() => void`  |
+
+Uso:
+
+```tsx
+<ConnectionStatus state={state} onRetry={handleAction} />
+```
+
+### ContractServiceLines
+
+Servicios históricos; solo muestra importes que el servidor incluyó en la proyección del rol.
+
+[Fuente](../src/components/molecules/ContratoServicioLineas.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  items: NonNullable<Appointment['services']>;
+  showDuration?: boolean;
+}
+```
+
+| Prop         | Obligatoria | Tipo                                   |
+| ------------ | ----------- | -------------------------------------- |
+| items        | Sí          | `NonNullable<Appointment['services']>` |
+| showDuration | No          | `boolean`                              |
+
+Uso:
+
+```tsx
+<ContractServiceLines items={items} />
+```
+
+### ControlledField
+
+Adapta un campo RHF a la molécula de entrada, incluyendo errores y blur.
+
+[Fuente](../src/components/molecules/ControladoCampo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  field: FormFieldDefinition;
+  control: Control<Record<string, string>>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                              |
+| ------- | ----------- | --------------------------------- |
+| field   | Sí          | `FormFieldDefinition`             |
+| control | Sí          | `Control<Record<string, string>>` |
+
+Uso:
+
+```tsx
+<ControlledField field={field} control={control} />
+```
+
+### ControlledScrollView
+
+Asocia medidas y referencia con un controlador sin introducir otra región desplazable.
+
+[Fuente](../src/components/molecules/ControladoDesplazamientoVista.tsx)
+
+Tipo del parámetro:
+
+```ts
+ComponentProps<typeof ScrollView> & {
+  controls: ReturnType<typeof useScrollControls>;
+}
+```
+
+| Prop     | Obligatoria | Tipo                                   |
+| -------- | ----------- | -------------------------------------- |
+| controls | Sí          | `ReturnType<typeof useScrollControls>` |
+
+Uso:
+
+```tsx
+<ControlledScrollView controls={controls} />
+```
+
+### QuotedTotal
+
+Total y duración estimados exactamente como los devuelve la cotización del servidor.
+
+[Fuente](../src/components/molecules/CotizadoTotal.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  quote: Availability;
+}
+```
+
+| Prop  | Obligatoria | Tipo           |
+| ----- | ----------- | -------------- |
+| quote | Sí          | `Availability` |
+
+Uso:
+
+```tsx
+<QuotedTotal quote={quote} />
+```
+
+### CareGuide
+
+Ayuda basada en funciones existentes, sin prometer servicios ni tiempos fijos.
+
+[Fuente](../src/components/molecules/CuidadoGuia.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<CareGuide />
+```
+
+### AvailableSlots
+
+Horarios ya validados por el servidor y estado vacío cuando la fecha está completa.
+
+[Fuente](../src/components/molecules/DisponibleHorarios.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  quote: Availability;
+  value: string;
+  onChange: (value: string) => void;
+}
+```
+
+| Prop     | Obligatoria | Tipo                      |
+| -------- | ----------- | ------------------------- |
+| quote    | Sí          | `Availability`            |
+| value    | Sí          | `string`                  |
+| onChange | Sí          | `(value: string) => void` |
+
+Uso:
+
+```tsx
+<AvailableSlots quote={quote} value={value} onChange={handleAction} />
+```
+
+### WorkspaceIdentity
+
+Nombre y rol de la sesión propia sobre fondos claros u oscuros.
+
+[Fuente](../src/components/molecules/EspacioTrabajoIdentidad.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  user: User;
+  inverse: boolean;
+}
+```
+
+| Prop    | Obligatoria | Tipo      |
+| ------- | ----------- | --------- |
+| user    | Sí          | `User`    |
+| inverse | Sí          | `boolean` |
+
+Uso:
+
+```tsx
+<WorkspaceIdentity user={user} inverse={inverse} />
+```
+
+### WorkspaceUser
+
+Acceso al perfil desde toda la identidad, tanto en cabecera como en barra lateral.
+
+[Fuente](../src/components/molecules/EspacioTrabajoUsuario.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  inverse?: boolean;
+  compact?: boolean;
+}
+```
+
+| Prop    | Obligatoria | Tipo      |
+| ------- | ----------- | --------- |
+| inverse | No          | `boolean` |
+| compact | No          | `boolean` |
+
+Uso:
+
+```tsx
+<WorkspaceUser />
+```
+
+### StatusBadge
+
+Estado de turno con color y texto, sin depender solamente del color.
+
+[Fuente](../src/components/molecules/EstadoEtiqueta.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  status: AppointmentStatus;
+}
+```
+
+| Prop   | Obligatoria | Tipo                |
+| ------ | ----------- | ------------------- |
+| status | Sí          | `AppointmentStatus` |
+
+Uso:
+
+```tsx
+<StatusBadge status={status} />
+```
+
+### DateInput
+
+Selección de fecha mediante calendario, con valor ISO separado de su presentación.
+
+[Fuente](../src/components/molecules/FechaEntrada.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: (() => void) | undefined;
+}
+```
+
+| Prop     | Obligatoria | Tipo                        |
+| -------- | ----------- | --------------------------- |
+| label    | Sí          | `string`                    |
+| value    | Sí          | `string`                    |
+| onChange | Sí          | `(value: string) => void`   |
+| onBlur   | No          | `(() => void) \| undefined` |
+
+Uso:
+
+```tsx
+<DateInput label="Guardar" value={value} onChange={handleAction} />
+```
+
 ### FloatingControls
 
 Controles persistentes abajo a la derecha; volver arriba aparece solo cuando es útil.
 
-[Fuente](../src/components/molecules/FloatingControls.tsx)
+[Fuente](../src/components/molecules/FlotantesControles.tsx)
 
 Tipo del parámetro:
 
@@ -901,7 +965,7 @@ Uso:
 
 Label, entrada y error, con selectors legibles para campos enumerados.
 
-[Fuente](../src/components/molecules/FormField.tsx)
+[Fuente](../src/components/molecules/FormularioCampo.tsx)
 
 Tipo del parámetro:
 
@@ -933,7 +997,7 @@ Uso:
 
 Ayuda de escritura y validación sin anunciar cada carácter a lectores de pantalla.
 
-[Fuente](../src/components/molecules/FormFieldFeedback.tsx)
+[Fuente](../src/components/molecules/FormularioCampoDevolucion.tsx)
 
 Tipo del parámetro:
 
@@ -957,33 +1021,11 @@ Uso:
 <FormFieldFeedback field={field} value={value} />
 ```
 
-### LoadingState
-
-Estado visible mientras se verifica sesión o se carga una lista.
-
-[Fuente](../src/components/molecules/LoadingState.tsx)
-
-Tipo del parámetro:
-
-```ts
-{ label?: string }
-```
-
-| Prop  | Obligatoria | Tipo     |
-| ----- | ----------- | -------- |
-| label | No          | `string` |
-
-Uso:
-
-```tsx
-<LoadingState />
-```
-
 ### MetricTile
 
 Indicador de solo lectura; recibe valores reales o un guion mientras no hay respuesta.
 
-[Fuente](../src/components/molecules/MetricTile.tsx)
+[Fuente](../src/components/molecules/IndicadorFicha.tsx)
 
 Tipo del parámetro:
 
@@ -1009,91 +1051,119 @@ Uso:
 <MetricTile label="Guardar" value={value} detail={detail} icon={icon} />
 ```
 
-### Notice
+### WorkdayGuide
 
-Mensaje de error/éxito anunciado a lectores de pantalla.
+Ayuda operacional; las acciones reales siguen en el detalle del turno.
 
-[Fuente](../src/components/molecules/Notice.tsx)
+[Fuente](../src/components/molecules/JornadaGuia.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<WorkdayGuide />
+```
+
+### WashIllustration
+
+Ilustración vectorial decorativa del servicio; no representa un vehículo del cliente.
+
+[Fuente](../src/components/molecules/LavadoIlustracion.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<WashIllustration />
+```
+
+### BrandLockup
+
+Firma de marca compacta para acceso, menú y cabecera.
+
+[Fuente](../src/components/molecules/MarcaLogotipo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ inverse?: boolean }
+```
+
+| Prop    | Obligatoria | Tipo      |
+| ------- | ----------- | --------- |
+| inverse | No          | `boolean` |
+
+Uso:
+
+```tsx
+<BrandLockup />
+```
+
+### ChoiceButton
+
+Opción táctil con estado seleccionado accesible y contraste del tema.
+
+[Fuente](../src/components/molecules/OpcionBoton.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  error?: string | undefined;
-  message?: string | undefined;
-  onRetry?: () => void;
+  option: Choice;
+  selected: boolean;
+  onPress: () => void;
 }
 ```
 
-| Prop    | Obligatoria | Tipo                  |
-| ------- | ----------- | --------------------- |
-| error   | No          | `string \| undefined` |
-| message | No          | `string \| undefined` |
-| onRetry | No          | `() => void`          |
+| Prop     | Obligatoria | Tipo         |
+| -------- | ----------- | ------------ |
+| option   | Sí          | `Choice`     |
+| selected | Sí          | `boolean`    |
+| onPress  | Sí          | `() => void` |
 
 Uso:
 
 ```tsx
-<Notice />
+<ChoiceButton option={option} selected={selected} onPress={handleAction} />
 ```
 
-### OpeningHoursCard
+### ChoiceGroup
 
-Muestra el horario confirmado y el estado real de conexión.
+Selector simple o múltiple; delega apariencia y transformación en piezas independientes.
 
-[Fuente](../src/components/molecules/OpeningHoursCard.tsx)
+[Fuente](../src/components/molecules/OpcionGrupo.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  state: HealthState;
-  onRetry: () => void;
+  options: Choice[];
+  value: string;
+  onChange: (value: string) => void;
+  multiple?: boolean;
 }
 ```
 
-| Prop    | Obligatoria | Tipo          |
-| ------- | ----------- | ------------- |
-| state   | Sí          | `HealthState` |
-| onRetry | Sí          | `() => void`  |
+| Prop     | Obligatoria | Tipo                      |
+| -------- | ----------- | ------------------------- |
+| options  | Sí          | `Choice[]`                |
+| value    | Sí          | `string`                  |
+| onChange | Sí          | `(value: string) => void` |
+| multiple | No          | `boolean`                 |
 
 Uso:
 
 ```tsx
-<OpeningHoursCard state={state} onRetry={handleAction} />
-```
-
-### OverviewColumns
-
-Composición 2:1 apilada cuando no hay espacio suficiente para dos columnas.
-
-[Fuente](../src/components/molecules/OverviewColumns.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  primary: ReactNode;
-  secondary: ReactNode;
-}
-```
-
-| Prop      | Obligatoria | Tipo        |
-| --------- | ----------- | ----------- |
-| primary   | Sí          | `ReactNode` |
-| secondary | Sí          | `ReactNode` |
-
-Uso:
-
-```tsx
-<OverviewColumns primary={primary} secondary={secondary} />
+<ChoiceGroup options={options} value={value} onChange={handleAction} />
 ```
 
 ### PageHeading
 
 Portada con contexto y una acción principal, adaptable al ancho y a la escala de texto.
 
-[Fuente](../src/components/molecules/PageHeading.tsx)
+[Fuente](../src/components/molecules/PaginaEncabezado.tsx)
 
 Tipo del parámetro:
 
@@ -1123,7 +1193,7 @@ Uso:
 
 Navegación de listas grandes sin perder búsqueda y filtros.
 
-[Fuente](../src/components/molecules/Pagination.tsx)
+[Fuente](../src/components/molecules/Paginacion.tsx)
 
 Tipo del parámetro:
 
@@ -1149,11 +1219,37 @@ Uso:
 <Pagination page={page} total={total} limit={limit} onChange={handleAction} />
 ```
 
+### OverviewColumns
+
+Composición 2:1 apilada cuando no hay espacio suficiente para dos columnas.
+
+[Fuente](../src/components/molecules/PanoramaColumnas.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  primary: ReactNode;
+  secondary: ReactNode;
+}
+```
+
+| Prop      | Obligatoria | Tipo        |
+| --------- | ----------- | ----------- |
+| primary   | Sí          | `ReactNode` |
+| secondary | Sí          | `ReactNode` |
+
+Uso:
+
+```tsx
+<OverviewColumns primary={primary} secondary={secondary} />
+```
+
 ### ProgressBar
 
 Barra accesible para comparar importes o cantidades reales de una serie.
 
-[Fuente](../src/components/molecules/ProgressBar.tsx)
+[Fuente](../src/components/molecules/ProgresoBarra.tsx)
 
 Tipo del parámetro:
 
@@ -1183,7 +1279,7 @@ Uso:
 
 Acceso a un recorrido existente; toda la tarjeta mantiene un único objetivo táctil.
 
-[Fuente](../src/components/molecules/QuickAction.tsx)
+[Fuente](../src/components/molecules/RapidoAccion.tsx)
 
 Tipo del parámetro:
 
@@ -1209,35 +1305,11 @@ Uso:
 <QuickAction title="Guardar" detail={detail} icon={icon} onPress={handleAction} />
 ```
 
-### QuotedTotal
-
-Total y duración estimados exactamente como los devuelve la cotización del servidor.
-
-[Fuente](../src/components/molecules/QuotedTotal.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  quote: Availability;
-}
-```
-
-| Prop  | Obligatoria | Tipo           |
-| ----- | ----------- | -------------- |
-| quote | Sí          | `Availability` |
-
-Uso:
-
-```tsx
-<QuotedTotal quote={quote} />
-```
-
 ### RecoveryRequestLink
 
 Alternativa explícita cuando el enlace de recuperación venció.
 
-[Fuente](../src/components/molecules/RecoveryRequestLink.tsx)
+[Fuente](../src/components/molecules/RecuperacionSolicitudEnlace.tsx)
 
 No recibe propiedades.
 
@@ -1247,117 +1319,64 @@ Uso:
 <RecoveryRequestLink />
 ```
 
-### ResponsiveGrid
+### BookingSection
 
-Cuadrícula de dos columnas que conserva las claves y el orden de los elementos.
+Agrupa un paso de la reserva con una jerarquía visual consistente.
 
-[Fuente](../src/components/molecules/ResponsiveGrid.tsx)
-
-Tipo del parámetro:
-
-```ts
-PropsWithChildren;
-```
-
-Uso:
-
-```tsx
-<ResponsiveGrid />
-```
-
-### SearchBar
-
-Búsqueda controlada, con etiqueta accesible y teclado de búsqueda.
-
-[Fuente](../src/components/molecules/SearchBar.tsx)
+[Fuente](../src/components/molecules/ReservaSeccion.tsx)
 
 Tipo del parámetro:
 
 ```ts
-{
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}
+PropsWithChildren<{ number: string; title: string }>;
 ```
 
-| Prop     | Obligatoria | Tipo                      |
-| -------- | ----------- | ------------------------- |
-| label    | Sí          | `string`                  |
-| value    | Sí          | `string`                  |
-| onChange | Sí          | `(value: string) => void` |
+| Prop   | Obligatoria | Tipo     |
+| ------ | ----------- | -------- |
+| number | Sí          | `string` |
+| title  | Sí          | `string` |
 
 Uso:
 
 ```tsx
-<SearchBar label="Guardar" value={value} onChange={handleAction} />
+<BookingSection number={number} title="Guardar" />
 ```
 
-### SearchSelect
+### WheelRow
 
-Selecciona una opción en un diálogo buscable sin ocupar toda la agenda.
+Una fila mantiene el tamaño táctil aunque la letra periférica se atenúe.
 
-[Fuente](../src/components/molecules/SearchSelect.tsx)
+[Fuente](../src/components/molecules/RuedaFila.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  label: string;
-  options: Choice[];
   value: string;
-  onChange: (value: string) => void;
+  selected: boolean;
+  distance: number;
+  onPress: () => void;
 }
 ```
 
-| Prop     | Obligatoria | Tipo                      |
-| -------- | ----------- | ------------------------- |
-| label    | Sí          | `string`                  |
-| options  | Sí          | `Choice[]`                |
-| value    | Sí          | `string`                  |
-| onChange | Sí          | `(value: string) => void` |
+| Prop     | Obligatoria | Tipo         |
+| -------- | ----------- | ------------ |
+| value    | Sí          | `string`     |
+| selected | Sí          | `boolean`    |
+| distance | Sí          | `number`     |
+| onPress  | Sí          | `() => void` |
 
 Uso:
 
 ```tsx
-<SearchSelect label="Guardar" options={options} value={value} onChange={handleAction} />
-```
-
-### SearchSelectResults
-
-Busca en todas las opciones, limitando las filas dibujadas para mantener fluidez.
-
-[Fuente](../src/components/molecules/SearchSelectResults.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  options: Choice[];
-  search: string;
-  value: string;
-  onChange: (value: string) => void;
-}
-```
-
-| Prop     | Obligatoria | Tipo                      |
-| -------- | ----------- | ------------------------- |
-| options  | Sí          | `Choice[]`                |
-| search   | Sí          | `string`                  |
-| value    | Sí          | `string`                  |
-| onChange | Sí          | `(value: string) => void` |
-
-Uso:
-
-```tsx
-<SearchSelectResults options={options} search={search} value={value} onChange={handleAction} />
+<WheelRow value={value} selected={selected} distance={distance} onPress={handleAction} />
 ```
 
 ### SectionHeader
 
 Jerarquía de sección, separada de la portada principal de cada experiencia.
 
-[Fuente](../src/components/molecules/SectionHeader.tsx)
+[Fuente](../src/components/molecules/SeccionCabecera.tsx)
 
 Tipo del parámetro:
 
@@ -1380,7 +1399,7 @@ Uso:
 
 Servicio con descripción, duración y tarifa del tipo seleccionado.
 
-[Fuente](../src/components/molecules/ServiceCard.tsx)
+[Fuente](../src/components/molecules/ServicioTarjeta.tsx)
 
 Tipo del parámetro:
 
@@ -1408,61 +1427,33 @@ Uso:
 <ServiceCard service={service} typeId={typeId} />
 ```
 
-### SidebarLink
+### Card
 
-Destino lateral con selección persistente y respuesta de hover/teclado del Pressable.
+Superficie neutra para agrupar información; el estilo permite componer grids sin duplicarla.
 
-[Fuente](../src/components/molecules/SidebarLink.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  item: NavigationItem;
-  active: boolean;
-}
-```
-
-| Prop   | Obligatoria | Tipo             |
-| ------ | ----------- | ---------------- |
-| item   | Sí          | `NavigationItem` |
-| active | Sí          | `boolean`        |
-
-Uso:
-
-```tsx
-<SidebarLink item={item} active={active} />
-```
-
-### StatusBadge
-
-Estado de turno con color y texto, sin depender solamente del color.
-
-[Fuente](../src/components/molecules/StatusBadge.tsx)
+[Fuente](../src/components/molecules/Tarjeta.tsx)
 
 Tipo del parámetro:
 
 ```ts
-{
-  status: AppointmentStatus;
-}
+PropsWithChildren<{ style?: StyleProp<ViewStyle> }>;
 ```
 
-| Prop   | Obligatoria | Tipo                |
-| ------ | ----------- | ------------------- |
-| status | Sí          | `AppointmentStatus` |
+| Prop  | Obligatoria | Tipo                   |
+| ----- | ----------- | ---------------------- |
+| style | No          | `StyleProp<ViewStyle>` |
 
 Uso:
 
 ```tsx
-<StatusBadge status={status} />
+<Card />
 ```
 
 ### TimeWheel
 
 Rueda de cinco filas con una hora central, operable por tacto, mouse y teclado.
 
-[Fuente](../src/components/molecules/TimeWheel.tsx)
+[Fuente](../src/components/molecules/TiempoRueda.tsx)
 
 Tipo del parámetro:
 
@@ -1490,7 +1481,7 @@ Uso:
 
 Alternativa al gesto para lectores de pantalla y navegación con teclado.
 
-[Fuente](../src/components/molecules/TimeWheelActions.tsx)
+[Fuente](../src/components/molecules/TiempoRuedaAcciones.tsx)
 
 Tipo del parámetro:
 
@@ -1510,11 +1501,130 @@ Uso:
 <TimeWheelActions w={w} />
 ```
 
+### AppointmentCancellation
+
+Conserva el motivo visible en el detalle, incluso después de leer el aviso de Inicio.
+
+[Fuente](../src/components/molecules/TurnoCancelacion.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+
+Uso:
+
+```tsx
+<AppointmentCancellation appointment={appointment} />
+```
+
+### AppointmentNote
+
+Observación guardada con autor y fecha, diferenciada del campo para escribir otra.
+
+[Fuente](../src/components/molecules/TurnoObservacion.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  note: NonNullable < Appointment['notes'] > [number];
+}
+```
+
+| Prop | Obligatoria | Tipo                                        |
+| ---- | ----------- | ------------------------------------------- |
+| note | Sí          | `NonNullable<Appointment['notes']>[number]` |
+
+Uso:
+
+```tsx
+<AppointmentNote note={note} />
+```
+
+### AppointmentCardFooter
+
+La ausencia de importe significa falta de permiso, nunca un total cero.
+
+[Fuente](../src/components/molecules/TurnoTarjetaPie.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+
+Uso:
+
+```tsx
+<AppointmentCardFooter appointment={appointment} />
+```
+
+### AppointmentVehicle
+
+Datos operativos presentes en la proyección de todos los roles.
+
+[Fuente](../src/components/molecules/TurnoVehiculo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+
+Uso:
+
+```tsx
+<AppointmentVehicle appointment={appointment} />
+```
+
+### EmptyState
+
+Explica una colección vacía sin confundirla con carga o error de red.
+
+[Fuente](../src/components/molecules/VacioEstado.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ title: string; detail?: string }
+```
+
+| Prop   | Obligatoria | Tipo     |
+| ------ | ----------- | -------- |
+| title  | Sí          | `string` |
+| detail | No          | `string` |
+
+Uso:
+
+```tsx
+<EmptyState title="Guardar" />
+```
+
 ### VehicleTypeItem
 
 Categoría y acciones del catálogo; una baja lógica conserva el nombre visible en el historial.
 
-[Fuente](../src/components/molecules/VehicleTypeItem.tsx)
+[Fuente](../src/components/molecules/VehiculoTipoElemento.tsx)
 
 Tipo del parámetro:
 
@@ -1538,170 +1648,13 @@ Uso:
 <VehicleTypeItem type={type} onEdit={handleAction} onDeactivate={handleAction} />
 ```
 
-### WashIllustration
-
-Ilustración vectorial decorativa del servicio; no representa un vehículo del cliente.
-
-[Fuente](../src/components/molecules/WashIllustration.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<WashIllustration />
-```
-
-### WheelRow
-
-Una fila mantiene el tamaño táctil aunque la letra periférica se atenúe.
-
-[Fuente](../src/components/molecules/WheelRow.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  value: string;
-  selected: boolean;
-  distance: number;
-  onPress: () => void;
-}
-```
-
-| Prop     | Obligatoria | Tipo         |
-| -------- | ----------- | ------------ |
-| value    | Sí          | `string`     |
-| selected | Sí          | `boolean`    |
-| distance | Sí          | `number`     |
-| onPress  | Sí          | `() => void` |
-
-Uso:
-
-```tsx
-<WheelRow value={value} selected={selected} distance={distance} onPress={handleAction} />
-```
-
-### WorkdayGuide
-
-Ayuda operacional; las acciones reales siguen en el detalle del turno.
-
-[Fuente](../src/components/molecules/WorkdayGuide.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<WorkdayGuide />
-```
-
-### WorkspaceIdentity
-
-Nombre y rol de la sesión propia sobre fondos claros u oscuros.
-
-[Fuente](../src/components/molecules/WorkspaceIdentity.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  user: User;
-  inverse: boolean;
-}
-```
-
-| Prop    | Obligatoria | Tipo      |
-| ------- | ----------- | --------- |
-| user    | Sí          | `User`    |
-| inverse | Sí          | `boolean` |
-
-Uso:
-
-```tsx
-<WorkspaceIdentity user={user} inverse={inverse} />
-```
-
-### WorkspaceUser
-
-Acceso al perfil desde toda la identidad, tanto en cabecera como en barra lateral.
-
-[Fuente](../src/components/molecules/WorkspaceUser.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  inverse?: boolean;
-  compact?: boolean;
-}
-```
-
-| Prop    | Obligatoria | Tipo      |
-| ------- | ----------- | --------- |
-| inverse | No          | `boolean` |
-| compact | No          | `boolean` |
-
-Uso:
-
-```tsx
-<WorkspaceUser />
-```
-
 ## organisms
-
-### AdminComplaintShortcut
-
-Hace visibles los reclamos nuevos desde el resumen sin esperar una recarga manual.
-
-[Fuente](../src/components/organisms/AdminComplaintShortcut.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  resource: ReturnType < typeof useDashboard > ['complaints'];
-}
-```
-
-| Prop     | Obligatoria | Tipo                                            |
-| -------- | ----------- | ----------------------------------------------- |
-| resource | Sí          | `ReturnType<typeof useDashboard>['complaints']` |
-
-Uso:
-
-```tsx
-<AdminComplaintShortcut resource={resource} />
-```
-
-### AdminMenu
-
-Menú administrativo móvil basado en el mismo catálogo que la barra lateral.
-
-[Fuente](../src/components/organisms/AdminMenu.tsx)
-
-Tipo del parámetro:
-
-```ts
-{ open: boolean; onClose: () => void }
-```
-
-| Prop    | Obligatoria | Tipo         |
-| ------- | ----------- | ------------ |
-| open    | Sí          | `boolean`    |
-| onClose | Sí          | `() => void` |
-
-Uso:
-
-```tsx
-<AdminMenu open={open} onClose={handleAction} />
-```
 
 ### AdminQueueLinks
 
 Lleva directamente a las dos bandejas que requieren atención administrativa.
 
-[Fuente](../src/components/organisms/AdminQueueLinks.tsx)
+[Fuente](../src/components/organisms/AdministracionColaEnlaces.tsx)
 
 Tipo del parámetro:
 
@@ -1721,11 +1674,34 @@ Uso:
 <AdminQueueLinks pending={pending} />
 ```
 
+### AdminMenu
+
+Menú administrativo móvil basado en el mismo catálogo que la barra lateral.
+
+[Fuente](../src/components/organisms/AdministracionMenu.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ open: boolean; onClose: () => void }
+```
+
+| Prop    | Obligatoria | Tipo         |
+| ------- | ----------- | ------------ |
+| open    | Sí          | `boolean`    |
+| onClose | Sí          | `() => void` |
+
+Uso:
+
+```tsx
+<AdminMenu open={open} onClose={handleAction} />
+```
+
 ### AdminQuickActions
 
 Accesos operativos que complementan la navegación administrativa.
 
-[Fuente](../src/components/organisms/AdminQuickActions.tsx)
+[Fuente](../src/components/organisms/AdministracionRapidoAcciones.tsx)
 
 No recibe propiedades.
 
@@ -1735,83 +1711,35 @@ Uso:
 <AdminQuickActions />
 ```
 
-### AppointmentActions
+### AdminComplaintShortcut
 
-Acciones del rol visible; el servidor vuelve a validarlas con propiedad/asignación.
+Hace visibles los reclamos nuevos desde el resumen sin esperar una recarga manual.
 
-[Fuente](../src/components/organisms/AppointmentActions.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  manager: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                                      |
-| ------- | ----------- | ----------------------------------------- |
-| manager | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentActions manager={manager} />
-```
-
-### AppointmentAdvancedFilters
-
-Mantiene los filtros de administración disponibles sin ocultar los resultados.
-
-[Fuente](../src/components/organisms/AppointmentAdvancedFilters.tsx)
+[Fuente](../src/components/organisms/AdministracionReclamoAccesoRapido.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  m: ReturnType<typeof useAppointments>;
+  resource: ReturnType < typeof useDashboard > ['complaints'];
 }
 ```
 
-| Prop | Obligatoria | Tipo                                 |
-| ---- | ----------- | ------------------------------------ |
-| m    | Sí          | `ReturnType<typeof useAppointments>` |
+| Prop     | Obligatoria | Tipo                                            |
+| -------- | ----------- | ----------------------------------------------- |
+| resource | Sí          | `ReturnType<typeof useDashboard>['complaints']` |
 
 Uso:
 
 ```tsx
-<AppointmentAdvancedFilters m={manager} />
-```
-
-### AppointmentAgendaPresets
-
-Accesos de una pulsación que aplican un conjunto coherente de filtros.
-
-[Fuente](../src/components/organisms/AppointmentAgendaPresets.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                 |
-| ---- | ----------- | ------------------------------------ |
-| m    | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentAgendaPresets m={manager} />
+<AdminComplaintShortcut resource={resource} />
 ```
 
 ### AppointmentAssignment
 
 Asigna un empleado activo sin mezclar esa acción con confirmar el turno.
 
-[Fuente](../src/components/organisms/AppointmentAssignment.tsx)
+[Fuente](../src/components/organisms/AsignacionResponsable.tsx)
 
 Tipo del parámetro:
 
@@ -1831,745 +1759,48 @@ Uso:
 <AppointmentAssignment m={manager} />
 ```
 
-### AppointmentCancellationDialog
+### SidebarNavigation
 
-Solicita motivo y confirma la cancelación mediante el comando del turno.
+Selección de destinos basada en rol y ruta, sin estado de navegación duplicado.
 
-[Fuente](../src/components/organisms/AppointmentCancellationDialog.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentCancellationDialog m={manager} />
-```
-
-### AppointmentCard
-
-Resumen compartido por los tres roles; no amplía los datos recibidos de la API.
-
-[Fuente](../src/components/organisms/AppointmentCard.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  appointment: Appointment;
-  onPress: () => void;
-}
-```
-
-| Prop        | Obligatoria | Tipo          |
-| ----------- | ----------- | ------------- |
-| appointment | Sí          | `Appointment` |
-| onPress     | Sí          | `() => void`  |
-
-Uso:
-
-```tsx
-<AppointmentCard appointment={appointment} onPress={handleAction} />
-```
-
-### AppointmentClientFilter
-
-Selector administrativo de titular; no se ofrece a otros roles.
-
-[Fuente](../src/components/organisms/AppointmentClientFilter.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                 |
-| ---- | ----------- | ------------------------------------ |
-| m    | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentClientFilter m={manager} />
-```
-
-### AppointmentDialogs
-
-Confirmaciones, cobro y comprobante histórico sin exponer datos de otros turnos.
-
-[Fuente](../src/components/organisms/AppointmentDialogs.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  manager: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                                      |
-| ------- | ----------- | ----------------------------------------- |
-| manager | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentDialogs manager={manager} />
-```
-
-### AppointmentEmployeeFilter
-
-Selector administrativo de empleado para restringir la consulta de turnos.
-
-[Fuente](../src/components/organisms/AppointmentEmployeeFilter.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                 |
-| ---- | ----------- | ------------------------------------ |
-| m    | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentEmployeeFilter m={manager} />
-```
-
-### AppointmentFilters
-
-Filtros por experiencia; cliente no puede seleccionar titulares ajenos.
-
-[Fuente](../src/components/organisms/AppointmentFilters.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  manager: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                                 |
-| ------- | ----------- | ------------------------------------ |
-| manager | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentFilters manager={manager} />
-```
-
-### AppointmentInformation
-
-Presenta el contrato del lavado sin modificar la reserva.
-
-[Fuente](../src/components/organisms/AppointmentInformation.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentInformation m={manager} />
-```
-
-### AppointmentList
-
-Compone la página actual y distingue carga, error y ausencia de turnos.
-
-[Fuente](../src/components/organisms/AppointmentList.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                 |
-| ---- | ----------- | ------------------------------------ |
-| m    | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentList m={manager} />
-```
-
-### AppointmentNotes
-
-Lista observaciones de trabajo y conecta la carga de una nueva nota.
-
-[Fuente](../src/components/organisms/AppointmentNotes.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentNotes m={manager} />
-```
-
-### AppointmentPagination
-
-Adapta la paginación del recurso sin repetirla entre experiencias.
-
-[Fuente](../src/components/organisms/AppointmentPagination.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  manager: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                                 |
-| ------- | ----------- | ------------------------------------ |
-| manager | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentPagination manager={manager} />
-```
-
-### AppointmentPaymentAction
-
-Ofrece registrar cobro solo con las capacidades vigentes.
-
-[Fuente](../src/components/organisms/AppointmentPaymentAction.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentPaymentAction m={manager} />
-```
-
-### AppointmentPaymentDialog
-
-Recoge importe, medio y referencia para registrar un cobro idempotente.
-
-[Fuente](../src/components/organisms/AppointmentPaymentDialog.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentPaymentDialog m={manager} />
-```
-
-### AppointmentPayments
-
-Muestra cobros registrados y saldo de la proyección autorizada.
-
-[Fuente](../src/components/organisms/AppointmentPayments.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentPayments m={manager} />
-```
-
-### AppointmentReceiptDialog
-
-Presenta el comprobante histórico; no constituye factura fiscal.
-
-[Fuente](../src/components/organisms/AppointmentReceiptDialog.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentReceiptDialog m={manager} />
-```
-
-### AppointmentResults
-
-Contenido de listado separado del ciclo de actualización de la pantalla.
-
-[Fuente](../src/components/organisms/AppointmentResults.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  manager: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                                 |
-| ------- | ----------- | ------------------------------------ |
-| manager | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentResults manager={manager} />
-```
-
-### AppointmentStatusEditor
-
-Confirma reservas antiguas que quedaron pendientes antes de la confirmación automática.
-
-[Fuente](../src/components/organisms/AppointmentStatusEditor.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentStatusEditor m={manager} />
-```
-
-### AppointmentStatusFilter
-
-Filtra la consulta por estado sin cambiar ningún turno.
-
-[Fuente](../src/components/organisms/AppointmentStatusFilter.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                 |
-| ---- | ----------- | ------------------------------------ |
-| m    | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<AppointmentStatusFilter m={manager} />
-```
-
-### AppointmentVehicleAttachment
-
-El cliente completa el vehículo de su turno confirmado, con la categoría que eligió al reservar.
-
-[Fuente](../src/components/organisms/AppointmentVehicleAttachment.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  appointment: Appointment;
-  refresh: () => Promise<void>;
-}
-```
-
-| Prop        | Obligatoria | Tipo                  |
-| ----------- | ----------- | --------------------- |
-| appointment | Sí          | `Appointment`         |
-| refresh     | Sí          | `() => Promise<void>` |
-
-Uso:
-
-```tsx
-<AppointmentVehicleAttachment appointment={appointment} refresh={refresh} />
-```
-
-### AppointmentVehicleDetail
-
-Conserva la descripción del cliente junto al turno, separada de los servicios cotizados.
-
-[Fuente](../src/components/organisms/AppointmentVehicleDetail.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentVehicleDetail m={manager} />
-```
-
-### AppointmentWashReport
-
-Detalle del parte con acciones para el responsable, la administración o el titular.
-
-[Fuente](../src/components/organisms/AppointmentWashReport.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentWashReport m={manager} />
-```
-
-### AppointmentWashReview
-
-La decisión siempre identifica el parte revisado para evitar aprobar un envío posterior.
-
-[Fuente](../src/components/organisms/AppointmentWashReview.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-  submissionId: string;
-}
-```
-
-| Prop         | Obligatoria | Tipo                                      |
-| ------------ | ----------- | ----------------------------------------- |
-| m            | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-| submissionId | Sí          | `string`                                  |
-
-Uso:
-
-```tsx
-<AppointmentWashReview m={manager} submissionId={submissionId} />
-```
-
-### AppointmentWashSubmit
-
-El responsable explica qué hizo y deja el turno listo para una inspección.
-
-[Fuente](../src/components/organisms/AppointmentWashSubmit.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<AppointmentWashSubmit m={manager} />
-```
-
-### BookingClientField
-
-Selecciona titular para una reserva asistida por administración.
-
-[Fuente](../src/components/organisms/BookingClientField.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  b: ReturnType<typeof useBooking>;
-}
-```
-
-| Prop | Obligatoria | Tipo                            |
-| ---- | ----------- | ------------------------------- |
-| b    | Sí          | `ReturnType<typeof useBooking>` |
-
-Uso:
-
-```tsx
-<BookingClientField b={b} />
-```
-
-### BookingInvitation
-
-Composición de la acción principal del cliente, sin información comercial fija.
-
-[Fuente](../src/components/organisms/BookingInvitation.tsx)
+[Fuente](../src/components/organisms/BarraLateralNavegacion.tsx)
 
 No recibe propiedades.
 
 Uso:
 
 ```tsx
-<BookingInvitation />
+<SidebarNavigation />
 ```
 
-### BookingInvitationCopy
+### WelcomePanel
 
-Contenido editorial de la portada de reserva, independiente de navegación e ilustración.
+Presentación inicial del producto.
 
-[Fuente](../src/components/organisms/BookingInvitationCopy.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<BookingInvitationCopy />
-```
-
-### BookingSchedule
-
-Ofrece calendario y rueda sobre una sola cotización vigente.
-
-[Fuente](../src/components/organisms/BookingSchedule.tsx)
+[Fuente](../src/components/organisms/BienvenidaPanel.tsx)
 
 Tipo del parámetro:
 
 ```ts
-{
-  b: ReturnType<typeof useBooking>;
-  onSave: () => void;
-}
+{ state: HealthState; onRetry: () => void }
 ```
 
-| Prop   | Obligatoria | Tipo                            |
-| ------ | ----------- | ------------------------------- |
-| b      | Sí          | `ReturnType<typeof useBooking>` |
-| onSave | Sí          | `() => void`                    |
+| Prop    | Obligatoria | Tipo          |
+| ------- | ----------- | ------------- |
+| state   | Sí          | `HealthState` |
+| onRetry | Sí          | `() => void`  |
 
 Uso:
 
 ```tsx
-<BookingSchedule b={b} onSave={handleAction} />
-```
-
-### BookingScheduleSave
-
-Agrega al resumen únicamente la hora elegida y todavía ofrecida por el servidor.
-
-[Fuente](../src/components/organisms/BookingScheduleSave.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  b: ReturnType<typeof useBooking>;
-  onSave: () => void;
-}
-```
-
-| Prop   | Obligatoria | Tipo                            |
-| ------ | ----------- | ------------------------------- |
-| b      | Sí          | `ReturnType<typeof useBooking>` |
-| onSave | Sí          | `() => void`                    |
-
-Uso:
-
-```tsx
-<BookingScheduleSave b={b} onSave={handleAction} />
-```
-
-### BookingServicesField
-
-Ofrece un lavado base y adicionales separados para el tipo cotizado.
-
-[Fuente](../src/components/organisms/BookingServicesField.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  b: Booking;
-}
-```
-
-| Prop | Obligatoria | Tipo      |
-| ---- | ----------- | --------- |
-| b    | Sí          | `Booking` |
-
-Uso:
-
-```tsx
-<BookingServicesField b={b} />
-```
-
-### BookingSummary
-
-Confirma únicamente una cotización y un horario que siguen vigentes.
-
-[Fuente](../src/components/organisms/BookingSummary.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  b: ReturnType<typeof useBooking>;
-}
-```
-
-| Prop | Obligatoria | Tipo                            |
-| ---- | ----------- | ------------------------------- |
-| b    | Sí          | `ReturnType<typeof useBooking>` |
-
-Uso:
-
-```tsx
-<BookingSummary b={b} />
-```
-
-### BookingSummarySchedule
-
-Identifica el horario guardado; nunca anuncia que ya existe un turno antes de confirmar.
-
-[Fuente](../src/components/organisms/BookingSummarySchedule.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  b: ReturnType<typeof useBooking>;
-}
-```
-
-| Prop | Obligatoria | Tipo                            |
-| ---- | ----------- | ------------------------------- |
-| b    | Sí          | `ReturnType<typeof useBooking>` |
-
-Uso:
-
-```tsx
-<BookingSummarySchedule b={b} />
-```
-
-### BookingTypeField
-
-Solicita solo la categoría que determina la cotización.
-
-[Fuente](../src/components/organisms/BookingTypeField.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  b: ReturnType<typeof useBooking>;
-}
-```
-
-| Prop | Obligatoria | Tipo                            |
-| ---- | ----------- | ------------------------------- |
-| b    | Sí          | `ReturnType<typeof useBooking>` |
-
-Uso:
-
-```tsx
-<BookingTypeField b={b} />
+<WelcomePanel state={state} onRetry={handleAction} />
 ```
 
 ### CancellationNoticeCard
 
 Cancelación del equipo con contexto, motivo completo y dos acciones inequívocas.
 
-[Fuente](../src/components/organisms/CancellationNoticeCard.tsx)
+[Fuente](../src/components/organisms/CancelacionAvisoTarjeta.tsx)
 
 Tipo del parámetro:
 
@@ -2597,7 +1828,7 @@ Uso:
 
 Avisos visibles en Inicio hasta que el cliente confirme haberlos leído.
 
-[Fuente](../src/components/organisms/ClientCancellationNotices.tsx)
+[Fuente](../src/components/organisms/ClienteCancelacionAvisos.tsx)
 
 Tipo del parámetro:
 
@@ -2617,11 +1848,41 @@ Uso:
 <ClientCancellationNotices notices={notices} />
 ```
 
+### CustomerMessageCard
+
+Muestra la conversación y, en devoluciones, el responsable y su descripción histórica.
+
+[Fuente](../src/components/organisms/ClienteMensajeTarjeta.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  item: CustomerMessage;
+  admin: boolean;
+  busy: boolean;
+  reply: (id: string, text: string) => Promise<void>;
+}
+```
+
+| Prop  | Obligatoria | Tipo                                          |
+| ----- | ----------- | --------------------------------------------- |
+| item  | Sí          | `CustomerMessage`                             |
+| admin | Sí          | `boolean`                                     |
+| busy  | Sí          | `boolean`                                     |
+| reply | Sí          | `(id: string, text: string) => Promise<void>` |
+
+Uso:
+
+```tsx
+<CustomerMessageCard item={item} admin={admin} busy={busy} reply={reply} />
+```
+
 ### ClientQuickActions
 
 Tareas de preparación antes de reservar; no duplica consultas del catálogo.
 
-[Fuente](../src/components/organisms/ClientQuickActions.tsx)
+[Fuente](../src/components/organisms/ClienteRapidoAcciones.tsx)
 
 No recibe propiedades.
 
@@ -2635,7 +1896,7 @@ Uso:
 
 Limpieza confirmada del inicio propio sin cancelar las visitas del cliente.
 
-[Fuente](../src/components/organisms/ClientVisitHeader.tsx)
+[Fuente](../src/components/organisms/ClienteVisitaCabecera.tsx)
 
 Tipo del parámetro:
 
@@ -2659,7 +1920,7 @@ Uso:
 
 Visitas autorizadas, con carga/error separados del estado vacío.
 
-[Fuente](../src/components/organisms/ClientVisitList.tsx)
+[Fuente](../src/components/organisms/ClienteVisitaLista.tsx)
 
 Tipo del parámetro:
 
@@ -2683,7 +1944,7 @@ Uso:
 
 Estados consistentes de lista: carga inicial, error recuperable y vacío.
 
-[Fuente](../src/components/organisms/CollectionState.tsx)
+[Fuente](../src/components/organisms/ColeccionEstado.tsx)
 
 Tipo del parámetro:
 
@@ -2717,153 +1978,83 @@ Uso:
 />
 ```
 
-### CustomerMessageCard
+### PasswordResetForm
 
-Muestra la conversación y, en devoluciones, el responsable y su descripción histórica.
+Campos de confirmación separados de la navegación y del enlace privado.
 
-[Fuente](../src/components/organisms/CustomerMessageCard.tsx)
+[Fuente](../src/components/organisms/ContrasenaRestablecerFormulario.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  item: CustomerMessage;
-  admin: boolean;
+  submit: (values: Record<string, string>) => Promise<void>;
   busy: boolean;
-  reply: (id: string, text: string) => Promise<void>;
 }
 ```
 
-| Prop  | Obligatoria | Tipo                                          |
-| ----- | ----------- | --------------------------------------------- |
-| item  | Sí          | `CustomerMessage`                             |
-| admin | Sí          | `boolean`                                     |
-| busy  | Sí          | `boolean`                                     |
-| reply | Sí          | `(id: string, text: string) => Promise<void>` |
+| Prop   | Obligatoria | Tipo                                                |
+| ------ | ----------- | --------------------------------------------------- |
+| submit | Sí          | `(values: Record<string, string>) => Promise<void>` |
+| busy   | Sí          | `boolean`                                           |
 
 Uso:
 
 ```tsx
-<CustomerMessageCard item={item} admin={admin} busy={busy} reply={reply} />
+<PasswordResetForm submit={submit} busy={busy} />
 ```
 
-### DashboardHeading
+### ScrollSurface
 
-Presentación del tablero y su acción prioritaria de ingreso presencial.
+Superficie acotada que mantiene los controles fuera del contenido desplazable.
 
-[Fuente](../src/components/organisms/DashboardHeading.tsx)
+[Fuente](../src/components/organisms/DesplazamientoSuperficie.tsx)
 
-No recibe propiedades.
+Tipo del parámetro:
+
+```ts
+ComponentProps<typeof ScrollView> & { scrollRequest?: ScrollRequest | undefined }
+```
+
+| Prop          | Obligatoria | Tipo                         |
+| ------------- | ----------- | ---------------------------- |
+| scrollRequest | No          | `ScrollRequest \| undefined` |
 
 Uso:
 
 ```tsx
-<DashboardHeading />
+<ScrollSurface />
 ```
 
-### DashboardIndicators
+### SignOutDialog
 
-Métricas diarias y pendientes desde hoy; un recurso no disponible muestra un guion.
+La cuenta permanece abierta hasta confirmar; cancelar o cerrar el diálogo no revoca la sesión.
 
-[Fuente](../src/components/organisms/DashboardIndicators.tsx)
+[Fuente](../src/components/organisms/DialogoCerrarSesion.tsx)
 
 Tipo del parámetro:
 
 ```ts
 {
-  report: ReturnType < typeof useDashboard > ['report'];
-  pending: ReturnType < typeof useDashboard > ['pending'];
+  exit: ReturnType<typeof useSignOutConfirmation>;
 }
 ```
 
-| Prop    | Obligatoria | Tipo                                         |
-| ------- | ----------- | -------------------------------------------- |
-| report  | Sí          | `ReturnType<typeof useDashboard>['report']`  |
-| pending | Sí          | `ReturnType<typeof useDashboard>['pending']` |
+| Prop | Obligatoria | Tipo                                        |
+| ---- | ----------- | ------------------------------------------- |
+| exit | Sí          | `ReturnType<typeof useSignOutConfirmation>` |
 
 Uso:
 
 ```tsx
-<DashboardIndicators report={report} pending={pending} />
-```
-
-### DashboardPending
-
-Turnos por atender del negocio; un fallo de consulta no se anuncia como lista vacía.
-
-[Fuente](../src/components/organisms/DashboardPending.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  resource: ReturnType < typeof useDashboard > ['pending'];
-}
-```
-
-| Prop     | Obligatoria | Tipo                                         |
-| -------- | ----------- | -------------------------------------------- |
-| resource | Sí          | `ReturnType<typeof useDashboard>['pending']` |
-
-Uso:
-
-```tsx
-<DashboardPending resource={resource} />
-```
-
-### EmployeeAppointmentResults
-
-Filtros y resultados compartidos por agenda e historial del equipo.
-
-[Fuente](../src/components/organisms/EmployeeAppointmentResults.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  manager: ReturnType<typeof useAppointments>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                                 |
-| ------- | ----------- | ------------------------------------ |
-| manager | Sí          | `ReturnType<typeof useAppointments>` |
-
-Uso:
-
-```tsx
-<EmployeeAppointmentResults manager={manager} />
-```
-
-### EmployeePaidFinish
-
-El cobro completo habilita el cierre directo, conservando descripción y responsable.
-
-[Fuente](../src/components/organisms/EmployeePaidFinish.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useAppointmentDetail>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                      |
-| ---- | ----------- | ----------------------------------------- |
-| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
-
-Uso:
-
-```tsx
-<EmployeePaidFinish m={manager} />
+<SignOutDialog exit={exit} />
 ```
 
 ### EmployeeWorkAction
 
 Inicia el lavado; la finalización se compone por separado con el parte y el saldo.
 
-[Fuente](../src/components/organisms/EmployeeWorkAction.tsx)
+[Fuente](../src/components/organisms/EmpleadoTrabajoAccion.tsx)
 
 Tipo del parámetro:
 
@@ -2883,11 +2074,35 @@ Uso:
 <EmployeeWorkAction m={manager} />
 ```
 
+### EmployeeAppointmentResults
+
+Filtros y resultados compartidos por agenda e historial del equipo.
+
+[Fuente](../src/components/organisms/EmpleadoTurnoResultados.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                                 |
+| ------- | ----------- | ------------------------------------ |
+| manager | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<EmployeeAppointmentResults manager={manager} />
+```
+
 ### EntityForm
 
 Formulario RHF + Zod con errores por campo y callback sin HTTP propio.
 
-[Fuente](../src/components/organisms/EntityForm.tsx)
+[Fuente](../src/components/organisms/EntidadFormulario.tsx)
 
 Tipo del parámetro:
 
@@ -2915,11 +2130,311 @@ Uso:
 <EntityForm fields={fields} onSubmit={handleAction} />
 ```
 
+### WorkspaceSidebar
+
+Estructura lateral independiente del catálogo de destinos y de su selección.
+
+[Fuente](../src/components/organisms/EspacioTrabajoBarraLateral.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<WorkspaceSidebar />
+```
+
+### WorkspaceHeader
+
+Cabecera visual común; su área interactiva conserva su propio estado de menú.
+
+[Fuente](../src/components/organisms/EspacioTrabajoCabecera.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  wide: boolean;
+}
+```
+
+| Prop | Obligatoria | Tipo      |
+| ---- | ----------- | --------- |
+| wide | Sí          | `boolean` |
+
+Uso:
+
+```tsx
+<WorkspaceHeader wide={wide} />
+```
+
+### WorkspaceHeaderActions
+
+Área de interacción de cabecera, separada del posicionamiento visual.
+
+[Fuente](../src/components/organisms/EspacioTrabajoCabeceraAcciones.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  wide: boolean;
+}
+```
+
+| Prop | Obligatoria | Tipo      |
+| ---- | ----------- | --------- |
+| wide | Sí          | `boolean` |
+
+Uso:
+
+```tsx
+<WorkspaceHeaderActions wide={wide} />
+```
+
+### WorkspaceFrame
+
+Estructura común independiente del contenido y de las consultas de cada pantalla.
+
+[Fuente](../src/components/organisms/EspacioTrabajoMarco.tsx)
+
+Tipo del parámetro:
+
+```ts
+PropsWithChildren;
+```
+
+Uso:
+
+```tsx
+<WorkspaceFrame />
+```
+
+### EmployeePaidFinish
+
+El cobro completo habilita el cierre directo, conservando descripción y responsable.
+
+[Fuente](../src/components/organisms/FinalizarLavadoCobrado.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<EmployeePaidFinish m={manager} />
+```
+
+### SignInForm
+
+Valida email y contraseña y delega el acceso en useSignIn.
+
+[Fuente](../src/components/organisms/FormularioIngreso.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  login: ReturnType<typeof useSignIn>;
+}
+```
+
+| Prop  | Obligatoria | Tipo                           |
+| ----- | ----------- | ------------------------------ |
+| login | Sí          | `ReturnType<typeof useSignIn>` |
+
+Uso:
+
+```tsx
+<SignInForm login={login} />
+```
+
+### ScheduleSelector
+
+Horarios y total provienen del backend; no calcula precios en el cliente.
+
+[Fuente](../src/components/organisms/HorariosSelector.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  booking: ReturnType<typeof useBooking>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                            |
+| ------- | ----------- | ------------------------------- |
+| booking | Sí          | `ReturnType<typeof useBooking>` |
+
+Uso:
+
+```tsx
+<ScheduleSelector booking={booking} />
+```
+
+### ReportSummary
+
+Compone indicadores, ingresos semanales y servicios desde un único reporte.
+
+[Fuente](../src/components/organisms/InformeResumen.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  report: Report;
+}
+```
+
+| Prop   | Obligatoria | Tipo     |
+| ------ | ----------- | -------- |
+| report | Sí          | `Report` |
+
+Uso:
+
+```tsx
+<ReportSummary report={report} />
+```
+
+### WalkInConfirmation
+
+Distingue la estimación de disponibilidad del turno ya guardado.
+
+[Fuente](../src/components/organisms/IngresoSinTurnoConfirmacion.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useWalkIn>;
+}
+```
+
+| Prop | Obligatoria | Tipo                           |
+| ---- | ----------- | ------------------------------ |
+| m    | Sí          | `ReturnType<typeof useWalkIn>` |
+
+Uso:
+
+```tsx
+<WalkInConfirmation m={manager} />
+```
+
+### WalkInServices
+
+Reutiliza reglas de lavado único y adicionales por categoría, con precios visibles.
+
+[Fuente](../src/components/organisms/IngresoSinTurnoServicios.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useWalkIn>;
+}
+```
+
+| Prop | Obligatoria | Tipo                           |
+| ---- | ----------- | ------------------------------ |
+| m    | Sí          | `ReturnType<typeof useWalkIn>` |
+
+Uso:
+
+```tsx
+<WalkInServices m={manager} />
+```
+
+### WalkInVehicle
+
+Solicita solo patente y categoría; los datos de contacto son opcionales.
+
+[Fuente](../src/components/organisms/IngresoSinTurnoVehiculo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useWalkIn>;
+}
+```
+
+| Prop | Obligatoria | Tipo                           |
+| ---- | ----------- | ------------------------------ |
+| m    | Sí          | `ReturnType<typeof useWalkIn>` |
+
+Uso:
+
+```tsx
+<WalkInVehicle m={manager} />
+```
+
+### RevenueByWeek
+
+Compara semanas con cifras recalculadas por el servidor, sin metas ficticias.
+
+[Fuente](../src/components/organisms/IngresosPorSemana.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  report: Report;
+}
+```
+
+| Prop   | Obligatoria | Tipo     |
+| ------ | ----------- | -------- |
+| report | Sí          | `Report` |
+
+Uso:
+
+```tsx
+<RevenueByWeek report={report} />
+```
+
+### WashFeedbackForm
+
+Captura una devolución del titular después de que se confirma el trabajo.
+
+[Fuente](../src/components/organisms/LavadoDevolucionFormulario.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointmentId: string;
+  sent: boolean;
+  refresh: () => Promise<void>;
+}
+```
+
+| Prop          | Obligatoria | Tipo                  |
+| ------------- | ----------- | --------------------- |
+| appointmentId | Sí          | `string`              |
+| sent          | Sí          | `boolean`             |
+| refresh       | Sí          | `() => Promise<void>` |
+
+Uso:
+
+```tsx
+<WashFeedbackForm appointmentId={appointmentId} sent={sent} refresh={refresh} />
+```
+
 ### ModalContent
 
 Panel desplazable; los controles flotantes quedan fuera para no tapar el formulario.
 
-[Fuente](../src/components/organisms/ModalContent.tsx)
+[Fuente](../src/components/organisms/ModalContenido.tsx)
 
 Tipo del parámetro:
 
@@ -2979,7 +2494,7 @@ Uso:
 
 Confirma la contraseña local una sola vez antes de unir ambas formas de ingreso.
 
-[Fuente](../src/components/organisms/OAuthLinkForm.tsx)
+[Fuente](../src/components/organisms/OauthEnlaceFormulario.tsx)
 
 Tipo del parámetro:
 
@@ -3003,239 +2518,11 @@ Uso:
 <OAuthLinkForm onSubmit={handleAction} busy={busy} error={error} />
 ```
 
-### PasswordResetForm
-
-Campos de confirmación separados de la navegación y del enlace privado.
-
-[Fuente](../src/components/organisms/PasswordResetForm.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  submit: (values: Record<string, string>) => Promise<void>;
-  busy: boolean;
-}
-```
-
-| Prop   | Obligatoria | Tipo                                                |
-| ------ | ----------- | --------------------------------------------------- |
-| submit | Sí          | `(values: Record<string, string>) => Promise<void>` |
-| busy   | Sí          | `boolean`                                           |
-
-Uso:
-
-```tsx
-<PasswordResetForm submit={submit} busy={busy} />
-```
-
-### PendingAppointments
-
-Solicitudes pendientes del tablero y acceso a la gestión completa.
-
-[Fuente](../src/components/organisms/PendingAppointments.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  items: Appointment[];
-  loading: boolean;
-}
-```
-
-| Prop    | Obligatoria | Tipo            |
-| ------- | ----------- | --------------- |
-| items   | Sí          | `Appointment[]` |
-| loading | Sí          | `boolean`       |
-
-Uso:
-
-```tsx
-<PendingAppointments items={items} loading={loading} />
-```
-
-### PopularServices
-
-Presenta frecuencias reales de servicios en el período consultado.
-
-[Fuente](../src/components/organisms/PopularServices.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  report: Report;
-}
-```
-
-| Prop   | Obligatoria | Tipo     |
-| ------ | ----------- | -------- |
-| report | Sí          | `Report` |
-
-Uso:
-
-```tsx
-<PopularServices report={report} />
-```
-
-### ProfileHeader
-
-Cabecera común de Cliente, Empleado y Administrador con salida en la esquina superior derecha.
-
-[Fuente](../src/components/organisms/ProfileHeader.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<ProfileHeader />
-```
-
-### ProfileIdentity
-
-Identifica la sesión propia con nombre, email y avatar opcional.
-
-[Fuente](../src/components/organisms/ProfileIdentity.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  p: ReturnType<typeof useProfile>;
-}
-```
-
-| Prop | Obligatoria | Tipo                            |
-| ---- | ----------- | ------------------------------- |
-| p    | Sí          | `ReturnType<typeof useProfile>` |
-
-Uso:
-
-```tsx
-<ProfileIdentity p={p} />
-```
-
-### ProfilePasswordForm
-
-Confirma la contraseña actual y solicita la nueva al servidor.
-
-[Fuente](../src/components/organisms/ProfilePasswordForm.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  p: ReturnType<typeof useProfile>;
-}
-```
-
-| Prop | Obligatoria | Tipo                            |
-| ---- | ----------- | ------------------------------- |
-| p    | Sí          | `ReturnType<typeof useProfile>` |
-
-Uso:
-
-```tsx
-<ProfilePasswordForm p={p} />
-```
-
-### RecoveryScreen
-
-Mantiene legibles los formularios de acceso en teléfono y escritorio.
-
-[Fuente](../src/components/organisms/RecoveryScreen.tsx)
-
-Tipo del parámetro:
-
-```ts
-PropsWithChildren;
-```
-
-Uso:
-
-```tsx
-<RecoveryScreen />
-```
-
-### ReportSummary
-
-Compone indicadores, ingresos semanales y servicios desde un único reporte.
-
-[Fuente](../src/components/organisms/ReportSummary.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  report: Report;
-}
-```
-
-| Prop   | Obligatoria | Tipo     |
-| ------ | ----------- | -------- |
-| report | Sí          | `Report` |
-
-Uso:
-
-```tsx
-<ReportSummary report={report} />
-```
-
-### RevenueByWeek
-
-Compara semanas con cifras recalculadas por el servidor, sin metas ficticias.
-
-[Fuente](../src/components/organisms/RevenueByWeek.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  report: Report;
-}
-```
-
-| Prop   | Obligatoria | Tipo     |
-| ------ | ----------- | -------- |
-| report | Sí          | `Report` |
-
-Uso:
-
-```tsx
-<RevenueByWeek report={report} />
-```
-
-### ScheduleSelector
-
-Horarios y total provienen del backend; no calcula precios en el cliente.
-
-[Fuente](../src/components/organisms/ScheduleSelector.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  booking: ReturnType<typeof useBooking>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                            |
-| ------- | ----------- | ------------------------------- |
-| booking | Sí          | `ReturnType<typeof useBooking>` |
-
-Uso:
-
-```tsx
-<ScheduleSelector booking={booking} />
-```
-
 ### Screen
 
 Marco de todos los roles con controles flotantes y actualización al regresar.
 
-[Fuente](../src/components/organisms/Screen.tsx)
+[Fuente](../src/components/organisms/Pantalla.tsx)
 
 Tipo del parámetro:
 
@@ -3269,7 +2556,7 @@ Uso:
 
 Contenido común con espacio reservado para los controles flotantes.
 
-[Fuente](../src/components/organisms/ScreenContent.tsx)
+[Fuente](../src/components/organisms/PantallaContenido.tsx)
 
 Tipo del parámetro:
 
@@ -3293,33 +2580,419 @@ Uso:
 <ScreenContent refreshing={refreshing} />
 ```
 
-### ScrollSurface
+### RecoveryScreen
 
-Superficie acotada que mantiene los controles fuera del contenido desplazable.
+Mantiene legibles los formularios de acceso en teléfono y escritorio.
 
-[Fuente](../src/components/organisms/ScrollSurface.tsx)
+[Fuente](../src/components/organisms/PantallaRecuperacion.tsx)
 
 Tipo del parámetro:
 
 ```ts
-ComponentProps<typeof ScrollView> & { scrollRequest?: ScrollRequest | undefined }
+PropsWithChildren;
 ```
-
-| Prop          | Obligatoria | Tipo                         |
-| ------------- | ----------- | ---------------------------- |
-| scrollRequest | No          | `ScrollRequest \| undefined` |
 
 Uso:
 
 ```tsx
-<ScrollSurface />
+<RecoveryScreen />
+```
+
+### PendingAppointments
+
+Solicitudes pendientes del tablero y acceso a la gestión completa.
+
+[Fuente](../src/components/organisms/PendientesTurnos.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  items: Appointment[];
+  loading: boolean;
+}
+```
+
+| Prop    | Obligatoria | Tipo            |
+| ------- | ----------- | --------------- |
+| items   | Sí          | `Appointment[]` |
+| loading | Sí          | `boolean`       |
+
+Uso:
+
+```tsx
+<PendingAppointments items={items} loading={loading} />
+```
+
+### ProfileHeader
+
+Cabecera común de Cliente, Empleado y Administrador con salida en la esquina superior derecha.
+
+[Fuente](../src/components/organisms/PerfilCabecera.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<ProfileHeader />
+```
+
+### ProfilePasswordForm
+
+Confirma la contraseña actual y solicita la nueva al servidor.
+
+[Fuente](../src/components/organisms/PerfilContrasenaFormulario.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  p: ReturnType<typeof useProfile>;
+}
+```
+
+| Prop | Obligatoria | Tipo                            |
+| ---- | ----------- | ------------------------------- |
+| p    | Sí          | `ReturnType<typeof useProfile>` |
+
+Uso:
+
+```tsx
+<ProfilePasswordForm p={p} />
+```
+
+### ProfileIdentity
+
+Identifica la sesión propia con nombre, email y avatar opcional.
+
+[Fuente](../src/components/organisms/PerfilIdentidad.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  p: ReturnType<typeof useProfile>;
+}
+```
+
+| Prop | Obligatoria | Tipo                            |
+| ---- | ----------- | ------------------------------- |
+| p    | Sí          | `ReturnType<typeof useProfile>` |
+
+Uso:
+
+```tsx
+<ProfileIdentity p={p} />
+```
+
+### SignInPresentation
+
+Presentación de acceso que comparte la identidad del resto de la aplicación.
+
+[Fuente](../src/components/organisms/PresentacionIngreso.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<SignInPresentation />
+```
+
+### BookingClientField
+
+Selecciona titular para una reserva asistida por administración.
+
+[Fuente](../src/components/organisms/ReservaClienteCampo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  b: ReturnType<typeof useBooking>;
+}
+```
+
+| Prop | Obligatoria | Tipo                            |
+| ---- | ----------- | ------------------------------- |
+| b    | Sí          | `ReturnType<typeof useBooking>` |
+
+Uso:
+
+```tsx
+<BookingClientField b={b} />
+```
+
+### BookingSchedule
+
+Ofrece calendario y rueda sobre una sola cotización vigente.
+
+[Fuente](../src/components/organisms/ReservaHorarios.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  b: ReturnType<typeof useBooking>;
+  onSave: () => void;
+}
+```
+
+| Prop   | Obligatoria | Tipo                            |
+| ------ | ----------- | ------------------------------- |
+| b      | Sí          | `ReturnType<typeof useBooking>` |
+| onSave | Sí          | `() => void`                    |
+
+Uso:
+
+```tsx
+<BookingSchedule b={b} onSave={handleAction} />
+```
+
+### BookingScheduleSave
+
+Agrega al resumen únicamente la hora elegida y todavía ofrecida por el servidor.
+
+[Fuente](../src/components/organisms/ReservaHorariosGuardar.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  b: ReturnType<typeof useBooking>;
+  onSave: () => void;
+}
+```
+
+| Prop   | Obligatoria | Tipo                            |
+| ------ | ----------- | ------------------------------- |
+| b      | Sí          | `ReturnType<typeof useBooking>` |
+| onSave | Sí          | `() => void`                    |
+
+Uso:
+
+```tsx
+<BookingScheduleSave b={b} onSave={handleAction} />
+```
+
+### BookingInvitation
+
+Composición de la acción principal del cliente, sin información comercial fija.
+
+[Fuente](../src/components/organisms/ReservaInvitacion.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<BookingInvitation />
+```
+
+### BookingInvitationCopy
+
+Contenido editorial de la portada de reserva, independiente de navegación e ilustración.
+
+[Fuente](../src/components/organisms/ReservaInvitacionCopiar.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<BookingInvitationCopy />
+```
+
+### BookingSummary
+
+Confirma únicamente una cotización y un horario que siguen vigentes.
+
+[Fuente](../src/components/organisms/ReservaResumen.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  b: ReturnType<typeof useBooking>;
+}
+```
+
+| Prop | Obligatoria | Tipo                            |
+| ---- | ----------- | ------------------------------- |
+| b    | Sí          | `ReturnType<typeof useBooking>` |
+
+Uso:
+
+```tsx
+<BookingSummary b={b} />
+```
+
+### BookingSummarySchedule
+
+Identifica el horario guardado; nunca anuncia que ya existe un turno antes de confirmar.
+
+[Fuente](../src/components/organisms/ReservaResumenHorarios.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  b: ReturnType<typeof useBooking>;
+}
+```
+
+| Prop | Obligatoria | Tipo                            |
+| ---- | ----------- | ------------------------------- |
+| b    | Sí          | `ReturnType<typeof useBooking>` |
+
+Uso:
+
+```tsx
+<BookingSummarySchedule b={b} />
+```
+
+### BookingServicesField
+
+Ofrece un lavado base y adicionales separados para el tipo cotizado.
+
+[Fuente](../src/components/organisms/ReservaServiciosCampo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  b: Booking;
+}
+```
+
+| Prop | Obligatoria | Tipo      |
+| ---- | ----------- | --------- |
+| b    | Sí          | `Booking` |
+
+Uso:
+
+```tsx
+<BookingServicesField b={b} />
+```
+
+### BookingTypeField
+
+Solicita solo la categoría que determina la cotización.
+
+[Fuente](../src/components/organisms/ReservaTipoCampo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  b: ReturnType<typeof useBooking>;
+}
+```
+
+| Prop | Obligatoria | Tipo                            |
+| ---- | ----------- | ------------------------------- |
+| b    | Sí          | `ReturnType<typeof useBooking>` |
+
+Uso:
+
+```tsx
+<BookingTypeField b={b} />
+```
+
+### DashboardHeading
+
+Presentación del tablero y su acción prioritaria de ingreso presencial.
+
+[Fuente](../src/components/organisms/ResumenEncabezado.tsx)
+
+No recibe propiedades.
+
+Uso:
+
+```tsx
+<DashboardHeading />
+```
+
+### DashboardIndicators
+
+Métricas diarias y pendientes desde hoy; un recurso no disponible muestra un guion.
+
+[Fuente](../src/components/organisms/ResumenIndicadores.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  report: ReturnType < typeof useDashboard > ['report'];
+  pending: ReturnType < typeof useDashboard > ['pending'];
+}
+```
+
+| Prop    | Obligatoria | Tipo                                         |
+| ------- | ----------- | -------------------------------------------- |
+| report  | Sí          | `ReturnType<typeof useDashboard>['report']`  |
+| pending | Sí          | `ReturnType<typeof useDashboard>['pending']` |
+
+Uso:
+
+```tsx
+<DashboardIndicators report={report} pending={pending} />
+```
+
+### DashboardPending
+
+Turnos por atender del negocio; un fallo de consulta no se anuncia como lista vacía.
+
+[Fuente](../src/components/organisms/ResumenPendientes.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  resource: ReturnType < typeof useDashboard > ['pending'];
+}
+```
+
+| Prop     | Obligatoria | Tipo                                         |
+| -------- | ----------- | -------------------------------------------- |
+| resource | Sí          | `ReturnType<typeof useDashboard>['pending']` |
+
+Uso:
+
+```tsx
+<DashboardPending resource={resource} />
+```
+
+### WeeklyActivity
+
+Muestra semanas del mes y demanda de servicios con actualización automática.
+
+[Fuente](../src/components/organisms/SemanalActividad.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  resource: ReturnType < typeof useDashboard > ['week'];
+}
+```
+
+| Prop     | Obligatoria | Tipo                                      |
+| -------- | ----------- | ----------------------------------------- |
+| resource | Sí          | `ReturnType<typeof useDashboard>['week']` |
+
+Uso:
+
+```tsx
+<WeeklyActivity resource={resource} />
 ```
 
 ### ServiceCollection
 
 Cuadrícula de catálogo con acciones administrativas cuando están habilitadas.
 
-[Fuente](../src/components/organisms/ServiceCollection.tsx)
+[Fuente](../src/components/organisms/ServicioColeccion.tsx)
 
 Tipo del parámetro:
 
@@ -3343,35 +3016,11 @@ Uso:
 <ServiceCollection c={c} admin={admin} typeId={typeId} />
 ```
 
-### ServiceDeleteDialog
-
-Confirma la baja lógica del servicio preservando contratos anteriores.
-
-[Fuente](../src/components/organisms/ServiceDeleteDialog.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  c: ReturnType<typeof useCatalog>;
-}
-```
-
-| Prop | Obligatoria | Tipo                            |
-| ---- | ----------- | ------------------------------- |
-| c    | Sí          | `ReturnType<typeof useCatalog>` |
-
-Uso:
-
-```tsx
-<ServiceDeleteDialog c={c} />
-```
-
 ### ServiceEditDialog
 
 Edita descripción y duración del servicio, separadas de sus precios.
 
-[Fuente](../src/components/organisms/ServiceEditDialog.tsx)
+[Fuente](../src/components/organisms/ServicioEditarDialogo.tsx)
 
 Tipo del parámetro:
 
@@ -3395,7 +3044,7 @@ Uso:
 
 Edición de servicio, tarifa por tipo y confirmación de baja lógica.
 
-[Fuente](../src/components/organisms/ServiceEditors.tsx)
+[Fuente](../src/components/organisms/ServicioEditores.tsx)
 
 Tipo del parámetro:
 
@@ -3415,11 +3064,35 @@ Uso:
 <ServiceEditors catalog={manager} />
 ```
 
+### ServiceDeleteDialog
+
+Confirma la baja lógica del servicio preservando contratos anteriores.
+
+[Fuente](../src/components/organisms/ServicioEliminarDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  c: ReturnType<typeof useCatalog>;
+}
+```
+
+| Prop | Obligatoria | Tipo                            |
+| ---- | ----------- | ------------------------------- |
+| c    | Sí          | `ReturnType<typeof useCatalog>` |
+
+Uso:
+
+```tsx
+<ServiceDeleteDialog c={c} />
+```
+
 ### ServicePriceDialog
 
 Edita una tarifa para la pareja servicio/tipo de vehículo.
 
-[Fuente](../src/components/organisms/ServicePriceDialog.tsx)
+[Fuente](../src/components/organisms/ServicioPrecioDialogo.tsx)
 
 Tipo del parámetro:
 
@@ -3439,87 +3112,11 @@ Uso:
 <ServicePriceDialog c={c} />
 ```
 
-### SidebarNavigation
-
-Selección de destinos basada en rol y ruta, sin estado de navegación duplicado.
-
-[Fuente](../src/components/organisms/SidebarNavigation.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<SidebarNavigation />
-```
-
-### SignInForm
-
-Valida email y contraseña y delega el acceso en useSignIn.
-
-[Fuente](../src/components/organisms/SignInForm.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  login: ReturnType<typeof useSignIn>;
-}
-```
-
-| Prop  | Obligatoria | Tipo                           |
-| ----- | ----------- | ------------------------------ |
-| login | Sí          | `ReturnType<typeof useSignIn>` |
-
-Uso:
-
-```tsx
-<SignInForm login={login} />
-```
-
-### SignInPresentation
-
-Presentación de acceso que comparte la identidad del resto de la aplicación.
-
-[Fuente](../src/components/organisms/SignInPresentation.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<SignInPresentation />
-```
-
-### SignOutDialog
-
-La cuenta permanece abierta hasta confirmar; cancelar o cerrar el diálogo no revoca la sesión.
-
-[Fuente](../src/components/organisms/SignOutDialog.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  exit: ReturnType<typeof useSignOutConfirmation>;
-}
-```
-
-| Prop | Obligatoria | Tipo                                        |
-| ---- | ----------- | ------------------------------------------- |
-| exit | Sí          | `ReturnType<typeof useSignOutConfirmation>` |
-
-Uso:
-
-```tsx
-<SignOutDialog exit={exit} />
-```
-
 ### SocialLoginButton
 
 Botón OAuth de un proveedor configurado, con su propia solicitud PKCE.
 
-[Fuente](../src/components/organisms/SocialLoginButton.tsx)
+[Fuente](../src/components/organisms/SocialIngresoBoton.tsx)
 
 Tipo del parámetro:
 
@@ -3541,7 +3138,7 @@ Uso:
 
 Muestra proveedores y deshabilita los que el negocio todavía no configuró.
 
-[Fuente](../src/components/organisms/SocialLogins.tsx)
+[Fuente](../src/components/organisms/SocialIngresos.tsx)
 
 No recibe propiedades.
 
@@ -3551,11 +3148,641 @@ Uso:
 <SocialLogins />
 ```
 
+### PopularServices
+
+Presenta frecuencias reales de servicios en el período consultado.
+
+[Fuente](../src/components/organisms/SolicitadosServicios.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  report: Report;
+}
+```
+
+| Prop   | Obligatoria | Tipo     |
+| ------ | ----------- | -------- |
+| report | Sí          | `Report` |
+
+Uso:
+
+```tsx
+<PopularServices report={report} />
+```
+
+### AppointmentActions
+
+Acciones del rol visible; el servidor vuelve a validarlas con propiedad/asignación.
+
+[Fuente](../src/components/organisms/TurnoAcciones.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                                      |
+| ------- | ----------- | ----------------------------------------- |
+| manager | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentActions manager={manager} />
+```
+
+### AppointmentAgendaPresets
+
+Accesos de una pulsación que aplican un conjunto coherente de filtros.
+
+[Fuente](../src/components/organisms/TurnoAgendaPredefinidos.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                 |
+| ---- | ----------- | ------------------------------------ |
+| m    | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentAgendaPresets m={manager} />
+```
+
+### AppointmentAdvancedFilters
+
+Mantiene los filtros de administración disponibles sin ocultar los resultados.
+
+[Fuente](../src/components/organisms/TurnoAvanzadosFiltros.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                 |
+| ---- | ----------- | ------------------------------------ |
+| m    | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentAdvancedFilters m={manager} />
+```
+
+### AppointmentCancellationDialog
+
+Solicita motivo y confirma la cancelación mediante el comando del turno.
+
+[Fuente](../src/components/organisms/TurnoCancelacionDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentCancellationDialog m={manager} />
+```
+
+### AppointmentClientFilter
+
+Selector administrativo de titular; no se ofrece a otros roles.
+
+[Fuente](../src/components/organisms/TurnoClienteFiltro.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                 |
+| ---- | ----------- | ------------------------------------ |
+| m    | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentClientFilter m={manager} />
+```
+
+### AppointmentPaymentAction
+
+Ofrece registrar cobro solo con las capacidades vigentes.
+
+[Fuente](../src/components/organisms/TurnoCobroAccion.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentPaymentAction m={manager} />
+```
+
+### AppointmentPaymentDialog
+
+Recoge importe, medio y referencia para registrar un cobro idempotente.
+
+[Fuente](../src/components/organisms/TurnoCobroDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentPaymentDialog m={manager} />
+```
+
+### AppointmentPayments
+
+Muestra cobros registrados y saldo de la proyección autorizada.
+
+[Fuente](../src/components/organisms/TurnoCobros.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentPayments m={manager} />
+```
+
+### AppointmentReceiptDialog
+
+Presenta el comprobante histórico; no constituye factura fiscal.
+
+[Fuente](../src/components/organisms/TurnoComprobanteDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentReceiptDialog m={manager} />
+```
+
+### AppointmentDialogs
+
+Confirmaciones, cobro y comprobante histórico sin exponer datos de otros turnos.
+
+[Fuente](../src/components/organisms/TurnoDialogos.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                                      |
+| ------- | ----------- | ----------------------------------------- |
+| manager | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentDialogs manager={manager} />
+```
+
+### AppointmentEmployeeFilter
+
+Selector administrativo de empleado para restringir la consulta de turnos.
+
+[Fuente](../src/components/organisms/TurnoEmpleadoFiltro.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                 |
+| ---- | ----------- | ------------------------------------ |
+| m    | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentEmployeeFilter m={manager} />
+```
+
+### AppointmentStatusEditor
+
+Confirma reservas antiguas que quedaron pendientes antes de la confirmación automática.
+
+[Fuente](../src/components/organisms/TurnoEstadoEditor.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentStatusEditor m={manager} />
+```
+
+### AppointmentStatusFilter
+
+Filtra la consulta por estado sin cambiar ningún turno.
+
+[Fuente](../src/components/organisms/TurnoEstadoFiltro.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                 |
+| ---- | ----------- | ------------------------------------ |
+| m    | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentStatusFilter m={manager} />
+```
+
+### AppointmentFilters
+
+Filtros por experiencia; cliente no puede seleccionar titulares ajenos.
+
+[Fuente](../src/components/organisms/TurnoFiltros.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                                 |
+| ------- | ----------- | ------------------------------------ |
+| manager | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentFilters manager={manager} />
+```
+
+### AppointmentInformation
+
+Presenta el contrato del lavado sin modificar la reserva.
+
+[Fuente](../src/components/organisms/TurnoInformacion.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentInformation m={manager} />
+```
+
+### AppointmentWashSubmit
+
+El responsable explica qué hizo y deja el turno listo para una inspección.
+
+[Fuente](../src/components/organisms/TurnoLavadoEnviar.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentWashSubmit m={manager} />
+```
+
+### AppointmentWashReport
+
+Detalle del parte con acciones para el responsable, la administración o el titular.
+
+[Fuente](../src/components/organisms/TurnoLavadoInforme.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentWashReport m={manager} />
+```
+
+### AppointmentWashReview
+
+La decisión siempre identifica el parte revisado para evitar aprobar un envío posterior.
+
+[Fuente](../src/components/organisms/TurnoLavadoRevision.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+  submissionId: string;
+}
+```
+
+| Prop         | Obligatoria | Tipo                                      |
+| ------------ | ----------- | ----------------------------------------- |
+| m            | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+| submissionId | Sí          | `string`                                  |
+
+Uso:
+
+```tsx
+<AppointmentWashReview m={manager} submissionId={submissionId} />
+```
+
+### AppointmentList
+
+Compone la página actual y distingue carga, error y ausencia de turnos.
+
+[Fuente](../src/components/organisms/TurnoLista.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                 |
+| ---- | ----------- | ------------------------------------ |
+| m    | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentList m={manager} />
+```
+
+### AppointmentNotes
+
+Lista observaciones de trabajo y conecta la carga de una nueva nota.
+
+[Fuente](../src/components/organisms/TurnoObservaciones.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentNotes m={manager} />
+```
+
+### AppointmentPagination
+
+Adapta la paginación del recurso sin repetirla entre experiencias.
+
+[Fuente](../src/components/organisms/TurnoPaginacion.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                                 |
+| ------- | ----------- | ------------------------------------ |
+| manager | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentPagination manager={manager} />
+```
+
+### AppointmentResults
+
+Contenido de listado separado del ciclo de actualización de la pantalla.
+
+[Fuente](../src/components/organisms/TurnoResultados.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                                 |
+| ------- | ----------- | ------------------------------------ |
+| manager | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<AppointmentResults manager={manager} />
+```
+
+### AppointmentCard
+
+Resumen compartido por los tres roles; no amplía los datos recibidos de la API.
+
+[Fuente](../src/components/organisms/TurnoTarjeta.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+  onPress: () => void;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+| onPress     | Sí          | `() => void`  |
+
+Uso:
+
+```tsx
+<AppointmentCard appointment={appointment} onPress={handleAction} />
+```
+
+### AppointmentVehicleDetail
+
+Conserva la descripción del cliente junto al turno, separada de los servicios cotizados.
+
+[Fuente](../src/components/organisms/TurnoVehiculoDetalle.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentVehicleDetail m={manager} />
+```
+
+### AppointmentVehicleAttachment
+
+El cliente completa el vehículo de su turno confirmado, con la categoría que eligió al reservar.
+
+[Fuente](../src/components/organisms/TurnoVehiculoVinculacion.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+  refresh: () => Promise<void>;
+}
+```
+
+| Prop        | Obligatoria | Tipo                  |
+| ----------- | ----------- | --------------------- |
+| appointment | Sí          | `Appointment`         |
+| refresh     | Sí          | `() => Promise<void>` |
+
+Uso:
+
+```tsx
+<AppointmentVehicleAttachment appointment={appointment} refresh={refresh} />
+```
+
 ### UserCollection
 
 Presenta la página autorizada de usuarios y los estados de consulta.
 
-[Fuente](../src/components/organisms/UserCollection.tsx)
+[Fuente](../src/components/organisms/UsuarioColeccion.tsx)
 
 Tipo del parámetro:
 
@@ -3575,35 +3802,11 @@ Uso:
 <UserCollection m={manager} />
 ```
 
-### UserDeleteDialog
-
-Confirma la baja lógica de una cuenta conservando su historial.
-
-[Fuente](../src/components/organisms/UserDeleteDialog.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useUsers>;
-}
-```
-
-| Prop | Obligatoria | Tipo                          |
-| ---- | ----------- | ----------------------------- |
-| m    | Sí          | `ReturnType<typeof useUsers>` |
-
-Uso:
-
-```tsx
-<UserDeleteDialog m={manager} />
-```
-
 ### UserEditDialog
 
 Comparte campos de creación y edición de cuentas administradas.
 
-[Fuente](../src/components/organisms/UserEditDialog.tsx)
+[Fuente](../src/components/organisms/UsuarioEditarDialogo.tsx)
 
 Tipo del parámetro:
 
@@ -3623,11 +3826,35 @@ Uso:
 <UserEditDialog m={manager} />
 ```
 
+### UserDeleteDialog
+
+Confirma la baja lógica de una cuenta conservando su historial.
+
+[Fuente](../src/components/organisms/UsuarioEliminarDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useUsers>;
+}
+```
+
+| Prop | Obligatoria | Tipo                          |
+| ---- | ----------- | ----------------------------- |
+| m    | Sí          | `ReturnType<typeof useUsers>` |
+
+Uso:
+
+```tsx
+<UserDeleteDialog m={manager} />
+```
+
 ### UserRoleFilter
 
 Filtra cuentas por rol sin modificar sus permisos.
 
-[Fuente](../src/components/organisms/UserRoleFilter.tsx)
+[Fuente](../src/components/organisms/UsuarioRolFiltro.tsx)
 
 Tipo del parámetro:
 
@@ -3651,7 +3878,7 @@ Uso:
 
 Usuarios como filas adaptables a tarjetas en teléfono.
 
-[Fuente](../src/components/organisms/UserTable.tsx)
+[Fuente](../src/components/organisms/UsuarioTabla.tsx)
 
 Tipo del parámetro:
 
@@ -3679,7 +3906,7 @@ Uso:
 
 Cuadrícula de vehículos autorizados con edición y baja confirmada.
 
-[Fuente](../src/components/organisms/VehicleCollection.tsx)
+[Fuente](../src/components/organisms/VehiculoColeccion.tsx)
 
 Tipo del parámetro:
 
@@ -3699,35 +3926,11 @@ Uso:
 <VehicleCollection m={manager} />
 ```
 
-### VehicleDeleteDialog
-
-Confirma la baja lógica; el servidor rechaza trabajos pendientes.
-
-[Fuente](../src/components/organisms/VehicleDeleteDialog.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  manager: ReturnType<typeof useVehicles>;
-}
-```
-
-| Prop    | Obligatoria | Tipo                             |
-| ------- | ----------- | -------------------------------- |
-| manager | Sí          | `ReturnType<typeof useVehicles>` |
-
-Uso:
-
-```tsx
-<VehicleDeleteDialog manager={manager} />
-```
-
 ### VehicleEditDialog
 
 Formulario del vehículo con titular controlado por rol y servidor.
 
-[Fuente](../src/components/organisms/VehicleEditDialog.tsx)
+[Fuente](../src/components/organisms/VehiculoEditarDialogo.tsx)
 
 Tipo del parámetro:
 
@@ -3751,7 +3954,7 @@ Uso:
 
 Formularios y confirmación de baja con datos del vehículo seleccionado.
 
-[Fuente](../src/components/organisms/VehicleEditor.tsx)
+[Fuente](../src/components/organisms/VehiculoEditor.tsx)
 
 Tipo del parámetro:
 
@@ -3771,11 +3974,35 @@ Uso:
 <VehicleEditor manager={manager} />
 ```
 
+### VehicleDeleteDialog
+
+Confirma la baja lógica; el servidor rechaza trabajos pendientes.
+
+[Fuente](../src/components/organisms/VehiculoEliminarDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: ReturnType<typeof useVehicles>;
+}
+```
+
+| Prop    | Obligatoria | Tipo                             |
+| ------- | ----------- | -------------------------------- |
+| manager | Sí          | `ReturnType<typeof useVehicles>` |
+
+Uso:
+
+```tsx
+<VehicleDeleteDialog manager={manager} />
+```
+
 ### VehicleTypeDialog
 
 Formulario administrativo de categorías utilizadas por las tarifas.
 
-[Fuente](../src/components/organisms/VehicleTypeDialog.tsx)
+[Fuente](../src/components/organisms/VehiculoTipoDialogo.tsx)
 
 Tipo del parámetro:
 
@@ -3799,7 +4026,7 @@ Uso:
 
 Categorías registradas y formularios administrativos sin exponer SQL ni identificadores técnicos.
 
-[Fuente](../src/components/organisms/VehicleTypeManager.tsx)
+[Fuente](../src/components/organisms/VehiculoTipoGestor.tsx)
 
 Tipo del parámetro:
 
@@ -3815,231 +4042,4 @@ Uso:
 
 ```tsx
 <VehicleTypeManager />
-```
-
-### WalkInConfirmation
-
-Distingue la estimación de disponibilidad del turno ya guardado.
-
-[Fuente](../src/components/organisms/WalkInConfirmation.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useWalkIn>;
-}
-```
-
-| Prop | Obligatoria | Tipo                           |
-| ---- | ----------- | ------------------------------ |
-| m    | Sí          | `ReturnType<typeof useWalkIn>` |
-
-Uso:
-
-```tsx
-<WalkInConfirmation m={manager} />
-```
-
-### WalkInServices
-
-Reutiliza reglas de lavado único y adicionales por categoría, con precios visibles.
-
-[Fuente](../src/components/organisms/WalkInServices.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useWalkIn>;
-}
-```
-
-| Prop | Obligatoria | Tipo                           |
-| ---- | ----------- | ------------------------------ |
-| m    | Sí          | `ReturnType<typeof useWalkIn>` |
-
-Uso:
-
-```tsx
-<WalkInServices m={manager} />
-```
-
-### WalkInVehicle
-
-Solicita solo patente y categoría; los datos de contacto son opcionales.
-
-[Fuente](../src/components/organisms/WalkInVehicle.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  m: ReturnType<typeof useWalkIn>;
-}
-```
-
-| Prop | Obligatoria | Tipo                           |
-| ---- | ----------- | ------------------------------ |
-| m    | Sí          | `ReturnType<typeof useWalkIn>` |
-
-Uso:
-
-```tsx
-<WalkInVehicle m={manager} />
-```
-
-### WashFeedbackForm
-
-Captura una devolución del titular después de que se confirma el trabajo.
-
-[Fuente](../src/components/organisms/WashFeedbackForm.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  appointmentId: string;
-  sent: boolean;
-  refresh: () => Promise<void>;
-}
-```
-
-| Prop          | Obligatoria | Tipo                  |
-| ------------- | ----------- | --------------------- |
-| appointmentId | Sí          | `string`              |
-| sent          | Sí          | `boolean`             |
-| refresh       | Sí          | `() => Promise<void>` |
-
-Uso:
-
-```tsx
-<WashFeedbackForm appointmentId={appointmentId} sent={sent} refresh={refresh} />
-```
-
-### WeeklyActivity
-
-Muestra semanas del mes y demanda de servicios con actualización automática.
-
-[Fuente](../src/components/organisms/WeeklyActivity.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  resource: ReturnType < typeof useDashboard > ['week'];
-}
-```
-
-| Prop     | Obligatoria | Tipo                                      |
-| -------- | ----------- | ----------------------------------------- |
-| resource | Sí          | `ReturnType<typeof useDashboard>['week']` |
-
-Uso:
-
-```tsx
-<WeeklyActivity resource={resource} />
-```
-
-### WelcomePanel
-
-Presentación inicial del producto.
-
-[Fuente](../src/components/organisms/WelcomePanel.tsx)
-
-Tipo del parámetro:
-
-```ts
-{ state: HealthState; onRetry: () => void }
-```
-
-| Prop    | Obligatoria | Tipo          |
-| ------- | ----------- | ------------- |
-| state   | Sí          | `HealthState` |
-| onRetry | Sí          | `() => void`  |
-
-Uso:
-
-```tsx
-<WelcomePanel state={state} onRetry={handleAction} />
-```
-
-### WorkspaceFrame
-
-Estructura común independiente del contenido y de las consultas de cada pantalla.
-
-[Fuente](../src/components/organisms/WorkspaceFrame.tsx)
-
-Tipo del parámetro:
-
-```ts
-PropsWithChildren;
-```
-
-Uso:
-
-```tsx
-<WorkspaceFrame />
-```
-
-### WorkspaceHeader
-
-Cabecera visual común; su área interactiva conserva su propio estado de menú.
-
-[Fuente](../src/components/organisms/WorkspaceHeader.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  wide: boolean;
-}
-```
-
-| Prop | Obligatoria | Tipo      |
-| ---- | ----------- | --------- |
-| wide | Sí          | `boolean` |
-
-Uso:
-
-```tsx
-<WorkspaceHeader wide={wide} />
-```
-
-### WorkspaceHeaderActions
-
-Área de interacción de cabecera, separada del posicionamiento visual.
-
-[Fuente](../src/components/organisms/WorkspaceHeaderActions.tsx)
-
-Tipo del parámetro:
-
-```ts
-{
-  wide: boolean;
-}
-```
-
-| Prop | Obligatoria | Tipo      |
-| ---- | ----------- | --------- |
-| wide | Sí          | `boolean` |
-
-Uso:
-
-```tsx
-<WorkspaceHeaderActions wide={wide} />
-```
-
-### WorkspaceSidebar
-
-Estructura lateral independiente del catálogo de destinos y de su selección.
-
-[Fuente](../src/components/organisms/WorkspaceSidebar.tsx)
-
-No recibe propiedades.
-
-Uso:
-
-```tsx
-<WorkspaceSidebar />
 ```

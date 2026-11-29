@@ -1,1 +1,1 @@
-export { DashboardScreen as default } from '../../screens/admin/DashboardScreen';
+export { DashboardScreen as default } from '../../screens/admin/PantallaResumen';

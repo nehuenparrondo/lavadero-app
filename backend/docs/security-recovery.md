@@ -47,7 +47,7 @@ El token de 256 bits se deriva con HMAC-SHA-256 de un nonce aleatorio y el ID de
 
 El enlace usa el fragmento `#token=…`: el navegador no lo envía al servidor web como parte de la URL. La pantalla lo captura en memoria y lo retira del historial; no lo escribe en almacenamiento local. Abrir o previsualizar el correo no consume el enlace: solamente el POST de confirmación lo hace. La transacción bloquea cuenta y token en ese orden, cambia bcrypt, incrementa `auth_version`, revoca renovaciones y descarta solicitudes anteriores. Dos confirmaciones simultáneas solo permiten una.
 
-El frontend está separado en `api/services/recoveryService.ts`, hooks `usePasswordRecovery`/`useResetToken`, campos compartidos, componentes y pantallas. Las pantallas no hacen HTTP directamente. Al terminar también se borra la sesión local.
+El frontend está separado en `api/services/recuperacionServicio.ts`, hooks `usePasswordRecovery`/`useResetToken`, campos compartidos, componentes y pantallas. Las pantallas no hacen HTTP directamente. Al terminar también se borra la sesión local.
 
 ## Configuración privada y publicación
 

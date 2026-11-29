@@ -23,7 +23,7 @@ test('documentación: conserva funciones, constantes, tipos y reexportaciones si
 
 test('documentación: el orden no depende de Windows/Linux, mayúsculas ni el orden del directorio', () => {
   const app = { area: 'entry', path: 'App.tsx' },
-    config = { area: 'entry', path: 'app.config.ts' },
+    config = { area: 'entry', path: 'app.configuracion.ts' },
     src = { area: 'src', path: 'src/app/home.tsx' };
   const windows = [config, app, src],
     linux = [src, app, config];

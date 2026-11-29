@@ -8,7 +8,7 @@ import {
   firstSlot,
   future,
   vehicle,
-} from './support/context.js';
+} from './support/contexto.js';
 
 test('las nuevas solicitudes aparecen primero en pendientes aunque su fecha sea posterior', async () => {
   const owner = await admin();

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
-import { api, client } from './support/context.js';
-import { pkceChallenge } from '../src/modules/auth/oauth.service.js';
-import { database } from '../src/config/database.js';
+import { api, client } from './support/contexto.js';
+import { pkceChallenge } from '../src/modules/auth/oauth.servicio.js';
+import { database } from '../src/config/baseDeDatos.js';
 
 test('PKCE coincide con el vector de referencia RFC 7636', () => {
   assert.equal(

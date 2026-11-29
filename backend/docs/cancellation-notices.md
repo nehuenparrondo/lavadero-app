@@ -33,10 +33,10 @@ El estado de lectura pertenece al usuario titular de ese turno. No depende de co
 
 ## Archivos y verificación
 
-`cancellation.repository.ts` consulta y confirma lectura con parámetros SQL; `cancellation.service.ts` valida y autoriza; `cancellation.routes.ts` monta las rutas antes de `/:id`. La cancelación principal sigue coordinada por `mutation.service.ts`.
+`cancelacion.repositorio.ts` consulta y confirma lectura con parámetros SQL; `cancelacion.servicio.ts` valida y autoriza; `cancelacion.rutas.ts` monta las rutas antes de `/:id`. La cancelación principal sigue coordinada por `cambio.servicio.ts`.
 
 En la app, `useCancellationNotices` coordina la API y `ClientCancellationNotices` presenta los avisos. `AppointmentCancellation` conserva el motivo en el detalle. Los formularios comparten `appointmentFields`; el texto largo valida espacios, limita longitud y muestra contador. El borrador de una observación solo se limpia después de guardar esa observación: una consulta automática o una nota de otro empleado no lo reemplazan.
 
-`tests/cancellation.integration.ts` comprueba el texto exacto en MariaDB, autor, historial atómico, permisos, límites, persistencia al reingresar y lectura idempotente. La revisión de navegador cubre notificación automática entre cliente/admin, notas del empleado, conservación del borrador y presentación de escritorio, teléfono y tema oscuro. Se prueba en la base escolar/QA; no se cancelan reservas reales para generar capturas.
+`tests/cancelacion.integration.ts` comprueba el texto exacto en MariaDB, autor, historial atómico, permisos, límites, persistencia al reingresar y lectura idempotente. La revisión de navegador cubre notificación automática entre cliente/admin, notas del empleado, conservación del borrador y presentación de escritorio, teléfono y tema oscuro. Se prueba en la base escolar/QA; no se cancelan reservas reales para generar capturas.
 
 Ver [panel administrativo actualizado: ingreso presencial, cuentas, asistencia y semanas](admin-panel.md).

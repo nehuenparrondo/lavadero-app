@@ -6,12 +6,12 @@ Asistencia con el reloj y horario del negocio. El administrador registra la lleg
 
 ## Archivos y responsabilidades
 
-| Archivo                                              | Responsabilidad                                                                                      |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [attendance.repository.ts](attendance.repository.ts) | Muestra el plantel activo para el día actual e incluye fichajes históricos aunque cambie el plantel. |
-| [attendance.routes.ts](attendance.routes.ts)         | Solamente Administración puede leer y registrar la asistencia del equipo.                            |
-| [attendance.service.ts](attendance.service.ts)       | Consulta fichajes por fecha argentina, con un registro como máximo por persona y día.                |
-| [attendance.window.ts](attendance.window.ts)         | Determina si el reloj oficial permite fichar hoy, sin aceptar horas del navegador.                   |
+| Archivo                                                | Responsabilidad                                                                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| [asistencia.repositorio.ts](asistencia.repositorio.ts) | Muestra el plantel activo para el día actual e incluye fichajes históricos aunque cambie el plantel. |
+| [asistencia.rutas.ts](asistencia.rutas.ts)             | Solamente Administración puede leer y registrar la asistencia del equipo.                            |
+| [asistencia.servicio.ts](asistencia.servicio.ts)       | Consulta fichajes por fecha argentina, con un registro como máximo por persona y día.                |
+| [asistencia.ventana.ts](asistencia.ventana.ts)         | Determina si el reloj oficial permite fichar hoy, sin aceptar horas del navegador.                   |
 
 ## Mantenimiento
 

@@ -6,13 +6,13 @@ Vehículos y ownership. La baja es lógica y no se permite transferir el titular
 
 ## Archivos y responsabilidades
 
-| Archivo                                          | Responsabilidad                                                                        |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| [vehicles.controller.ts](vehicles.controller.ts) | Lista visibles para el actor, con búsqueda/paginación.                                 |
-| [vehicles.repository.ts](vehicles.repository.ts) | Vehículo con IDs serializables y campos propios.                                       |
-| [vehicles.routes.ts](vehicles.routes.ts)         | Vehículos: clientes propietarios y administración; empleados excluidos.                |
-| [vehicles.schema.ts](vehicles.schema.ts)         | Filtros validados; el servicio ignora ownerId para actores que no son administradores. |
-| [vehicles.service.ts](vehicles.service.ts)       | Delimita el listado por identidad antes de consultar SQL.                              |
+| Archivo                                              | Responsabilidad                                                                        |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [vehiculos.controlador.ts](vehiculos.controlador.ts) | Lista visibles para el actor, con búsqueda/paginación.                                 |
+| [vehiculos.esquema.ts](vehiculos.esquema.ts)         | Filtros validados; el servicio ignora ownerId para actores que no son administradores. |
+| [vehiculos.repositorio.ts](vehiculos.repositorio.ts) | Vehículo con IDs serializables y campos propios.                                       |
+| [vehiculos.rutas.ts](vehiculos.rutas.ts)             | Vehículos: clientes propietarios y administración; empleados excluidos.                |
+| [vehiculos.servicio.ts](vehiculos.servicio.ts)       | Delimita el listado por identidad antes de consultar SQL.                              |
 
 ## Mantenimiento
 

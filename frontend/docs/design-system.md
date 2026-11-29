@@ -5,18 +5,18 @@ cliente, atender asignaciones para el equipo y organizar el negocio para adminis
 La identidad usa azul de acción, navegación azul oscuro, acento oliva claro y
 superficies neutras. El tema oscuro conserva las mismas relaciones semánticas.
 
-| Pieza       | Fuente de verdad            | Uso                                                    |
-| ----------- | --------------------------- | ------------------------------------------------------ |
-| Colores     | src/theme/palettes.ts       | Contraste, superficies y estados                       |
-| Escala      | src/theme/tokens.ts         | Espaciado, radios, texto y breakpoints                 |
-| Marco       | WorkspaceFrame + Screen     | Áreas seguras, barra lateral y contenido               |
-| Destinos    | constants/roleNavigation.ts | Menú administrativo y navegación lateral               |
-| Portada     | PageHeading                 | Contexto, título y acción principal                    |
-| Métricas    | MetricTile                  | Valor del servidor y descripción de su alcance         |
-| Accesos     | QuickAction                 | Una tarjeta, un destino real                           |
-| Turnos      | AppointmentCard             | Estado/fecha, vehículo y pie condicionado por permisos |
-| Series      | RevenueBar                  | Magnitud visual y monto textual siempre juntos         |
-| Iconografía | AppIcon + iconPaths         | Vectores locales, decorativos                          |
+| Pieza       | Fuente de verdad           | Uso                                                    |
+| ----------- | -------------------------- | ------------------------------------------------------ |
+| Colores     | src/theme/paletas.ts       | Contraste, superficies y estados                       |
+| Escala      | src/theme/tokens.ts        | Espaciado, radios, texto y breakpoints                 |
+| Marco       | WorkspaceFrame + Screen    | Áreas seguras, barra lateral y contenido               |
+| Destinos    | constants/rolNavegacion.ts | Menú administrativo y navegación lateral               |
+| Portada     | PageHeading                | Contexto, título y acción principal                    |
+| Métricas    | MetricTile                 | Valor del servidor y descripción de su alcance         |
+| Accesos     | QuickAction                | Una tarjeta, un destino real                           |
+| Turnos      | AppointmentCard            | Estado/fecha, vehículo y pie condicionado por permisos |
+| Series      | RevenueBar                 | Magnitud visual y monto textual siempre juntos         |
+| Iconografía | AppIcon + iconPaths        | Vectores locales, decorativos                          |
 
 Dos columnas desde 720 puntos efectivos; barra lateral desde 1100. El ancho se
 ajusta por escala de fuente, por lo que texto grande recupera una sola columna.

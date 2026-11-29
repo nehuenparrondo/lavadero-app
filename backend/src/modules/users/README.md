@@ -6,16 +6,16 @@ Perfiles, roles y administración de cuentas. Conservar al último admin y revoc
 
 ## Archivos y responsabilidades
 
-| Archivo                                    | Responsabilidad                                                           |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| [admin.repository.ts](admin.repository.ts) | Serializa todos los cambios que podrían eliminar el último administrador. |
-| [admin.service.ts](admin.service.ts)       | Impide autoexclusión y pérdida del último admin bajo lock común.          |
-| [users.controller.ts](users.controller.ts) | Devuelve perfil de sesión.                                                |
-| [users.repository.ts](users.repository.ts) | Obtiene identidad interna por ID, incluyendo estado lógico.               |
-| [users.routes.ts](users.routes.ts)         | Perfil para todos; gestión de cuentas exclusivamente administrativa.      |
-| [users.schema.ts](users.schema.ts)         | Perfil propio sin campos de privilegios.                                  |
-| [users.service.ts](users.service.ts)       | Lee perfil por ID y exige que la cuenta exista.                           |
-| [users.types.ts](users.types.ts)           | Registro interno de identidad. passwordHash nunca se serializa.           |
+| Archivo                                                        | Responsabilidad                                                           |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [administracion.repositorio.ts](administracion.repositorio.ts) | Serializa todos los cambios que podrían eliminar el último administrador. |
+| [administracion.servicio.ts](administracion.servicio.ts)       | Impide autoexclusión y pérdida del último admin bajo lock común.          |
+| [usuarios.controlador.ts](usuarios.controlador.ts)             | Devuelve perfil de sesión.                                                |
+| [usuarios.esquema.ts](usuarios.esquema.ts)                     | Perfil propio sin campos de privilegios.                                  |
+| [usuarios.repositorio.ts](usuarios.repositorio.ts)             | Obtiene identidad interna por ID, incluyendo estado lógico.               |
+| [usuarios.rutas.ts](usuarios.rutas.ts)                         | Perfil para todos; gestión de cuentas exclusivamente administrativa.      |
+| [usuarios.servicio.ts](usuarios.servicio.ts)                   | Lee perfil por ID y exige que la cuenta exista.                           |
+| [usuarios.tipos.ts](usuarios.tipos.ts)                         | Registro interno de identidad. passwordHash nunca se serializa.           |
 
 ## Mantenimiento
 

@@ -22,7 +22,7 @@ La selección muestra el responsable actual y permite guardar cualquier empleado
 
 `GET /api/v1/appointments?queue=requested` combina estados `pending`/`confirmed` con `starts_at` mayor o igual al inicio de hoy en la zona horaria del negocio. Incluye todos los horarios de hoy, aunque ya hayan pasado, y los próximos días. La lista y su contador comparten el mismo filtro; se mantienen primero las solicitudes más recientes.
 
-`agendaScope.repository.ts` convierte la medianoche local a UTC para consultar SQL. No toma la fecha del teléfono ni recorta a la hora actual. La agenda general y el historial conservan los turnos anteriores; no se elimina ningún registro. La bandeja sigue restringida a Administración.
+`alcanceAgenda.repositorio.ts` convierte la medianoche local a UTC para consultar SQL. No toma la fecha del teléfono ni recorta a la hora actual. La agenda general y el historial conservan los turnos anteriores; no se elimina ningún registro. La bandeja sigue restringida a Administración.
 
 ## Comprobación reproducible
 

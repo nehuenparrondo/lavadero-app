@@ -1,1 +1,1 @@
-export { SignUpScreen as default } from '../screens/auth/SignUpScreen';
+export { SignUpScreen as default } from '../screens/auth/PantallaRegistro';

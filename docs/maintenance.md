@@ -39,7 +39,7 @@ La auditoría inspecciona producción TypeScript y contratos públicos de soport
 
 Las pruebas unitarias no requieren tocar la base publicada. Verifican formatos, intervalos, estados, errores, proyecciones, recuperación, filtros, revalidación e invariantes pequeñas. Las herramientas comunes tienen pruebas que comprueban que el auditor encuentra contratos incompletos, ciclos, acceso a red/SQL en capas incorrectas y que el generador no ejecuta módulos al documentarlos.
 
-La aceptación usa la app real con Supertest y repositorios MariaDB reales. `tests/support/context.ts` exige `NODE_ENV=test`; antes de ejecutarla hay que configurar además una base QA desechable con sus propias credenciales, migrar y sembrar. `NODE_ENV=test` por sí solo no convierte una base productiva en una base segura. Los tests pueden crear cuentas/turnos, registrar pagos ficticios y modificar ajustes de esa base.
+La aceptación usa la app real con Supertest y repositorios MariaDB reales. `tests/support/contexto.ts` exige `NODE_ENV=test`; antes de ejecutarla hay que configurar además una base QA desechable con sus propias credenciales, migrar y sembrar. `NODE_ENV=test` por sí solo no convierte una base productiva en una base segura. Los tests pueden crear cuentas/turnos, registrar pagos ficticios y modificar ajustes de esa base.
 
 | Suite backend                                  | Qué verifica                                                                                       |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ La aceptación usa la app real con Supertest y repositorios MariaDB reales. `tes
 | `booking`, `team-agenda`, `agenda`             | Cupos, inicio único, ocupación, agenda compartida y fechas.                                        |
 | `vehicle-later`, `operations`, `cancellation`  | Vehículo después de reservar, datos persistidos, partes, mensajes y cancelación con motivo.        |
 | `management`, `admin-panel`, `client-employee` | Catálogos, alcance de vehículos, administración, asistencia, limpieza del Inicio y cierre cobrado. |
-| `database.integration`                         | Restricciones de persistencia que deben sobrevivir solicitudes directas.                           |
+| `baseDeDatos.integration`                      | Restricciones de persistencia que deben sobrevivir solicitudes directas.                           |
 | `business-hours`, `admin-updates`              | Jornada hasta 21:30, tarifas compartidas, responsable idempotente y pendientes desde hoy.          |
 
 Dentro de `backend`, `npm run test:acceptance` ejecuta las suites secuencialmente. No ejecutarlas mientras otra suite modifica la misma base QA. Al cambiar un flujo concreto, empezar por su suite; ampliar si cambia una regla compartida o queda una duda sin resolver.

@@ -1,1 +1,1 @@
-export { ServicesScreen as default } from '../../screens/client/ServicesScreen';
+export { ServicesScreen as default } from '../../screens/client/PantallaServicios';

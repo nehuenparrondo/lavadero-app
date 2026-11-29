@@ -50,10 +50,10 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run audit:source",
     "export:android": "expo export --platform android --output-dir dist",
     "web": "expo start --web",
-    "export:web": "expo export --platform web --output-dir web-dist && node scripts/secure-web.mjs",
-    "audit:source": "node scripts/audit-source.mjs",
-    "docs:source": "node scripts/document-source.mjs",
-    "docs:components": "node scripts/document-components.mjs"
+    "export:web": "expo export --platform web --output-dir web-dist && node scripts/proteger-web.mjs",
+    "audit:source": "node scripts/auditar-codigo.mjs",
+    "docs:source": "node scripts/documentar-codigo.mjs",
+    "docs:components": "node scripts/documentar-componentes.mjs"
   },
   "private": true,
   "engines": {

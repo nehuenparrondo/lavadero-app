@@ -1,9 +1,9 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { Screen } from '../components/organisms/Screen';
-import { LoadingState } from '../components/molecules/LoadingState';
-import { Notice } from '../components/molecules/Notice';
-import { useAuth } from '../hooks/useAuth';
-import { restoreDestination } from '../utils/restoreDestination';
+import { Screen } from '../components/organisms/Pantalla';
+import { LoadingState } from '../components/molecules/CargaEstado';
+import { Notice } from '../components/molecules/Aviso';
+import { useAuth } from '../hooks/useAutenticacion';
+import { restoreDestination } from '../utils/restaurarDestino';
 
 /** Mantiene el navegador montado mientras se restaura y verifica la sesión.
  * @returns Vista de LoadingRoute con el contrato de propiedades declarado.

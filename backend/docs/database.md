@@ -80,8 +80,8 @@ Esta versión usa la fila común de `configuracion_negocio` como mutex de agenda
 - `002_catalog.sql`: tipos, vehículos, servicios y precios.
 - `003_appointments.sql`: estados, turnos, ítems, notas, historial y pagos.
 - `004_settings.sql`: configuración, horarios y locks de agenda.
-- `database/schema.sql`: agregado para leer/importar en una base vacía.
-- `database/seeds/catalog.sql`: catálogos y ejemplos; administrador creado con bcrypt por `seed.ts`.
+- `database/esquema.sql`: agregado para leer/importar en una base vacía.
+- `database/seeds/catalogo.sql`: catálogos y ejemplos; administrador creado con bcrypt por `cargarDatosIniciales.ts`.
 
 Usar **npm run db:migrate** en el despliegue: registra checksum y obtiene lock. Un import SQL
 manual no registra versiones; no mezclar ambas vías. El DDL de MariaDB/MySQL tiene commit implícito:
@@ -354,7 +354,7 @@ Los checksums nuevos se calculan sobre SQL con saltos LF. También se reconoce e
 
 ## Ampliaciones operativas vigentes
 
-La migración 009 incorpora detalles del vehículo reservado, partes del empleado, mensajes y asistencia; 010 añade los servicios de detalle, 011 permite reservar por categoría antes de cargar el vehículo, 012 incorpora el lavado de moto y 013/014 traducen tablas al español. El [esquema completo](../database/schema.sql) es la referencia exacta de tipos, índices y restricciones; [operación del negocio](work-operations.md) explica permisos y estados.
+La migración 009 incorpora detalles del vehículo reservado, partes del empleado, mensajes y asistencia; 010 añade los servicios de detalle, 011 permite reservar por categoría antes de cargar el vehículo, 012 incorpora el lavado de moto y 013/014 traducen tablas al español. El [esquema completo](../database/esquema.sql) es la referencia exacta de tipos, índices y restricciones; [operación del negocio](work-operations.md) explica permisos y estados.
 
 | Tabla                     | Responsabilidad y referencias                                                                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -379,6 +379,6 @@ La migración 017 agrega limpieza del Inicio y autoría del cierre del empleado.
 
 Estados de cola: `pendiente`, `procesando`, `enviado`, `descartado` y `usado`. El trabajador reclama mediante bloqueo, puede reintentar después de fallos y comprueba otra vez cuenta/versión/vencimiento antes de enviar. El código y el contrato se explican en [seguridad y recuperación](security-recovery.md).
 
-La referencia agregada `database/schema.sql` incluye el esquema hasta la migración 018; las 019 y 020 solo actualizan horarios operativos y seis tarifas vigentes. El registro `migraciones_esquema` lo crea el migrador; usar el proceso de migraciones como instalación habitual. Los archivos SQL históricos no se modificaron para documentarlos.
+La referencia agregada `database/esquema.sql` incluye el esquema hasta la migración 018; las 019 y 020 solo actualizan horarios operativos y seis tarifas vigentes. El registro `migraciones_esquema` lo crea el migrador; usar el proceso de migraciones como instalación habitual. Los archivos SQL históricos no se modificaron para documentarlos.
 
 La migración 020 iguala interior/exterior por categoría (Auto $15.000, Camioneta $20.000 y Utilitario $17.000 ARS). Conserva los precios históricos de las reservas. Ver [tarifas, responsables y pendientes](catalog-assignment-queue.md).

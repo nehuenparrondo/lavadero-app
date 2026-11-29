@@ -1,1 +1,1 @@
-export { HomeScreen as default } from '../../screens/client/HomeScreen';
+export { HomeScreen as default } from '../../screens/client/PantallaInicio';

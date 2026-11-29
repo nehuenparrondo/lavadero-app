@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { AppError } from '../../errors/AppError.js';
+import { AppError } from '../../errors/AplicacionError.js';
 /** Calcula el challenge S256 del verifier generado por el cliente.
  * @param verifier - Secreto PKCE generado por el dispositivo que inició el acceso.
  * @returns `string`.

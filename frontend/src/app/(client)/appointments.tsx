@@ -1,1 +1,1 @@
-export { AppointmentsScreen as default } from '../../screens/client/AppointmentsScreen';
+export { AppointmentsScreen as default } from '../../screens/client/PantallaTurnos';

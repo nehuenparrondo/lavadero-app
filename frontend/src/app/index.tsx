@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../hooks/useAutenticacion';
 /** Entrada dirige al árbol del rol autorizado.
  * @returns Vista de Index con el contrato de propiedades declarado.
  */

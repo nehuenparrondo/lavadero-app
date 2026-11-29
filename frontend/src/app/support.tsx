@@ -1,1 +1,1 @@
-export { SupportScreen as default } from '../screens/client/SupportScreen';
+export { SupportScreen as default } from '../screens/client/PantallaReclamos';

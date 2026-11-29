@@ -2,8 +2,8 @@
 
 ## Mapa y orden de lectura
 
-Empezar por src/app.ts (composición, sin abrir puerto), src/server.ts (arranque) y
-src/routes.ts (montaje versionado). Cada dominio se divide en rutas, esquema,
+Empezar por src/aplicacion.ts (composición, sin abrir puerto), src/servidor.ts (arranque) y
+src/rutas.ts (montaje versionado). Cada dominio se divide en rutas, esquema,
 controlador, servicio y repositorio. El [mapa completo](source-map.md) enumera los
 archivos y sus exportaciones. Cada carpeta tiene su README y las funciones públicas
 describen parámetros, resultado, precondiciones y errores junto al código.
@@ -27,24 +27,24 @@ asignación. Ocultar un botón del frontend no concede ni revoca acceso.
 
 El registro público crea Cliente sin aceptar privilegios del body. El acceso local
 usa bcrypt y un mensaje único para no revelar si el correo existe.
-token.service firma con un secreto HMAC del entorno, no con una clave asimétrica.
+token.servicio firma con un secreto HMAC del entorno, no con una clave asimétrica.
 Los refresh/grants persistidos se consultan por SHA-256; no se guarda el token legible.
 
-session.service rota el refresh bajo lock. Si encuentra reuso, vencimiento o cuenta
+sesion.servicio rota el refresh bajo lock. Si encuentra reuso, vencimiento o cuenta
 inactiva, revoca la familia y devuelve null desde la transacción. Solo después del
 commit emite INVALID_REFRESH: lanzar antes desharía justamente la revocación.
-El cambio de contraseña/permisos revoca sesiones. admin.service protege al último
+El cambio de contraseña/permisos revoca sesiones. administracion.servicio protege al último
 administrador activo con un lock común y evita que el administrador se autoexcluya.
 
 ## Acceso social y vinculación
 
-oauth.service guarda un state de un solo uso y permite únicamente retornos completos
-de la lista configurada. provider.service y sus adaptadores HTTP/perfil canjean el
+oauth.servicio guarda un state de un solo uso y permite únicamente retornos completos
+de la lista configurada. proveedor.servicio y sus adaptadores HTTP/perfil canjean el
 código con el proveedor desde el servidor. Los secretos no llegan a la app.
-oauth.identity.service resuelve la identidad y emite un grant efímero ligado al
+oauth.identidad.servicio resuelve la identidad y emite un grant efímero ligado al
 challenge del cliente. El callback lleva código y state, nunca tokens de sesión.
 
-oauth.exchange.service exige verifier PKCE. Si el correo coincide con una cuenta
+oauth.canje.servicio exige verifier PKCE. Si el correo coincide con una cuenta
 local existente, solicita su contraseña antes de vincular. Conserva el ID y rol.
 Cada fallo incrementa un contador bajo lock; el error se retorna desde la transacción
 para confirmar ese contador antes de responder. Cinco fallos bloquean el intento.
@@ -53,12 +53,12 @@ Las migraciones 006/007 mantienen completa la pareja proveedor/subject pendiente
 
 ## Disponibilidad y reserva atómica
 
-1. availability.service verifica la categoría o vehículo opcional y servicios activos con tarifa para su tipo.
+1. disponibilidad.servicio verifica la categoría o vehículo opcional y servicios activos con tarifa para su tipo.
 2. schedule calcula la ventana en la zona IANA del negocio y convierte a UTC.
 3. canFit usa intervalos [inicio, fin), excluye vehículo/empleado ocupado y barre
    eventos para medir concurrencia real. Los finales empatados liberan antes de iniciar.
 4. Las opciones usan slotStepMinutes; ese paso no es la duración del lavado.
-5. booking.service toma primero el lock de settings, recotiza y vuelve a verificar
+5. reserva.servicio toma primero el lock de settings, recotiza y vuelve a verificar
    titular activo, horario y ocupación dentro de la misma transacción.
 6. Persiste precios/duraciones como contrato histórico y confirma el turno automáticamente.
 
@@ -70,7 +70,7 @@ cambiar su orden puede introducir carreras o deadlocks.
 
 ## Estados, notas y cancelación
 
-transitions limita el endpoint genérico: el cliente cancela pendientes/confirmados; el empleado responsable inicia el trabajo; Administración confirma un pendiente o cancela. Finalizar no es un cambio de estado libre: paidFinish.service exige permiso de cobros, responsable, importe cubierto, descripción y jornada abierta. El envío a revisión usa wash.service para empleados sin ese permiso y partes anteriores.
+transitions limita el endpoint genérico: el cliente cancela pendientes/confirmados; el empleado responsable inicia el trabajo; Administración confirma un pendiente o cancela. Finalizar no es un cambio de estado libre: finalizacionPagada.servicio exige permiso de cobros, responsable, importe cubierto, descripción y jornada abierta. El envío a revisión usa lavado.servicio para empleados sin ese permiso y partes anteriores.
 La reserva valida horario/capacidad e intenta asignar un empleado activo libre; puede quedar confirmada sin responsable y se comparte en la agenda. Los cambios conservan historial. Guardar de nuevo al responsable activo actual no incrementa la versión; cambiarlo sí comprueba superposiciones.
 La anticipación del cliente es estrictamente mayor al límite configurado: exactamente
 120 minutos no supera un límite de 120. Administración conserva cancelación de emergencia.
@@ -78,7 +78,7 @@ Las notas tienen autor y momento; no se sustituyen por un campo de texto mutable
 
 ## Cobros, centavos e idempotencia
 
-payments.service bloquea el turno y verifica acceso, habilitación de cobro, estado
+cobros.servicio bloquea el turno y verifica acceso, habilitación de cobro, estado
 en proceso/finalizado y saldo. La clave de idempotencia representa la misma intención:
 un reintento con los mismos datos devuelve replayed; reutilizarla con otros datos falla.
 No convertir un fallo de red en una nueva clave desde el cliente.
