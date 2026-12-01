@@ -3,5 +3,5 @@ import { useWindowDimensions } from 'react-native';
  * @returns Ancho y altura para decidir la composición del acceso.
  */
 export function useAuthViewport() {
-  return useWindowDimensions();
+  return { ...useWindowDimensions(), pageTop: 0 };
 }

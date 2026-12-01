@@ -27,6 +27,8 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [desplazamientoVisibilidad.ts](desplazamientoVisibilidad.ts)   | Medidas de la región desplazable; los valores se mantienen fuera del estado visual.                  |
 | [editorComandos.ts](editorComandos.ts)                         | Construye el guardado; solo cierra el formulario cuando el servidor lo confirma.                     |
 | [errorMensaje.ts](errorMensaje.ts)                             | Traduce fallas de red y errores REST a mensajes presentables.                                        |
+| [focoAcceso.web.ts](focoAcceso.web.ts)                         | Observa foco, animación del teclado y cambios de layout; no lee ni guarda valores de campos.         |
+| [focoVisible.ts](focoVisible.ts)                               | Calcula el movimiento mínimo para mantener un campo encima del teclado y del flotante.               |
 | [formato.ts](formato.ts)                                       | Presenta centavos como pesos argentinos sin alterar el valor persistido.                             |
 | [formularioUsuario.ts](formularioUsuario.ts)                   | Ofrece roles solo al crear; ninguna edición permite cambiar el rol.                                  |
 | [formularioVehiculo.ts](formularioVehiculo.ts)                 | Datos propios del vehículo, reutilizados al vincular un turno confirmado.                            |

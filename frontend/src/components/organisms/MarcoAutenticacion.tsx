@@ -1,8 +1,10 @@
 import type { PropsWithChildren } from 'react';
 import { useHeaderHeight } from 'expo-router/react-navigation';
+import type { ViewStyle } from 'react-native';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthViewport } from '../../hooks/useAlturaAcceso';
+import { useAuthFocus } from '../../hooks/useFocoAcceso';
 import { useTheme } from '../../hooks/useTema';
 import { FloatingControls } from '../molecules/FlotantesControles';
 /** Acota el acceso al espacio visible y mantiene una sola región desplazable.
@@ -10,13 +12,13 @@ import { FloatingControls } from '../molecules/FlotantesControles';
  * @returns Marco seguro que evita comprimir los campos al abrir el teclado.
  */
 export function AuthFrame({ children }: PropsWithChildren) {
-  const { height } = useAuthViewport();
+  const { height, pageTop } = useAuthViewport();
   const headerHeight = useHeaderHeight();
   const { colors } = useTheme();
   return (
     <View
       style={{
-        height: Math.max(0, height - headerHeight),
+        height: Math.max(0, height + pageTop - headerHeight),
         minHeight: 0,
         backgroundColor: colors.background,
       }}
@@ -33,6 +35,7 @@ export function AuthFrame({ children }: PropsWithChildren) {
 }
 /** El teclado nativo ajusta el contenedor; en web visualViewport ya limita su altura. */
 function AuthScroll({ children, headerHeight }: PropsWithChildren<{ headerHeight: number }>) {
+  const ref = useAuthFocus();
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, minHeight: 0 }}
@@ -42,23 +45,23 @@ function AuthScroll({ children, headerHeight }: PropsWithChildren<{ headerHeight
       }
     >
       <ScrollView
+        ref={ref}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ flexGrow: 1, padding: 16, paddingBottom: 80 }}
         style={{ flex: 1 }}
       >
-        <View
-          style={{
-            width: '100%',
-            maxWidth: 1100,
-            alignSelf: 'center',
-            flexGrow: 1,
-            minWidth: 0,
-          }}
-        >
-          {children}
-        </View>
+        <View style={contentStyle}>{children}</View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
+
+/** El contenido conserva su ancho sin comprimir los campos al reducirse la ventana. */
+const contentStyle: ViewStyle = {
+  width: '100%',
+  maxWidth: 1100,
+  alignSelf: 'center',
+  flexGrow: 1,
+  minWidth: 0,
+};

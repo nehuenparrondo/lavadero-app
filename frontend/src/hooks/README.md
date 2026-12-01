@@ -15,7 +15,7 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useAgendaLista.ts](useAgendaLista.ts)                               | Traduce filtros visuales a la consulta; el servidor decide la visibilidad efectiva.                     |
 | [useAgendaRecursos.ts](useAgendaRecursos.ts)                         | Recursos auxiliares de agenda, habilitados únicamente para la experiencia correspondiente.              |
 | [useAlturaAcceso.ts](useAlturaAcceso.ts)                             | Tamaño disponible de la pantalla nativa; KeyboardAvoidingView descuenta el teclado.                     |
-| [useAlturaAcceso.web.ts](useAlturaAcceso.web.ts)                     | Sigue el área realmente visible cuando Safari/Chrome muestran el teclado.                               |
+| [useAlturaAcceso.web.ts](useAlturaAcceso.web.ts)                     | Sigue tamaño y desplazamiento de Safari cuando el teclado mueve la ventana visual.                      |
 | [useAsistencia.ts](useAsistencia.ts)                                 | Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada.                               |
 | [useAutenticacion.ts](useAutenticacion.ts)                           | Accede a sesión verificada. @throws Error si falta AuthProvider.                                        |
 | [useBuscarSeleccionar.ts](useBuscarSeleccionar.ts)                   | Maneja la búsqueda y cierra el diálogo al elegir una opción.                                            |
@@ -38,6 +38,8 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useEntradaFoco.ts](useEntradaFoco.ts)                               | Mejora el foco sin reemplazar los eventos de React Hook Form ni del control nativo.                     |
 | [useEspacioTrabajoDistribucion.ts](useEspacioTrabajoDistribucion.ts) | Resuelve densidad y navegación a partir del espacio real, también al girar el teléfono.                 |
 | [useEstadoApi.ts](useEstadoApi.ts)                                   | Consulta el backend y cancela la solicitud al desmontar.                                                |
+| [useFocoAcceso.ts](useFocoAcceso.ts)                                 | En nativo el contenedor del teclado conserva el manejo de ScrollView.                                   |
+| [useFocoAcceso.web.ts](useFocoAcceso.web.ts)                         | Reubica el campo enfocado después de que el teclado modifica la ventana y el scroll.                    |
 | [useInformes.ts](useInformes.ts)                                     | Reporte por período calendario local y fecha elegida.                                                   |
 | [useIngreso.ts](useIngreso.ts)                                       | Conecta formulario con registro/login y guarda refresh de forma segura.                                 |
 | [useIngresoSinTurno.ts](useIngresoSinTurno.ts)                       | Compone selección, cotización y guardado del ingreso presencial sin mezclar responsabilidades.          |

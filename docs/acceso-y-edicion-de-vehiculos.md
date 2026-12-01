@@ -4,7 +4,11 @@
 
 Ingreso y registro comparten `frontend/src/components/organisms/MarcoAutenticacion.tsx`: un solo contenedor desplazable, área segura y campos con tamaño legible. Descuenta la altura real de la cabecera de navegación y evita duplicar el margen superior; esa misma altura corrige la posición del teclado nativo. `useAlturaAcceso.web.ts` sigue la altura de `visualViewport`, que se reduce cuando aparece el teclado del navegador. En iOS/Android, `KeyboardAvoidingView` adapta el espacio. La presentación en dos columnas exige ancho y altura suficientes; en celular o con poca altura el contenido comienza arriba y se puede desplazar sin comprimir el formulario.
 
-La prueba de navegador con ventanas de poca altura reproduce el espacio reducido; no sustituye una comprobación del teclado físico en un iPhone o Android.
+En el navegador del iPhone, reducir la altura no basta: WebKit puede desplazar también la ventana visual y ocultar un campo que ya estaba enfocado. `useAlturaAcceso.web.ts` escucha tanto `resize` como `scroll` y conserva `pageTop`; el marco llega al borde inferior visible con `height + pageTop - headerHeight`, evitando dejar el formulario terminado por encima de ese borde.
+
+`useFocoAcceso.web.ts` conecta el ScrollView con `utils/focoAcceso.web.ts`. Después de un foco, un cambio de la ventana visual o un cambio de tamaño del contenedor, un frame vuelve a medir el campo y desplaza solo el formulario lo mínimo necesario. Reserva espacio para el flotante. No usa `scrollIntoView`, que también desplazaría la página, ni lee el contenido escrito. Los eventos, el observador de tamaño y los frames pendientes se limpian al desmontar. La implementación nativa mantiene el manejo propio de React Native.
+
+`tests/teclado-acceso.test.ts` reproduce específicamente un teclado que cambia solo `visualViewport` mientras `innerHeight` y el foco permanecen iguales, el paneo posterior, el regreso al campo anterior y la limpieza de eventos. La prueba de navegador también verifica foco antes de reducir altura: no equivale a probar un teclado físico en un iPhone o Android.
 
 ## Teléfono y patente
 

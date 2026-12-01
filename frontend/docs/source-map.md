@@ -5202,13 +5202,13 @@ export function useAuthViewport();
 
 ## src/hooks/useAlturaAcceso.web.ts
 
-Sigue el área realmente visible cuando Safari/Chrome muestran el teclado.
+Sigue tamaño y desplazamiento de Safari cuando el teclado mueve la ventana visual.
 
 [Abrir fuente](../src/hooks/useAlturaAcceso.web.ts)
 
-| Exportación     | Responsabilidad                                                           |
-| --------------- | ------------------------------------------------------------------------- |
-| useAuthViewport | Sigue el área realmente visible cuando Safari/Chrome muestran el teclado. |
+| Exportación     | Responsabilidad                                                                    |
+| --------------- | ---------------------------------------------------------------------------------- |
+| useAuthViewport | Sigue tamaño y desplazamiento de Safari cuando el teclado mueve la ventana visual. |
 
 ### useAuthViewport
 
@@ -5216,7 +5216,7 @@ Sigue el área realmente visible cuando Safari/Chrome muestran el teclado.
 export function useAuthViewport();
 ```
 
-- @returns Dimensiones visuales sin imponer un mínimo que desborde bajo el teclado.
+- @returns Altura visible y origen en la página; no confunde teclado con un simple resize.
 
 ## src/hooks/useAsistencia.ts
 
@@ -5661,6 +5661,42 @@ export function useApiHealth();
 ```
 
 - @returns Estado de conectividad y acción retry; captura errores de red.
+
+## src/hooks/useFocoAcceso.ts
+
+En nativo el contenedor del teclado conserva el manejo de ScrollView.
+
+[Abrir fuente](../src/hooks/useFocoAcceso.ts)
+
+| Exportación  | Responsabilidad                                                       |
+| ------------ | --------------------------------------------------------------------- |
+| useAuthFocus | En nativo el contenedor del teclado conserva el manejo de ScrollView. |
+
+### useAuthFocus
+
+```ts
+export function useAuthFocus();
+```
+
+- @returns Referencia del formulario; la implementación web agrega seguimiento del foco.
+
+## src/hooks/useFocoAcceso.web.ts
+
+Reubica el campo enfocado después de que el teclado modifica la ventana y el scroll.
+
+[Abrir fuente](../src/hooks/useFocoAcceso.web.ts)
+
+| Exportación  | Responsabilidad                                                                      |
+| ------------ | ------------------------------------------------------------------------------------ |
+| useAuthFocus | Reubica el campo enfocado después de que el teclado modifica la ventana y el scroll. |
+
+### useAuthFocus
+
+```ts
+export function useAuthFocus();
+```
+
+- @returns Referencia del único ScrollView de ingreso/registro, con limpieza al desmontar.
 
 ## src/hooks/useInformes.ts
 
@@ -7632,6 +7668,51 @@ export function errorMessage(error: unknown): string;
 - @param error - Fallo recibido que se proyecta sin exponer datos internos.
 - @returns `string`.
 
+## src/utils/focoAcceso.web.ts
+
+Observa foco, animación del teclado y cambios de layout; no lee ni guarda valores de campos.
+
+[Abrir fuente](../src/utils/focoAcceso.web.ts)
+
+| Exportación      | Responsabilidad                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| observeAuthFocus | Observa foco, animación del teclado y cambios de layout; no lee ni guarda valores de campos. |
+
+### observeAuthFocus
+
+```ts
+export function observeAuthFocus(node: HTMLElement, browser: Window & typeof globalThis);
+```
+
+- @param node Región desplazable del acceso, nunca document.body.
+- @param browser Ventana actual; se inyecta para probar un teclado que reduce solo visualViewport.
+- @returns Limpieza de eventos, observador y frame pendiente al desmontar.
+
+## src/utils/focoVisible.ts
+
+Calcula el movimiento mínimo para mantener un campo encima del teclado y del flotante.
+
+[Abrir fuente](../src/utils/focoVisible.ts)
+
+| Exportación      | Responsabilidad                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| focusScrollDelta | Calcula el movimiento mínimo para mantener un campo encima del teclado y del flotante. |
+
+### focusScrollDelta
+
+```ts
+export function focusScrollDelta(
+  field: { top: number; bottom: number },
+  top: number,
+  bottom: number,
+);
+```
+
+- @param field Límites del campo en coordenadas de la ventana de layout.
+- @param top Inicio visible compartido entre la ventana visual y el contenedor.
+- @param bottom Fin visible compartido entre ventana visual y contenedor.
+- @returns Desplazamiento vertical; cero si ya se puede editar sin taparlo.
+
 ## src/utils/formato.ts
 
 Presenta centavos como pesos argentinos sin alterar el valor persistido.
@@ -8409,6 +8490,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Almacén de prueba independiente de globals/React; cerrar una pestaña descarta solo su mapa legacy.
 
 [Abrir fuente](../tests/sesion-persistente.test.ts)
+
+## tests/teclado-acceso.test.ts
+
+Simula WebKit: el teclado cambia visualViewport, pero no innerHeight ni el foco.
+
+[Abrir fuente](../tests/teclado-acceso.test.ts)
 
 ## App.tsx
 
