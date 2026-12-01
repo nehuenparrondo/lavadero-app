@@ -22,7 +22,7 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run audit:source",
     "test:database": "tsx --test tests/baseDeDatos.integration.ts",
     "docs:schemas": "tsx scripts/exportarEsquemas.ts",
-    "test:acceptance": "tsx --test --test-concurrency=1 tests/seguridad.integration.ts tests/reserva.integration.ts tests/agenda-equipo.integration.ts tests/gestion.integration.ts tests/oauth.integration.ts tests/vinculacion-oauth.integration.ts tests/operaciones.integration.ts tests/vehiculo-posterior.integration.ts tests/agenda.integration.ts tests/cancelacion.integration.ts tests/panel-administracion.integration.ts tests/cliente-empleado.integration.ts tests/recuperacion.integration.ts tests/horarios-atencion.integration.ts tests/correcciones-administracion.integration.ts tests/edicion-vehiculo.integration.ts",
+    "test:acceptance": "tsx --test --test-concurrency=1 tests/seguridad.integration.ts tests/reserva.integration.ts tests/agenda-equipo.integration.ts tests/gestion.integration.ts tests/oauth.integration.ts tests/vinculacion-oauth.integration.ts tests/operaciones.integration.ts tests/vehiculo-posterior.integration.ts tests/agenda.integration.ts tests/cancelacion.integration.ts tests/panel-administracion.integration.ts tests/cliente-empleado.integration.ts tests/recuperacion.integration.ts tests/horarios-atencion.integration.ts tests/correcciones-administracion.integration.ts tests/edicion-vehiculo.integration.ts tests/catalogo-tipos.integration.ts",
     "test:hours": "tsx --test --test-concurrency=1 tests/horarios-atencion.integration.ts",
     "test:admin-updates": "tsx --test --test-concurrency=1 tests/correcciones-administracion.integration.ts tests/agenda.integration.ts",
     "audit:source": "node scripts/auditar-codigo.mjs",
@@ -33,7 +33,8 @@
     "test:admin": "tsx --test tests/panel-administracion.integration.ts",
     "test:client-employee": "tsx --test tests/cliente-empleado.integration.ts",
     "test:recovery": "tsx --test tests/recuperacion.integration.ts",
-    "test:vehicle-edit": "tsx --test --test-concurrency=1 tests/edicion-vehiculo.integration.ts"
+    "test:vehicle-edit": "tsx --test --test-concurrency=1 tests/edicion-vehiculo.integration.ts",
+    "test:catalog-types": "tsx --test --test-concurrency=1 tests/catalogo-tipos.integration.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

@@ -20,18 +20,11 @@ export function useVehicleTypes(onChanged?: (() => Promise<void>) | undefined) {
     refresh,
     (current, body) => saveType(current, body as Record<string, string>, catalog.data ?? []),
   );
-  const remove = async (type: VehicleType) => {
-    await editor.action.run(async () => {
-      await writeResource('delete', `/vehicle-types/${type.id}`);
-      await refresh();
-    }, 'Tipo desactivado.');
-  };
   return {
     ...editor,
     state,
     catalog,
     prices: typePriceFields(catalog.data ?? [], editor.editing),
-    remove,
   };
 }
 

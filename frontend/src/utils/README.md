@@ -15,7 +15,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [analizarUrlApi.ts](analizarUrlApi.ts)                         | Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide.                  |
 | [botonColores.ts](botonColores.ts)                             | Resuelve contraste y superficie de variantes sin repetir colores en los botones.                     |
 | [calendario.ts](calendario.ts)                                 | Valida fecha real de calendario sin normalizar 31 de febrero a otro mes.                             |
-| [catalogoCampos.ts](catalogoCampos.ts)                         | Opciones de tarifa para los tipos registrados; la API valida su vigencia.                            |
+| [catalogoCampos.ts](catalogoCampos.ts)                         | Importe editable; la categoría ya está fijada por el contexto del catálogo.                          |
 | [configuracionFormulario.ts](configuracionFormulario.ts)       | Presenta configuración remota como campos de texto sin alterar zona ni moneda.                       |
 | [construirFormularioEsquema.ts](construirFormularioEsquema.ts) | Genera validación por campo sobre valores de texto del formulario móvil.                             |
 | [consultaCicloDeVida.ts](consultaCicloDeVida.ts)               | Una consulta silenciosa no desmonta listas ni editores del mismo filtro.                             |
@@ -49,9 +49,11 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [restaurarDestino.ts](restaurarDestino.ts)                     | Limita el retorno de arranque a pantallas internas permitidas para el rol actual.                    |
 | [rutaAcceso.ts](rutaAcceso.ts)                                 | Resuelve guardas con el rol verificado; durante restauración solo deja rutas públicas.               |
 | [secuencialCola.ts](secuencialCola.ts)                         | Serializa acciones sin dejar bloqueada la cola cuando falla una operación.                           |
+| [seleccionCatalogo.ts](seleccionCatalogo.ts)                   | Mantiene una selección vigente cuando se retira una categoría durante la consulta.                   |
 | [servicioFormulario.ts](servicioFormulario.ts)                 | Serializa campos de servicio; el código permanece estable durante una edición.                       |
 | [sesionFallo.ts](sesionFallo.ts)                               | Solo un rechazo definitivo de credenciales invalida la sesión local.                                 |
 | [sesionRenovacion.ts](sesionRenovacion.ts)                     | Dependencias inyectables: permite probar carreras, desconexión y rotación sin ejecutar React.        |
+| [tarifaServicio.ts](tarifaServicio.ts)                         | Contexto capturado al abrir el precio; el formulario no puede cambiar la categoría.                  |
 | [turnoListaTitulo.ts](turnoListaTitulo.ts)                     | Título de la colección según rol e historial, sin reglas de acceso dentro del JSX.                   |
 | [validacionContacto.ts](validacionContacto.ts)                 | Patentes argentinas ordinarias de auto/moto, con y sin Mercosur.                                     |
 | [vehiculoTipoTarifas.ts](vehiculoTipoTarifas.ts)               | Filtra la oferta exclusiva de moto frente a las demás categorías.                                    |

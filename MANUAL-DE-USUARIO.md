@@ -81,6 +81,10 @@ Podés elegir otra fecha para consultar asistencias anteriores, sin modificarlas
 
 En **Servicios y precios** podés crear, editar o dar de baja servicios y ajustar su precio por categoría. Revisá el mensaje de guardado. Los próximos turnos usan el catálogo actualizado; los ya reservados conservan lo contratado, salvo el recálculo explícito al cambiar la categoría del vehículo antes de iniciar el trabajo.
 
+**Cambiar un precio:** elegí Auto, Camioneta u otra categoría en Servicios y precios y tocá **Editar precios** en el servicio. El diálogo muestra ese tipo como dato fijo y trae su precio actual. Cambiá solo el importe y guardá: las otras categorías conservan sus tarifas.
+
+**Eliminar una categoría:** en Servicios y precios, elegí el tipo y tocá **Eliminar tipo [nombre]**. También podés usar **Eliminar tipo** en la lista de Vehículos o Configuración, junto a sus acciones de edición. Revisá el nombre y confirmá con **Sí, eliminar tipo**; **Cancelar** conserva todo. La categoría desaparece de las nuevas reservas y del selector activo, pero sus vehículos y turnos anteriores mantienen el historial. Si necesitás recuperarla, abrí **Ver tipos retirados**, tocá Editar y cambiá Disponibilidad a Activo.
+
 Tarifas de referencia de la última actualización, en pesos argentinos:
 
 | Categoría  | Interior | Exterior |

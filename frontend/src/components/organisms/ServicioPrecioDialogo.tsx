@@ -1,6 +1,7 @@
 import type { useCatalog } from '../../hooks/useCatalogo';
 import { priceFields } from '../../utils/catalogoCampos';
-import { supportsVehicleType } from '../../utils/vehiculoTipoTarifas';
+import { servicePriceInitial } from '../../utils/tarifaServicio';
+import { Text } from '../atoms/Texto';
 import { Notice } from '../molecules/Aviso';
 import { EntityForm } from './EntidadFormulario';
 import { ModalPanel } from './ModalPanel';
@@ -12,17 +13,15 @@ export function ServicePriceDialog({ c }: { c: ReturnType<typeof useCatalog> }) 
   return (
     <ModalPanel
       visible={Boolean(c.pricing)}
-      title={`Precios · ${c.pricing?.name ?? ''}`}
-      onClose={() => c.setPricing(null)}
+      title={`Editar precio · ${c.pricing?.service.name ?? ''}`}
+      onClose={c.closePrice}
     >
       <Notice error={c.action.error} />
+      <Text>Tipo de vehículo: {c.pricing?.type.name}</Text>
       <EntityForm
-        key={c.pricing?.id ?? 'price'}
-        fields={priceFields(
-          (c.types.data ?? []).filter(
-            (t) => !c.pricing || supportsVehicleType(t.code, c.pricing),
-          ),
-        )}
+        key={c.pricing ? `${c.pricing.service.id}-${c.pricing.type.id}` : 'price'}
+        fields={priceFields()}
+        initialValues={servicePriceInitial(c.pricing)}
         onSubmit={c.savePrice}
         busy={c.action.busy}
       />

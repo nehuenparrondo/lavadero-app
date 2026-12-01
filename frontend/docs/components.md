@@ -1632,20 +1632,20 @@ Tipo del parámetro:
 {
   type: VehicleType;
   onEdit: () => void;
-  onDeactivate: () => void;
+  onDelete: () => void;
 }
 ```
 
-| Prop         | Obligatoria | Tipo          |
-| ------------ | ----------- | ------------- |
-| type         | Sí          | `VehicleType` |
-| onEdit       | Sí          | `() => void`  |
-| onDeactivate | Sí          | `() => void`  |
+| Prop     | Obligatoria | Tipo          |
+| -------- | ----------- | ------------- |
+| type     | Sí          | `VehicleType` |
+| onEdit   | Sí          | `() => void`  |
+| onDelete | Sí          | `() => void`  |
 
 Uso:
 
 ```tsx
-<VehicleTypeItem type={type} onEdit={handleAction} onDeactivate={handleAction} />
+<VehicleTypeItem type={type} onEdit={handleAction} onDelete={handleAction} />
 ```
 
 ## organisms
@@ -1822,6 +1822,32 @@ Uso:
 
 ```tsx
 <CancellationNoticeCard notice={notice} busy={busy} onRead={handleAction} />
+```
+
+### CatalogCategories
+
+Selección del catálogo activo y eliminación administrativa de la categoría actual.
+
+[Fuente](../src/components/organisms/CatalogoCategorias.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  c: ReturnType<typeof useCatalog>;
+  admin: boolean;
+}
+```
+
+| Prop  | Obligatoria | Tipo                            |
+| ----- | ----------- | ------------------------------- |
+| c     | Sí          | `ReturnType<typeof useCatalog>` |
+| admin | Sí          | `boolean`                       |
+
+Uso:
+
+```tsx
+<CatalogCategories c={c} admin={admin} />
 ```
 
 ### ClientCancellationNotices
@@ -4038,6 +4064,30 @@ Uso:
 
 ```tsx
 <VehicleTypeDialog m={manager} />
+```
+
+### VehicleTypeDeleteDialog
+
+Confirmación compartida por Servicios, Vehículos y Configuración.
+
+[Fuente](../src/components/organisms/VehiculoTipoEliminarDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  manager: Manager;
+}
+```
+
+| Prop    | Obligatoria | Tipo      |
+| ------- | ----------- | --------- |
+| manager | Sí          | `Manager` |
+
+Uso:
+
+```tsx
+<VehicleTypeDeleteDialog manager={manager} />
 ```
 
 ### VehicleTypeManager

@@ -2691,15 +2691,15 @@ Categoría y acciones del catálogo; una baja lógica conserva el nombre visible
 export function VehicleTypeItem({
   type,
   onEdit,
-  onDeactivate,
+  onDelete,
 }: {
   type: VehicleType;
   onEdit: () => void;
-  onDeactivate: () => void;
+  onDelete: () => void;
 });
 ```
 
-- @param props - Propiedades tipadas: type, onEdit, onDeactivate.
+- @param props Categoría y acciones para editar o solicitar su eliminación.
 - @returns Vista de VehicleTypeItem con el contrato de propiedades declarado.
 
 ## src/components/organisms/AdministracionColaEnlaces.tsx
@@ -2863,6 +2863,31 @@ export function CancellationNoticeCard({
 
 - @param props Aviso propio, estado ocupado y confirmación persistente de lectura.
 - @returns Tarjeta accesible; abrir el detalle no descarta el aviso.
+
+## src/components/organisms/CatalogoCategorias.tsx
+
+Selección del catálogo activo y eliminación administrativa de la categoría actual.
+
+[Abrir fuente](../src/components/organisms/CatalogoCategorias.tsx)
+
+| Exportación       | Responsabilidad                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| CatalogCategories | Selección del catálogo activo y eliminación administrativa de la categoría actual. |
+
+### CatalogCategories
+
+```ts
+export function CatalogCategories({
+  c,
+  admin,
+}: {
+  c: ReturnType<typeof useCatalog>;
+  admin: boolean;
+});
+```
+
+- @param props Catálogo y permiso de presentación; la API verifica el rol nuevamente.
+- @returns Selector sin categorías retiradas y acción con confirmación independiente de los servicios.
 
 ## src/components/organisms/ClienteCancelacionAvisos.tsx
 
@@ -4840,6 +4865,25 @@ export function VehicleTypeDialog({ m }: { m: ReturnType<typeof useVehicleTypes>
 - @param props - Propiedades tipadas: m.
 - @returns Vista de VehicleTypeDialog con el contrato de propiedades declarado.
 
+## src/components/organisms/VehiculoTipoEliminarDialogo.tsx
+
+Confirmación compartida por Servicios, Vehículos y Configuración.
+
+[Abrir fuente](../src/components/organisms/VehiculoTipoEliminarDialogo.tsx)
+
+| Exportación             | Responsabilidad                                                   |
+| ----------------------- | ----------------------------------------------------------------- |
+| VehicleTypeDeleteDialog | Confirmación compartida por Servicios, Vehículos y Configuración. |
+
+### VehicleTypeDeleteDialog
+
+```ts
+export function VehicleTypeDeleteDialog({ manager: m }: { manager: Manager });
+```
+
+- @param props Estado y comando de baja lógica del tipo seleccionado.
+- @returns Diálogo que retira la categoría después de una confirmación explícita.
+
 ## src/components/organisms/VehiculoTipoGestor.tsx
 
 Categorías registradas y formularios administrativos sin exponer SQL ni identificadores técnicos.
@@ -6287,6 +6331,25 @@ export function useBookingSelection(clientId: string);
 - @param clientId Titular inicial. En una reserva asistida se elige en el formulario.
 - @returns Hora en borrador y hora guardada por separado, sin requerir un vehículo particular.
 
+## src/hooks/useServicioEditor.ts
+
+Separa la edición de la definición del servicio de sus tarifas por categoría.
+
+[Abrir fuente](../src/hooks/useServicioEditor.ts)
+
+| Exportación      | Responsabilidad                                                               |
+| ---------------- | ----------------------------------------------------------------------------- |
+| useServiceEditor | Separa la edición de la definición del servicio de sus tarifas por categoría. |
+
+### useServiceEditor
+
+```ts
+export function useServiceEditor(refresh: () => Promise<void>);
+```
+
+- @param refresh Recarga del catálogo después de guardar o eliminar un servicio.
+- @returns Editor común con campos y valores iniciales propios del servicio.
+
 ## src/hooks/useServicioPrecio.ts
 
 Administra la tarifa por tipo de vehículo, independientemente del formulario de servicio.
@@ -7358,22 +7421,21 @@ export function calendarLabel(value: string);
 
 ## src/utils/catalogoCampos.ts
 
-Opciones de tarifa para los tipos registrados; la API valida su vigencia.
+Importe editable; la categoría ya está fijada por el contexto del catálogo.
 
 [Abrir fuente](../src/utils/catalogoCampos.ts)
 
-| Exportación       | Responsabilidad                                                           |
-| ----------------- | ------------------------------------------------------------------------- |
-| priceFields       | Opciones de tarifa para los tipos registrados; la API valida su vigencia. |
-| vehicleTypeFields | Edición de categorías preservando sus referencias históricas.             |
+| Exportación       | Responsabilidad                                                             |
+| ----------------- | --------------------------------------------------------------------------- |
+| priceFields       | Importe editable; la categoría ya está fijada por el contexto del catálogo. |
+| vehicleTypeFields | Edición de categorías preservando sus referencias históricas.               |
 
 ### priceFields
 
 ```ts
-export function priceFields(types: VehicleType[]): FormFieldDefinition[];
+export function priceFields(): FormFieldDefinition[];
 ```
 
-- @param types - Categorías de vehículo que determinan las tarifas disponibles.
 - @returns `FormFieldDefinition[]`.
 
 ## src/utils/configuracionFormulario.ts
@@ -8253,6 +8315,26 @@ export function createSerialQueue();
 
 - @returns Ejecutor que conserva el resultado/error de cada acción y continúa con la siguiente.
 
+## src/utils/seleccionCatalogo.ts
+
+Mantiene una selección vigente cuando se retira una categoría durante la consulta.
+
+[Abrir fuente](../src/utils/seleccionCatalogo.ts)
+
+| Exportación          | Responsabilidad                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| catalogTypeSelection | Mantiene una selección vigente cuando se retira una categoría durante la consulta. |
+
+### catalogTypeSelection
+
+```ts
+export function catalogTypeSelection(types: VehicleType[], requestedId: string);
+```
+
+- @param types Tipos recibidos de la API; administración también recibe los inactivos.
+- @param requestedId Última categoría elegida por el usuario.
+- @returns Oferta activa y categoría efectiva; nunca conserva una selección eliminada.
+
 ## src/utils/servicioFormulario.ts
 
 Serializa campos de servicio; el código permanece estable durante una edición.
@@ -8321,6 +8403,40 @@ export function createSessionRenewal(deps: SessionRenewalDependencies);
 
 - @param deps Almacenamiento, bloqueo y transporte del entorno actual.
 - @returns Renovador compartido; conserva credenciales ante red/5xx y borra solo un rechazo definitivo vigente.
+
+## src/utils/tarifaServicio.ts
+
+Contexto capturado al abrir el precio; el formulario no puede cambiar la categoría.
+
+[Abrir fuente](../src/utils/tarifaServicio.ts)
+
+| Exportación           | Responsabilidad                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| ServicePriceSelection | Contexto capturado al abrir el precio; el formulario no puede cambiar la categoría.     |
+| servicePriceInitial   | Precarga el importe de la categoría seleccionada, expresado en pesos.                   |
+| servicePriceUpdate    | Construye el destino usando el contexto original, nunca un tipo enviado desde el campo. |
+
+### servicePriceInitial
+
+```ts
+export function servicePriceInitial(selection: ServicePriceSelection | null);
+```
+
+- @param selection Servicio y tipo capturados al abrir, o null cuando está cerrado.
+- @returns Valor inicial sin reutilizar importes de otra categoría.
+
+### servicePriceUpdate
+
+```ts
+export function servicePriceUpdate(
+  selection: ServicePriceSelection,
+  values: Record<string, string>,
+);
+```
+
+- @param selection Pareja servicio/categoría que se está editando.
+- @param values Único importe editable, en pesos argentinos.
+- @returns Ruta y cuerpo del cambio de tarifa en centavos.
 
 ## src/utils/turnoListaTitulo.ts
 
@@ -8457,6 +8573,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/anotacion-campos.test.ts)
+
+## tests/catalogo-tipos.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/catalogo-tipos.test.ts)
 
 ## tests/confiabilidad.test.ts
 

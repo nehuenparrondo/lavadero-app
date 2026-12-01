@@ -1,17 +1,9 @@
-import type { VehicleType } from '../types/entidades';
 import type { FormFieldDefinition } from '../types/formulario';
-/** Opciones de tarifa para los tipos registrados; la API valida su vigencia.
- * @param types - Categorías de vehículo que determinan las tarifas disponibles.
+/** Importe editable; la categoría ya está fijada por el contexto del catálogo.
  * @returns `FormFieldDefinition[]`.
  */
-export function priceFields(types: VehicleType[]): FormFieldDefinition[] {
+export function priceFields(): FormFieldDefinition[] {
   return [
-    {
-      name: 'vehicleTypeId',
-      label: 'Tipo de vehículo',
-      kind: 'choice',
-      options: types.map((t) => ({ value: t.id, label: t.name })),
-    },
     { name: 'price', label: 'Precio en pesos argentinos', kind: 'money', placeholder: '9000' },
   ];
 }

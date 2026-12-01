@@ -1,5 +1,5 @@
 import { Button } from '../../components/atoms/Boton';
-import { ChoiceGroup } from '../../components/molecules/OpcionGrupo';
+import { CatalogCategories } from '../../components/organisms/CatalogoCategorias';
 import { Notice } from '../../components/molecules/Aviso';
 import { SectionHeader } from '../../components/molecules/SeccionCabecera';
 import { Screen } from '../../components/organisms/Pantalla';
@@ -12,7 +12,6 @@ import { useCatalog } from '../../hooks/useCatalogo';
  */
 export function ServicesScreen({ admin = false }: { admin?: boolean }) {
   const c = useCatalog();
-  const typeId = c.typeId || c.types.data?.[0]?.id || '';
   return (
     <Screen refreshing={c.list.loading} onRefresh={c.refresh} onRevalidate={c.revalidate}>
       <SectionHeader
@@ -23,13 +22,9 @@ export function ServicesScreen({ admin = false }: { admin?: boolean }) {
       {admin && (
         <Notice message="Editá el nombre, la descripción o la duración desde cada servicio. Los precios se ajustan por categoría; al eliminar, los turnos anteriores conservan sus datos." />
       )}
-      <ChoiceGroup
-        value={typeId}
-        onChange={c.setTypeId}
-        options={(c.types.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
-      />
+      <CatalogCategories c={c} admin={admin} />
       <Notice error={c.types.error} message={c.action.message} />
-      <ServiceCollection c={c} admin={admin} typeId={typeId} />
+      {Boolean(c.typeId) && <ServiceCollection c={c} admin={admin} typeId={c.typeId} />}
       {admin && <ServiceEditors catalog={c} />}
     </Screen>
   );

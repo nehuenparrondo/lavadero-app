@@ -1,4 +1,5 @@
 import { useVehicleTypes } from '../../hooks/useVehiculoTipos';
+import { useState } from 'react';
 import { useRefreshOnReturn } from '../../hooks/useActualizarAlRegresar';
 import { revalidateResources } from '../../utils/actualizacionRecursos';
 import { Button } from '../atoms/Boton';
@@ -7,6 +8,7 @@ import { Card } from '../molecules/Tarjeta';
 import { Notice } from '../molecules/Aviso';
 import { VehicleTypeItem } from '../molecules/VehiculoTipoElemento';
 import { VehicleTypeDialog } from './VehiculoTipoDialogo';
+import { VehicleTypeDeleteDialog } from './VehiculoTipoEliminarDialogo';
 /** Categorías registradas y formularios administrativos sin exponer SQL ni identificadores técnicos.
  * @param props Recarga opcional de vehículos cuando se modifica el catálogo.
  * @returns Vista de VehicleTypeManager con el contrato de propiedades declarado.
@@ -23,18 +25,35 @@ export function VehicleTypeManager({ onChanged }: { onChanged?: () => Promise<vo
         <Text>Los precios por servicio se aplican a todos los vehículos de ese tipo.</Text>
         <Button label="+ Agregar tipo y tarifas" variant="secondary" onPress={m.create} />
         <Notice error={m.state.error || m.action.error} message={m.action.message} />
-        {m.state.data?.map((type) => (
+        <VehicleTypesList m={m} />
+      </Card>
+      <VehicleTypeDialog m={m} />
+      <VehicleTypeDeleteDialog manager={m} />
+    </>
+  );
+}
+/** Los tipos retirados quedan accesibles para recuperar su disponibilidad sin duplicarlos. */
+function VehicleTypesList({ m }: { m: ReturnType<typeof useVehicleTypes> }) {
+  const [showInactive, setShowInactive] = useState(false);
+  return (
+    <>
+      {m.state.data
+        ?.filter((t) => t.isActive || showInactive)
+        .map((type) => (
           <VehicleTypeItem
             key={type.id}
             type={type}
             onEdit={() => m.edit(type)}
-            onDeactivate={() => {
-              void m.remove(type);
-            }}
+            onDelete={() => m.requestDelete(type)}
           />
         ))}
-      </Card>
-      <VehicleTypeDialog m={m} />
+      {m.state.data?.some((t) => !t.isActive) && (
+        <Button
+          variant="quiet"
+          label={showInactive ? 'Ocultar tipos retirados' : 'Ver tipos retirados'}
+          onPress={() => setShowInactive(!showInactive)}
+        />
+      )}
     </>
   );
 }

@@ -16,6 +16,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [BarraLateralNavegacion.tsx](BarraLateralNavegacion.tsx)                       | Selección de destinos basada en rol y ruta, sin estado de navegación duplicado.                   |
 | [BienvenidaPanel.tsx](BienvenidaPanel.tsx)                                     | Presentación inicial del producto.                                                                |
 | [CancelacionAvisoTarjeta.tsx](CancelacionAvisoTarjeta.tsx)                     | Cancelación del equipo con contexto, motivo completo y dos acciones inequívocas.                  |
+| [CatalogoCategorias.tsx](CatalogoCategorias.tsx)                               | Selección del catálogo activo y eliminación administrativa de la categoría actual.                |
 | [ClienteCancelacionAvisos.tsx](ClienteCancelacionAvisos.tsx)                   | Avisos visibles en Inicio hasta que el cliente confirme haberlos leído.                           |
 | [ClienteMensajeTarjeta.tsx](ClienteMensajeTarjeta.tsx)                         | Muestra la conversación y, en devoluciones, el responsable y su descripción histórica.            |
 | [ClienteRapidoAcciones.tsx](ClienteRapidoAcciones.tsx)                         | Tareas de preparación antes de reservar; no duplica consultas del catálogo.                       |
@@ -109,6 +110,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [VehiculoEditor.tsx](VehiculoEditor.tsx)                                       | Formularios y confirmación de baja con datos del vehículo seleccionado.                           |
 | [VehiculoEliminarDialogo.tsx](VehiculoEliminarDialogo.tsx)                     | Confirma la baja lógica; el servidor rechaza trabajos pendientes.                                 |
 | [VehiculoTipoDialogo.tsx](VehiculoTipoDialogo.tsx)                             | Formulario administrativo de categorías utilizadas por las tarifas.                               |
+| [VehiculoTipoEliminarDialogo.tsx](VehiculoTipoEliminarDialogo.tsx)             | Confirmación compartida por Servicios, Vehículos y Configuración.                                 |
 | [VehiculoTipoGestor.tsx](VehiculoTipoGestor.tsx)                               | Categorías registradas y formularios administrativos sin exponer SQL ni identificadores técnicos. |
 
 ## Mantenimiento

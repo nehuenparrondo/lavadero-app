@@ -49,7 +49,9 @@ export function ServiceCollection({
 function serviceActions(c: ReturnType<typeof useCatalog>, service: Service) {
   return {
     onEdit: () => c.edit(service),
-    onPrice: () => c.setPricing(service),
+    onPrice: () => {
+      if (c.selectedType) c.editPrice(service, c.selectedType);
+    },
     onDelete: () => c.setDeleting(service),
   };
 }

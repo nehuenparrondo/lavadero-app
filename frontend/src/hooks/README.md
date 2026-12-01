@@ -70,6 +70,7 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useResumen.ts](useResumen.ts)                                       | Datos del tablero; refresca resumen y solicitudes como una sola acción de pantalla.                     |
 | [useRetornoOAuthWeb.ts](useRetornoOAuthWeb.ts)                       | Consume el retorno web una vez, validando state/PKCE antes de guardar sesión.                           |
 | [useSeleccionReserva.ts](useSeleccionReserva.ts)                     | Cada cambio de titular, categoría, servicios o día invalida el inicio elegido.                          |
+| [useServicioEditor.ts](useServicioEditor.ts)                         | Separa la edición de la definición del servicio de sus tarifas por categoría.                           |
 | [useServicioPrecio.ts](useServicioPrecio.ts)                         | Administra la tarifa por tipo de vehículo, independientemente del formulario de servicio.               |
 | [useSincronizarSesion.ts](useSincronizarSesion.ts)                   | Comparte cierre y cambios de cuenta; una rotación ajena actualiza el refresh sin crear un bucle de red. |
 | [useSocialCanje.ts](useSocialCanje.ts)                               | Canje compartido por web/APK; la contraseña se conserva solo mientras se envía.                         |
