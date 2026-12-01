@@ -8,6 +8,10 @@ En el navegador del iPhone, reducir la altura no basta: WebKit puede desplazar t
 
 `useFocoAcceso.web.ts` conecta el ScrollView con `utils/focoAcceso.web.ts`. Después de un foco, un cambio de la ventana visual o un cambio de tamaño del contenedor, un frame vuelve a medir el campo y desplaza solo el formulario lo mínimo necesario. Reserva espacio para el flotante. No usa `scrollIntoView`, que también desplazaría la página, ni lee el contenido escrito. Los eventos, el observador de tamaño y los frames pendientes se limpian al desmontar. La implementación nativa mantiene el manejo propio de React Native.
 
+La política de `utils/politicaTecladoAcceso.ts` usa `keyboardDismissMode: none` en web. Es necesaria para conservar el foco: en React Native Web 0.21.4, `on-drag` llama a `dismissKeyboard` en su manejador de scroll incluso cuando el desplazamiento es automático. Combinarlo con el ajuste de foco cerraba el teclado inmediatamente. En las plataformas nativas se conserva `on-drag` para el arrastre manual. `keyboardShouldPersistTaps` se mantiene en `handled`.
+
+`tests/teclado-foco-web.test.ts` ejecuta el manejador del ScrollView y el TextInputState **reales de la dependencia instalada**. El DOM mínimo registra si se llamó a blur. La prueba falla con la política anterior, pasa con la nueva tras cinco scrolls y contiene un caso de control que demuestra que `on-drag` sí quita el foco. Complementa la prueba del algoritmo de visibilidad, que por sí sola no detectaba este conflicto.
+
 `tests/teclado-acceso.test.ts` reproduce específicamente un teclado que cambia solo `visualViewport` mientras `innerHeight` y el foco permanecen iguales, el paneo posterior, el regreso al campo anterior y la limpieza de eventos. La prueba de navegador también verifica foco antes de reducir altura: no equivale a probar un teclado físico en un iPhone o Android.
 
 ## Teléfono y patente

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthViewport } from '../../hooks/useAlturaAcceso';
 import { useAuthFocus } from '../../hooks/useFocoAcceso';
 import { useTheme } from '../../hooks/useTema';
+import { authKeyboardProps } from '../../utils/politicaTecladoAcceso';
 import { FloatingControls } from '../molecules/FlotantesControles';
 /** Acota el acceso al espacio visible y mantiene una sola región desplazable.
  * @param props Formularios de ingreso o registro.
@@ -46,8 +47,7 @@ function AuthScroll({ children, headerHeight }: PropsWithChildren<{ headerHeight
     >
       <ScrollView
         ref={ref}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+        {...authKeyboardProps(Platform.OS)}
         contentContainerStyle={{ flexGrow: 1, padding: 16, paddingBottom: 80 }}
         style={{ flex: 1 }}
       >

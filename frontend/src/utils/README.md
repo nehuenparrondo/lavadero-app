@@ -38,6 +38,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [pendientesOauth.ts](pendientesOauth.ts)                       | Solo almacena PKCE temporal de la pestaña; nunca secretos de proveedores.                            |
 | [perfilDestino.ts](perfilDestino.ts)                           | Selecciona la ruta protegida del perfil de la sesión actual.                                         |
 | [pesosACentavos.ts](pesosACentavos.ts)                         | Convierte un importe validado en pesos a centavos, sin multiplicación decimal inexacta.              |
+| [politicaTecladoAcceso.ts](politicaTecladoAcceso.ts)           | Política de foco del acceso, compartida con la prueba del ScrollView web real.                       |
 | [primerPlano.ts](primerPlano.ts)                               | Indica si se puede actualizar sin actividad en segundo plano.                                        |
 | [primerPlano.web.ts](primerPlano.web.ts)                       | Respeta pestañas ocultas; no mantiene despierto el servidor en segundo plano.                        |
 | [propiedadesCampo.ts](propiedadesCampo.ts)                     | Propiedades nativas del campo según su semántica, sin estado ni acceso a red.                        |

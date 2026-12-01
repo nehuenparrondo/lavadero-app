@@ -7964,6 +7964,27 @@ export function pesosToCents(value: string);
 - @param value - Importe decimal en pesos, validado antes de invocar esta conversión.
 - @returns Centavos enteros ARS; conserva dos decimales sin usar multiplicación monetaria de punto flotante.
 
+## src/utils/politicaTecladoAcceso.ts
+
+Política de foco del acceso, compartida con la prueba del ScrollView web real.
+
+[Abrir fuente](../src/utils/politicaTecladoAcceso.ts)
+
+| Exportación       | Responsabilidad                                                                |
+| ----------------- | ------------------------------------------------------------------------------ |
+| authKeyboardProps | Política de foco del acceso, compartida con la prueba del ScrollView web real. |
+
+### authKeyboardProps
+
+```ts
+export function authKeyboardProps(
+  platform: string,
+): Pick<ScrollViewProps, 'keyboardDismissMode' | 'keyboardShouldPersistTaps'>;
+```
+
+- @param platform Plataforma que renderiza el formulario.
+- @returns Opciones que conservan el teclado durante los desplazamientos automáticos en web.
+
 ## src/utils/primerPlano.ts
 
 Indica si se puede actualizar sin actividad en segundo plano.
@@ -8496,6 +8517,12 @@ Almacén de prueba independiente de globals/React; cerrar una pestaña descarta 
 Simula WebKit: el teclado cambia visualViewport, pero no innerHeight ni el foco.
 
 [Abrir fuente](../tests/teclado-acceso.test.ts)
+
+## tests/teclado-foco-web.test.ts
+
+El DOM mínimo solo registra blur; el cierre de foco lo decide el ScrollView real.
+
+[Abrir fuente](../tests/teclado-foco-web.test.ts)
 
 ## App.tsx
 
