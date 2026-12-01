@@ -5511,6 +5511,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/cancelacion.integration.ts)
 
+## tests/catalogo-tipos.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/catalogo-tipos.integration.ts)
+
 ## tests/cliente-empleado.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
