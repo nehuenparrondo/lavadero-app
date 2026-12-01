@@ -79,7 +79,7 @@ Podés elegir otra fecha para consultar asistencias anteriores, sin modificarlas
 
 **Vehículos** permite buscar autos, registrar uno para un cliente y gestionar categorías con sus tarifas. Esto es independiente del ingreso rápido de un auto sin turno.
 
-En **Servicios y precios** podés crear, editar o dar de baja servicios y ajustar su precio por categoría. Revisá el mensaje de guardado. Los próximos turnos usan el catálogo actualizado; los ya reservados conservan lo contratado.
+En **Servicios y precios** podés crear, editar o dar de baja servicios y ajustar su precio por categoría. Revisá el mensaje de guardado. Los próximos turnos usan el catálogo actualizado; los ya reservados conservan lo contratado, salvo el recálculo explícito al cambiar la categoría del vehículo antes de iniciar el trabajo.
 
 Tarifas de referencia de la última actualización, en pesos argentinos:
 
@@ -143,6 +143,10 @@ Este recorrido ayuda al equipo a orientar a quien pide un turno:
 4. Con el turno confirmado, completá patente, marca, modelo y color, o vinculá un vehículo propio de la misma categoría. No hace falta cargar el garaje antes de reservar.
 5. Consultá **Mis turnos → Próximos** para hoy y días futuros. **Pasados** conserva fechas anteriores y trabajos cerrados/cancelados. El tacho de **Tus turnos activos**, con confirmación, limpia tarjetas elegibles del Inicio; no cancela reservas ni borra cobros o historial.
 6. Los reclamos se envían desde **Reclamos** y llegan a Administración. Desde un lavado finalizado podés ver el comprobante y enviar una devolución sobre el trabajo.
+
+**Editar el vehículo:** en Vehículos, abrí Editar. Si cambiás la categoría, un aviso explica que los turnos sin iniciar actualizarán las tarifas de los servicios elegidos. Por ejemplo, exterior más cera de Auto a Camioneta pasa de $30.000 a $35.000. El cambio queda guardado junto al vehículo, el turno y su observación. Los lavados finalizados conservan el precio histórico. Si hay un lavado en proceso o cobros en un turno abierto, la categoría no se puede cambiar hasta resolverlo.
+
+**Datos válidos:** el teléfono admite solo números, hasta 17. Para la patente usá el formato argentino (ABC123, AB123CD, 123ABC o A123BCD); se aceptan espacios/guiones y se guarda sin separadores.
 
 Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su lectura. La cancelación propia del cliente requiere superar la anticipación configurada; actualmente son más de 120 minutos.
 

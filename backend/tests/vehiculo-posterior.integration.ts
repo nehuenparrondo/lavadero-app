@@ -1,3 +1,4 @@
+import { testPlate } from './support/contexto.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -76,7 +77,7 @@ test('reserva sin vehículo, ocupa el horario y vincula los datos bajo el mismo 
 
   const wrongVehicle = (
     await api('post', '/vehicles', winner.accessToken, {
-      plate: 'M' + randomUUID().slice(0, 8),
+      plate: testPlate(),
       brand: 'Honda',
       model: 'Moto',
       color: 'Roja',
@@ -92,7 +93,7 @@ test('reserva sin vehículo, ocupa el horario y vincula los datos bajo el mismo 
   }).expect(404);
 
   const newVehicle = {
-    plate: 'A' + randomUUID().slice(0, 8),
+    plate: testPlate(),
     brand: 'Toyota',
     model: 'Corolla',
     color: 'Gris',

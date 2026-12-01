@@ -1,3 +1,4 @@
+import { phoneSchema } from '../../utils/datosContacto.js';
 import { z } from 'zod';
 import { ROLES } from '../../constants/negocio.js';
 import { paginationSchema } from '../../utils/paginacion.js';
@@ -9,7 +10,7 @@ export const profileSchema = z
   .object({
     firstName: z.string().trim().min(1).max(80).optional(),
     lastName: z.string().trim().max(80).optional(),
-    phone: z.string().max(30).nullable().optional(),
+    phone: phoneSchema.nullable().optional(),
   })
   .strict();
 /** Alta por administrador con rol explícito opcional. */

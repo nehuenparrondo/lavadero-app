@@ -3,5 +3,5 @@ import type { FormFieldDefinition } from '../types/formulario';
 export const profileFields: FormFieldDefinition[] = [
   { name: 'firstName', label: 'Nombre', maxLength: 80 },
   { name: 'lastName', label: 'Apellido', maxLength: 80 },
-  { name: 'phone', label: 'Teléfono', required: false, maxLength: 30 },
+  { name: 'phone', kind: 'phone' as const, label: 'Teléfono', required: false, maxLength: 17 },
 ];

@@ -1,3 +1,4 @@
+import { validPlate } from './validacionContacto';
 import { z } from 'zod';
 import type { FormFieldDefinition } from '../types/formulario';
 /** Genera validación por campo sobre valores de texto del formulario móvil.
@@ -23,6 +24,10 @@ export function buildFormSchema(fields: FormFieldDefinition[]) {
       rule = rule.regex(/^\d{4}-\d{2}-\d{2}$/u, 'Usá el formato AAAA-MM-DD.');
     if (field.kind === 'time')
       rule = rule.regex(/^([01]\d|2[0-3]):[0-5]\d$/u, 'Usá el formato HH:MM.');
+    if (field.kind === 'phone')
+      rule = rule.max(17).regex(/^\d*$/u, 'Solo números, hasta 17 caracteres.');
+    if (field.kind === 'plate')
+      rule = rule.refine(validPlate, 'Ingresá una patente argentina válida.');
     shape[field.name] = allowedChoice(rule, field);
   }
   return z.object(shape);

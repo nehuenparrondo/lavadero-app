@@ -30,6 +30,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [formato.ts](formato.ts)                                       | Presenta centavos como pesos argentinos sin alterar el valor persistido.                             |
 | [formularioUsuario.ts](formularioUsuario.ts)                   | Ofrece roles solo al crear; ninguna edición permite cambiar el rol.                                  |
 | [formularioVehiculo.ts](formularioVehiculo.ts)                 | Datos propios del vehículo, reutilizados al vincular un turno confirmado.                            |
+| [identificacionVehiculo.ts](identificacionVehiculo.ts)         | Identifica el auto de trabajo sin obligar a reconocerlo solo por patente.                            |
 | [iniciarOAuthWeb.ts](iniciarOAuthWeb.ts)                       | Prepara PKCE y navega en la misma pestaña, sin secretos de proveedor ni popups.                      |
 | [navegacionOpciones.ts](navegacionOpciones.ts)                 | Apariencia común del stack; las pantallas no redefinen colores de navegación.                        |
 | [pendientesOauth.ts](pendientesOauth.ts)                       | Solo almacena PKCE temporal de la pestaña; nunca secretos de proveedores.                            |
@@ -37,6 +38,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [pesosACentavos.ts](pesosACentavos.ts)                         | Convierte un importe validado en pesos a centavos, sin multiplicación decimal inexacta.              |
 | [primerPlano.ts](primerPlano.ts)                               | Indica si se puede actualizar sin actividad en segundo plano.                                        |
 | [primerPlano.web.ts](primerPlano.web.ts)                       | Respeta pestañas ocultas; no mantiene despierto el servidor en segundo plano.                        |
+| [propiedadesCampo.ts](propiedadesCampo.ts)                     | Propiedades nativas del campo según su semántica, sin estado ni acceso a red.                        |
 | [reservaBorrador.ts](reservaBorrador.ts)                       | Selección local: mover la rueda no confirma ni crea una reserva.                                     |
 | [reservaDisponibilidad.ts](reservaDisponibilidad.ts)           | Explica por qué una fecha no puede ofrecer turnos antes de consultar un horario.                     |
 | [reservaSeleccion.ts](reservaSeleccion.ts)                     | Separa los adicionales del único lavado base elegible.                                               |
@@ -48,6 +50,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [sesionFallo.ts](sesionFallo.ts)                               | Solo un rechazo definitivo de credenciales invalida la sesión local.                                 |
 | [sesionRenovacion.ts](sesionRenovacion.ts)                     | Dependencias inyectables: permite probar carreras, desconexión y rotación sin ejecutar React.        |
 | [turnoListaTitulo.ts](turnoListaTitulo.ts)                     | Título de la colección según rol e historial, sin reglas de acceso dentro del JSX.                   |
+| [validacionContacto.ts](validacionContacto.ts)                 | Patentes argentinas ordinarias de auto/moto, con y sin Mercosur.                                     |
 | [vehiculoTipoTarifas.ts](vehiculoTipoTarifas.ts)               | Filtra la oferta exclusiva de moto frente a las demás categorías.                                    |
 
 ## Mantenimiento

@@ -27,3 +27,5 @@ La selección muestra el responsable actual y permite guardar cualquier empleado
 ## Comprobación reproducible
 
 En una base exclusiva de pruebas, migrada y sembrada, ejecutar `npm run test:admin-updates`. Comprueba las seis tarifas para los tres roles, sus cotizaciones y una reserva persistida; las asignaciones a tres empleados, guardado repetido, usuario inválido, empleado inactivo y conflicto real; y lista/contador/historial al cruzar la medianoche argentina. También conserva la prueba del orden por solicitud y sus permisos. `npm test` cubre por separado el límite entre día UTC y día local.
+
+El cambio explícito de categoría de un vehículo sí recalcula sus reservas pendientes/confirmadas sin cobros: ver [edición y validaciones](../../docs/acceso-y-edicion-de-vehiculos.md). Los contratos cerrados conservan su historia.

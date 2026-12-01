@@ -13,6 +13,9 @@ export function VehicleEditDialog({ manager }: { manager: ReturnType<typeof useV
       title={manager.editing ? 'Editar vehículo' : 'Agregar vehículo'}
       onClose={manager.close}
     >
+      {manager.editing && (
+        <Notice message="Si cambiás el tipo de vehículo, las tarifas de sus turnos sin iniciar se recalcularán según los servicios elegidos. Los lavados finalizados conservan su precio." />
+      )}
       <Notice error={manager.error || manager.optionsError} />
       <EntityForm
         key={manager.editing?.id ?? 'new'}

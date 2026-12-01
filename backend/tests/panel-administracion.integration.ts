@@ -1,3 +1,4 @@
+import { testPlate } from './support/contexto.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -14,7 +15,7 @@ import {
   vehicle,
 } from './support/contexto.js';
 
-const plate = () => randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase();
+const plate = () => testPlate();
 const day = () => future(170 + Math.floor(Math.random() * 100));
 async function input(token: string) {
   const types = (await api('get', '/vehicle-types', token).expect(200)).body.data;

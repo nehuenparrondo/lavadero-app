@@ -2,7 +2,7 @@ import type { User, Vehicle, VehicleType } from '../types/entidades';
 import type { FormFieldDefinition } from '../types/formulario';
 /** Datos propios del vehículo, reutilizados al vincular un turno confirmado. */
 export const vehicleIdentityFields: FormFieldDefinition[] = [
-  { name: 'plate', label: 'Patente', placeholder: 'AB123CD', maxLength: 16 },
+  { name: 'plate', kind: 'plate', label: 'Patente', placeholder: 'AB123CD', maxLength: 16 },
   { name: 'brand', label: 'Marca', maxLength: 80 },
   { name: 'model', label: 'Modelo', maxLength: 80 },
   { name: 'color', label: 'Color', maxLength: 50 },

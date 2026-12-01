@@ -44,3 +44,5 @@ La documentación abarca el código propio. Las dependencias instaladas, los arc
 La jornada es de 09:30 a 21:30; el cliente guarda el horario antes de confirmar y completa el vehículo después. Administración consulta pendientes desde hoy, puede registrar autos sin garaje y guardar de nuevo al responsable actual. El empleado habilitado cierra directamente después del cobro total; las cuentas sin ese permiso conservan el envío a revisión. Las tarifas interior/exterior son Auto $15.000, Camioneta $20.000 y Utilitario $17.000 ARS; no reescriben los contratos anteriores.
 
 Las reglas exactas y los archivos están en [arquitectura](architecture.md), [horarios](../backend/docs/business-hours.md) y [tarifas/responsables/pendientes](../backend/docs/catalog-assignment-queue.md). Para extender el código, usar estas referencias y el contrato HTTP, no las capturas históricas.
+
+La [guía de acceso y edición de vehículos](acceso-y-edicion-de-vehiculos.md) explica el teclado móvil, las validaciones y el recálculo explícito de los turnos sin iniciar cuando cambia la categoría del vehículo.

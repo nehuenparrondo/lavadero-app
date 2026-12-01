@@ -1,3 +1,4 @@
+import { plateSchema } from '../../utils/datosContacto.js';
 import { z } from 'zod';
 import { paginationSchema } from '../../utils/paginacion.js';
 /** Filtros validados; el servicio ignora ownerId para actores que no son administradores. */
@@ -10,14 +11,7 @@ export const vehicleQuerySchema = paginationSchema.extend({
 /** Formulario de vehículo: el cliente no puede seleccionar un dueño ajeno. */
 export const vehicleSchema = z
   .object({
-    plate: z
-      .string()
-      .trim()
-      .min(3)
-      .max(16)
-      .regex(/^[a-zA-Z0-9 -]+$/u)
-      .transform((v) => v.replace(/[ -]/gu, '').toUpperCase())
-      .refine((v) => v.length >= 3, 'Ingresá una patente válida.'),
+    plate: plateSchema,
     brand: z.string().trim().min(1).max(80),
     model: z.string().trim().min(1).max(80),
     color: z.string().trim().min(1).max(50),

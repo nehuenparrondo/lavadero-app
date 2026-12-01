@@ -41,7 +41,7 @@ test('ownership protege vehículos y las listas no incluyen datos ajenos', async
   await api('get', `/vehicles/${v.id}`, b.accessToken).expect(404);
   await api('patch', `/vehicles/${v.id}`, b.accessToken, { color: 'Rojo' }).expect(404);
   await api('post', '/vehicles', b.accessToken, {
-    plate: 'TEST-OWNER',
+    plate: 'ZZ999ZZ',
     brand: 'A',
     model: 'B',
     color: 'C',

@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomInt } from 'node:crypto';
 import { after } from 'node:test';
 import { DateTime, Settings as LuxonSettings } from 'luxon';
 import { createApp } from '../../src/aplicacion.js';
@@ -110,7 +110,7 @@ export async function vehicle(token: string) {
   const type = (await api('get', '/vehicle-types', token).expect(200)).body.data[0];
   return (
     await api('post', '/vehicles', token, {
-      plate: randomUUID().replaceAll('-', '').slice(0, 12),
+      plate: testPlate(),
       brand: 'Marca',
       model: 'Modelo',
       color: 'Azul',
@@ -142,4 +142,12 @@ export async function firstSlot(token: string, vehicleId: string, date: string) 
       durationMinutes: number;
     },
   };
+}
+
+/** Patente de auto Mercosur aleatoria para aislar cada fixture. */
+export function testPlate() {
+  const letters = () => String.fromCharCode(65 + randomInt(26));
+  return (
+    letters() + letters() + String(randomInt(1000)).padStart(3, '0') + letters() + letters()
+  );
 }

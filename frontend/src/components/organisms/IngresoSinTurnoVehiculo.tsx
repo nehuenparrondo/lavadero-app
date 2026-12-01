@@ -15,7 +15,13 @@ export function WalkInVehicle({ m }: { m: ReturnType<typeof useWalkIn> }) {
     <Card>
       <Text style={{ fontSize: 20, fontWeight: '700' }}>1. Identificá el vehículo</Text>
       <FormField
-        field={{ name: 'plate', label: 'Patente', maxLength: 16, placeholder: 'Ej. AB123CD' }}
+        field={{
+          name: 'plate',
+          kind: 'plate',
+          label: 'Patente',
+          maxLength: 16,
+          placeholder: 'Ej. AB123CD',
+        }}
         value={m.details.plate}
         onChange={(v) => m.chooseDetail('plate', v.toUpperCase())}
       />
@@ -36,7 +42,7 @@ export function WalkInVehicle({ m }: { m: ReturnType<typeof useWalkIn> }) {
 function WalkInDetails({ m }: { m: ReturnType<typeof useWalkIn> }) {
   const fields = [
     { name: 'customerName', label: 'Nombre del cliente', maxLength: 160 },
-    { name: 'customerPhone', label: 'Teléfono', maxLength: 30 },
+    { name: 'customerPhone', kind: 'phone' as const, label: 'Teléfono', maxLength: 17 },
     { name: 'brand', label: 'Marca', maxLength: 80 },
     { name: 'model', label: 'Modelo', maxLength: 80 },
     { name: 'color', label: 'Color', maxLength: 50 },

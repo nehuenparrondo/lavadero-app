@@ -54,7 +54,8 @@
       },
       "phone": {
         "type": "string",
-        "maxLength": 30
+        "maxLength": 17,
+        "pattern": "^\\d*$"
       }
     },
     "required": ["email", "password", "firstName", "lastName"],
@@ -107,7 +108,8 @@
         "anyOf": [
           {
             "type": "string",
-            "maxLength": 30
+            "maxLength": 17,
+            "pattern": "^\\d*$"
           },
           {
             "type": "null"
@@ -154,7 +156,8 @@
       },
       "phone": {
         "type": "string",
-        "maxLength": 30
+        "maxLength": 17,
+        "pattern": "^\\d*$"
       },
       "role": {
         "default": "client",
@@ -199,7 +202,8 @@
         "anyOf": [
           {
             "type": "string",
-            "maxLength": 30
+            "maxLength": 17,
+            "pattern": "^\\d*$"
           },
           {
             "type": "null"
@@ -254,9 +258,7 @@
     "properties": {
       "plate": {
         "type": "string",
-        "minLength": 3,
-        "maxLength": 16,
-        "pattern": "^[a-zA-Z0-9 -]+$"
+        "maxLength": 16
       },
       "brand": {
         "type": "string",
@@ -284,15 +286,40 @@
     },
     "additionalProperties": false
   },
+  "vehicleQuerySchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "page": {
+        "default": 1,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "limit": {
+        "default": 50,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "search": {
+        "default": "",
+        "type": "string",
+        "maxLength": 100
+      },
+      "ownerId": {
+        "type": "string",
+        "pattern": "^[1-9]\\d{0,18}$"
+      }
+    }
+  },
   "vehicleSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "properties": {
       "plate": {
         "type": "string",
-        "minLength": 3,
-        "maxLength": 16,
-        "pattern": "^[a-zA-Z0-9 -]+$"
+        "maxLength": 16
       },
       "brand": {
         "type": "string",
@@ -612,9 +639,7 @@
             "properties": {
               "plate": {
                 "type": "string",
-                "minLength": 3,
-                "maxLength": 16,
-                "pattern": "^[a-zA-Z0-9 -]+$"
+                "maxLength": 16
               },
               "brand": {
                 "type": "string",
@@ -954,9 +979,7 @@
       },
       "plate": {
         "type": "string",
-        "minLength": 3,
-        "maxLength": 16,
-        "pattern": "^[a-zA-Z0-9 -]+$"
+        "maxLength": 16
       },
       "vehicleTypeId": {
         "type": "string",
@@ -979,7 +1002,8 @@
       "customerPhone": {
         "default": "",
         "type": "string",
-        "maxLength": 30
+        "maxLength": 17,
+        "pattern": "^\\d*$"
       },
       "brand": {
         "default": "",

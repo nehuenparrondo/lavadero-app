@@ -50,7 +50,12 @@ export const roleNavigation: Record<Role, NavigationItem[]> = {
       icon: 'sparkles',
     },
     { label: 'Reportes', href: '/(admin)/reports', path: '/reports', icon: 'chart' },
-    { label: 'Configuración', href: '/(admin)/settings', path: '/settings', icon: 'settings' },
+    {
+      label: 'Configuración',
+      href: '/(admin)/settings',
+      path: '/settings',
+      icon: 'settings',
+    },
     { label: 'Mi perfil', href: '/(admin)/profile', path: '/profile', icon: 'user' },
   ],
 };

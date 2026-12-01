@@ -4613,6 +4613,87 @@ export async function deleteType(id: string);
 - @returns `Promise<{ deleted: boolean; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
+## src/modules/vehicles/recalculoTurnos.repositorio.ts
+
+Turno abierto bloqueado para impedir que un pago compita con el recálculo.
+
+[Abrir fuente](../src/modules/vehicles/recalculoTurnos.repositorio.ts)
+
+| Exportación             | Responsabilidad                                                              |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| OpenVehicleAppointment  | Turno abierto bloqueado para impedir que un pago compita con el recálculo.   |
+| openVehicleAppointments | Bloquea los turnos abiertos; los cerrados conservan sus importes históricos. |
+| contractedServices      | Lee los servicios del contrato dentro de su transacción.                     |
+| saveRepricing           | Actualiza tarifas, categoría y nota de auditoría de forma atómica.           |
+
+### openVehicleAppointments
+
+```ts
+export function openVehicleAppointments(vehicleId: string, executor: Executor);
+```
+
+- @param vehicleId Vehículo previamente autorizado.
+- @param executor Conexión con el bloqueo de configuración adquirido.
+- @returns Turnos abiertos y sus importes en centavos.
+
+### contractedServices
+
+```ts
+export function contractedServices(id: string, executor: Executor);
+```
+
+- @param id Turno bloqueado.
+- @param executor Conexión del recálculo.
+- @returns IDs contratados; no modifica nombre ni duración históricos.
+
+### saveRepricing
+
+```ts
+export async function saveRepricing(
+  id: string,
+  typeId: string,
+  prices: { serviceId: string; priceCents: number }[],
+  actorId: string,
+  oldTotal: number,
+  executor: Executor,
+);
+```
+
+- @param id Turno sin iniciar y sin pagos.
+- @param typeId Nueva categoría autorizada.
+- @param prices Tarifas vigentes para cada servicio contratado.
+- @param actorId Autor autenticado de la edición.
+- @param oldTotal Total anterior, para conservar evidencia del cambio.
+- @param executor Conexión del recálculo.
+- @returns Promesa sin valor después de guardar todas las filas.
+
+## src/modules/vehicles/recalculoTurnos.servicio.ts
+
+Recalcula únicamente contratos sin iniciar; cualquier rechazo revierte también la edición del vehículo.
+
+[Abrir fuente](../src/modules/vehicles/recalculoTurnos.servicio.ts)
+
+| Exportación                | Responsabilidad                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| repriceVehicleAppointments | Recalcula únicamente contratos sin iniciar; cualquier rechazo revierte también la edición del vehículo. |
+
+### repriceVehicleAppointments
+
+```ts
+export async function repriceVehicleAppointments(
+  actor: Actor,
+  vehicleId: string,
+  typeId: string,
+  executor: Executor,
+);
+```
+
+- @param actor Cliente titular o administrador ya autorizado.
+- @param vehicleId Vehículo editado bajo el bloqueo común de agenda.
+- @param typeId Nueva categoría activa.
+- @param executor Transacción de edición; mantiene la misma conexión y bloqueo de cada turno.
+- @returns Promesa sin valor; deja categoría, precios y auditoría consistentes.
+
 ## src/modules/vehicles/vehiculos.controlador.ts
 
 Lista visibles para el actor, con búsqueda/paginación.
@@ -4988,6 +5069,17 @@ export function comparePassword(password: string, hash: string): Promise<boolean
 - @param password - Contraseña de la cuenta, usada solo para comprobar su propiedad.
 - @param hash - Hash bcrypt almacenado de la cuenta que se autentica.
 - @returns `Promise<boolean>`.
+
+## src/utils/datosContacto.ts
+
+Teléfono opcional: solo dígitos ASCII, hasta 17; el vacío permite omitirlo.
+
+[Abrir fuente](../src/utils/datosContacto.ts)
+
+| Exportación | Responsabilidad                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| phoneSchema | Teléfono opcional: solo dígitos ASCII, hasta 17; el vacío permite omitirlo.                    |
+| plateSchema | Patentes argentinas ordinarias: auto y moto, anteriores y Mercosur; se normaliza presentación. |
 
 ## src/utils/http.ts
 
@@ -5425,6 +5517,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/cliente-empleado.integration.ts)
 
+## tests/contacto-patente.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/contacto-patente.test.ts)
+
 ## tests/correcciones-administracion.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
@@ -5436,6 +5534,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/disponibilidad-motivo.test.ts)
+
+## tests/edicion-vehiculo.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/edicion-vehiculo.integration.ts)
 
 ## tests/entorno.test.ts
 
@@ -5560,6 +5664,7 @@ Sesión tipada de un usuario de pruebas.
 | vehicle        | Registra un vehículo propio para la aceptación.                                         |
 | future         | Fecha futura hábil para usar horarios de atención sin depender de la hora de ejecución. |
 | firstSlot      | Cotiza y devuelve el primer horario libre.                                              |
+| testPlate      | Patente de auto Mercosur aleatoria para aislar cada fixture.                            |
 
 ### api
 
@@ -5624,6 +5729,12 @@ export function future(offset: number);
 
 ```ts
 export async function firstSlot(token: string, vehicleId: string, date: string);
+```
+
+### testPlate
+
+```ts
+export function testPlate();
 ```
 
 ## tests/vehiculo-posterior.integration.ts

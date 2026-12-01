@@ -571,7 +571,7 @@ Uso:
 
 ### FieldInput
 
-Ajusta teclado y privacidad según el tipo semántico del campo.
+Ajusta teclado, límite y normalización según el campo.
 
 [Fuente](../src/components/molecules/CampoEntrada.tsx)
 
@@ -2428,6 +2428,24 @@ Uso:
 
 ```tsx
 <WashFeedbackForm appointmentId={appointmentId} sent={sent} refresh={refresh} />
+```
+
+### AuthFrame
+
+Acota el acceso al espacio visible y mantiene una sola región desplazable.
+
+[Fuente](../src/components/organisms/MarcoAutenticacion.tsx)
+
+Tipo del parámetro:
+
+```ts
+PropsWithChildren;
+```
+
+Uso:
+
+```tsx
+<AuthFrame />
 ```
 
 ### ModalContent

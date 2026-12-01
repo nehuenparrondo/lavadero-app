@@ -1689,13 +1689,13 @@ export function CalendarNavigation({
 
 ## src/components/molecules/CampoEntrada.tsx
 
-Ajusta teclado y privacidad según el tipo semántico del campo.
+Ajusta teclado, límite y normalización según el campo.
 
 [Abrir fuente](../src/components/molecules/CampoEntrada.tsx)
 
-| Exportación | Responsabilidad                                                |
-| ----------- | -------------------------------------------------------------- |
-| FieldInput  | Ajusta teclado y privacidad según el tipo semántico del campo. |
+| Exportación | Responsabilidad                                        |
+| ----------- | ------------------------------------------------------ |
+| FieldInput  | Ajusta teclado, límite y normalización según el campo. |
 
 ### FieldInput
 
@@ -1713,8 +1713,8 @@ export function FieldInput({
 });
 ```
 
-- @param props - Propiedades tipadas: field, value, onChange, onBlur.
-- @returns Vista de FieldInput con el contrato de propiedades declarado.
+- @param props Definición, valor y callbacks del formulario.
+- @returns Entrada accesible; un teléfono pegado conserva solo hasta 17 dígitos.
 
 ## src/components/molecules/CancelacionAvisoMensaje.tsx
 
@@ -3396,6 +3396,25 @@ export function WashFeedbackForm({
 
 - @param props - Identificador del turno, estado del envío y recarga.
 - @returns Formulario o confirmación de envío previo.
+
+## src/components/organisms/MarcoAutenticacion.tsx
+
+Acota el acceso al espacio visible y mantiene una sola región desplazable.
+
+[Abrir fuente](../src/components/organisms/MarcoAutenticacion.tsx)
+
+| Exportación | Responsabilidad                                                            |
+| ----------- | -------------------------------------------------------------------------- |
+| AuthFrame   | Acota el acceso al espacio visible y mantiene una sola región desplazable. |
+
+### AuthFrame
+
+```ts
+export function AuthFrame({ children }: PropsWithChildren);
+```
+
+- @param props Formularios de ingreso o registro.
+- @returns Marco seguro que evita comprimir los campos al abrir el teclado.
 
 ## src/components/organisms/ModalContenido.tsx
 
@@ -5163,6 +5182,42 @@ export function useAgendaResources(mode: 'client' | 'employee' | 'admin');
 - @param mode Experiencia que determina qué opciones puede pedir la interfaz.
 - @returns Opciones administrativas con sus estados independientes.
 
+## src/hooks/useAlturaAcceso.ts
+
+Tamaño disponible de la pantalla nativa; KeyboardAvoidingView descuenta el teclado.
+
+[Abrir fuente](../src/hooks/useAlturaAcceso.ts)
+
+| Exportación     | Responsabilidad                                                                     |
+| --------------- | ----------------------------------------------------------------------------------- |
+| useAuthViewport | Tamaño disponible de la pantalla nativa; KeyboardAvoidingView descuenta el teclado. |
+
+### useAuthViewport
+
+```ts
+export function useAuthViewport();
+```
+
+- @returns Ancho y altura para decidir la composición del acceso.
+
+## src/hooks/useAlturaAcceso.web.ts
+
+Sigue el área realmente visible cuando Safari/Chrome muestran el teclado.
+
+[Abrir fuente](../src/hooks/useAlturaAcceso.web.ts)
+
+| Exportación     | Responsabilidad                                                           |
+| --------------- | ------------------------------------------------------------------------- |
+| useAuthViewport | Sigue el área realmente visible cuando Safari/Chrome muestran el teclado. |
+
+### useAuthViewport
+
+```ts
+export function useAuthViewport();
+```
+
+- @returns Dimensiones visuales sin imponer un mínimo que desborde bajo el teclado.
+
 ## src/hooks/useAsistencia.ts
 
 Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada.
@@ -6655,13 +6710,13 @@ Layout centrado, desplazable y con ancho legible en teléfono o tablet.
 
 ## src/screens/auth/PantallaIngreso.tsx
 
-Acceso común a los tres roles; el servidor determina la experiencia después de autenticar.
+Acceso adaptable al espacio visible, sin centrar contenido más alto que el teclado.
 
 [Abrir fuente](../src/screens/auth/PantallaIngreso.tsx)
 
-| Exportación  | Responsabilidad                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------ |
-| SignInScreen | Acceso común a los tres roles; el servidor determina la experiencia después de autenticar. |
+| Exportación  | Responsabilidad                                                                     |
+| ------------ | ----------------------------------------------------------------------------------- |
+| SignInScreen | Acceso adaptable al espacio visible, sin centrar contenido más alto que el teclado. |
 
 ### SignInScreen
 
@@ -6669,7 +6724,7 @@ Acceso común a los tres roles; el servidor determina la experiencia después de
 export function SignInScreen();
 ```
 
-- @returns Presentación y formularios adaptados a móvil/escritorio, con errores visibles.
+- @returns Presentación y formulario legibles en celular y escritorio.
 
 ## src/screens/auth/PantallaRecuperarContrasena.tsx
 
@@ -7700,6 +7755,25 @@ export function vehiclePayload(v: Record<string, string>);
 - @param v - Datos tipados del elemento o formulario que se transforma.
 - @returns `{ ownerId?: string; plate: string | undefined; brand: string | undefined; model: string | undefined; color: string | undefined; vehicleTypeId: string | undefined; }`.
 
+## src/utils/identificacionVehiculo.ts
+
+Identifica el auto de trabajo sin obligar a reconocerlo solo por patente.
+
+[Abrir fuente](../src/utils/identificacionVehiculo.ts)
+
+| Exportación        | Responsabilidad                                                           |
+| ------------------ | ------------------------------------------------------------------------- |
+| vehicleDescription | Identifica el auto de trabajo sin obligar a reconocerlo solo por patente. |
+
+### vehicleDescription
+
+```ts
+export function vehicleDescription(a: Appointment);
+```
+
+- @param a Proyección autorizada del turno.
+- @returns Marca/modelo y color con etiquetas y faltantes explícitos.
+
 ## src/utils/iniciarOAuthWeb.ts
 
 Prepara PKCE y navega en la misma pestaña, sin secretos de proveedor ni popups.
@@ -7864,6 +7938,25 @@ export function subscribeForeground(refresh: () => void);
 
 - @param refresh Callback protegido frente a eventos repetidos.
 - @returns Limpieza de ambos listeners al abandonar la pantalla.
+
+## src/utils/propiedadesCampo.ts
+
+Propiedades nativas del campo según su semántica, sin estado ni acceso a red.
+
+[Abrir fuente](../src/utils/propiedadesCampo.ts)
+
+| Exportación     | Responsabilidad                                                               |
+| --------------- | ----------------------------------------------------------------------------- |
+| fieldInputProps | Propiedades nativas del campo según su semántica, sin estado ni acceso a red. |
+
+### fieldInputProps
+
+```ts
+export function fieldInputProps(field: FormFieldDefinition): TextInputProps;
+```
+
+- @param field Definición del formulario.
+- @returns Teclado, privacidad y límites adecuados para la entrada.
 
 ## src/utils/reservaBorrador.ts
 
@@ -8147,6 +8240,35 @@ export function appointmentListTitle(mode: 'client' | 'employee' | 'admin', hist
 - @param history - Selecciona trabajos anteriores en lugar de próximas visitas.
 - @returns `"Historial de trabajos" | "Mi agenda" | "Turnos" | "Mis turnos"`.
 
+## src/utils/validacionContacto.ts
+
+Patentes argentinas ordinarias de auto/moto, con y sin Mercosur.
+
+[Abrir fuente](../src/utils/validacionContacto.ts)
+
+| Exportación | Responsabilidad                                                       |
+| ----------- | --------------------------------------------------------------------- |
+| validPlate  | Patentes argentinas ordinarias de auto/moto, con y sin Mercosur.      |
+| phoneDigits | Limpia lo pegado/escrito en un teléfono sin aceptar signos ni letras. |
+
+### validPlate
+
+```ts
+export function validPlate(value: string);
+```
+
+- @param value Texto escrito; admite espacios y guiones de presentación.
+- @returns true si la patente normalizada tiene un formato ordinario válido.
+
+### phoneDigits
+
+```ts
+export function phoneDigits(value: string);
+```
+
+- @param value Entrada del formulario.
+- @returns Hasta 17 dígitos ASCII.
+
 ## src/utils/vehiculoTipoTarifas.ts
 
 Filtra la oferta exclusiva de moto frente a las demás categorías.
@@ -8245,6 +8367,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/consultaRevalidacion.test.ts)
+
+## tests/contacto-patente.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/contacto-patente.test.ts)
 
 ## tests/espacioTrabajo.test.ts
 

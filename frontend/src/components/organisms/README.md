@@ -41,6 +41,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [IngresoSinTurnoVehiculo.tsx](IngresoSinTurnoVehiculo.tsx)                     | Solicita solo patente y categoría; los datos de contacto son opcionales.                          |
 | [IngresosPorSemana.tsx](IngresosPorSemana.tsx)                                 | Compara semanas con cifras recalculadas por el servidor, sin metas ficticias.                     |
 | [LavadoDevolucionFormulario.tsx](LavadoDevolucionFormulario.tsx)               | Captura una devolución del titular después de que se confirma el trabajo.                         |
+| [MarcoAutenticacion.tsx](MarcoAutenticacion.tsx)                               | Acota el acceso al espacio visible y mantiene una sola región desplazable.                        |
 | [ModalContenido.tsx](ModalContenido.tsx)                                       | Panel desplazable; los controles flotantes quedan fuera para no tapar el formulario.              |
 | [ModalPanel.tsx](ModalPanel.tsx)                                               | Diálogo nativo con tema y volver arriba disponibles sin salir del formulario.                     |
 | [OauthEnlaceFormulario.tsx](OauthEnlaceFormulario.tsx)                         | Confirma la contraseña local una sola vez antes de unir ambas formas de ingreso.                  |

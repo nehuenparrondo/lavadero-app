@@ -9,7 +9,7 @@ export const userIdentityFields: FormFieldDefinition[] = [
   { name: 'firstName', label: 'Nombre', maxLength: 80 },
   { name: 'lastName', label: 'Apellido', maxLength: 80 },
   { name: 'email', label: 'Email', kind: 'email' },
-  { name: 'phone', label: 'Teléfono', required: false, maxLength: 30 },
+  { name: 'phone', kind: 'phone' as const, label: 'Teléfono', required: false, maxLength: 17 },
 ];
 /** Permisos de cuentas existentes, validados nuevamente por el backend. */
 export const userPermissionFields: FormFieldDefinition[] = [

@@ -1,3 +1,4 @@
+import { repriceVehicleAppointments } from './recalculoTurnos.servicio.js';
 import type { z } from 'zod';
 import { AppError } from '../../errors/AplicacionError.js';
 import { ConflictError } from '../../errors/ConflictoError.js';
@@ -86,6 +87,8 @@ export async function editVehicle(
       );
     }
     await validateOwner(current, ownerId, result.vehicleTypeId);
+    if (result.vehicleTypeId !== existing.vehicleTypeId)
+      await repriceVehicleAppointments(current, id, result.vehicleTypeId, connection);
     await repository.updateVehicle(id, { ...existing, ...result, ownerId }, connection);
     return getVehicle(current, id, connection);
   });

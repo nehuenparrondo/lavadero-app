@@ -1,3 +1,4 @@
+import { testPlate } from './support/contexto.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomInt, randomUUID } from 'node:crypto';
@@ -169,7 +170,7 @@ test('auto sin turno entra hasta el último inicio que permite terminar a las 21
   const date = day();
   const input = () => ({
     requestId: randomUUID(),
-    plate: randomUUID().replaceAll('-', '').slice(0, 12),
+    plate: testPlate(),
     vehicleTypeId: c.typeId,
     serviceIds: c.ids('complete'),
   });

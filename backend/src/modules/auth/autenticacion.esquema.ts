@@ -1,3 +1,4 @@
+import { phoneSchema } from '../../utils/datosContacto.js';
 import { z } from 'zod';
 import { passwordSchema } from '../../utils/contrasena.js';
 
@@ -11,7 +12,7 @@ export const registerSchema = z
     password: passwordSchema,
     firstName: z.string().trim().min(1).max(80),
     lastName: z.string().trim().max(80),
-    phone: z.string().trim().max(30).optional(),
+    phone: phoneSchema.optional(),
   })
   .strict();
 /** Login tradicional. */

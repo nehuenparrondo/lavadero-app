@@ -8,7 +8,7 @@ export const loginFields: FormFieldDefinition[] = [
 export const registerFields: FormFieldDefinition[] = [
   { name: 'firstName', label: 'Nombre', maxLength: 80 },
   { name: 'lastName', label: 'Apellido', maxLength: 80 },
-  { name: 'phone', label: 'Teléfono', required: false, maxLength: 30 },
+  { name: 'phone', kind: 'phone' as const, label: 'Teléfono', required: false, maxLength: 17 },
   ...loginFields.map((f) =>
     f.name === 'password' ? { ...f, minLength: 12, maxLength: 72 } : f,
   ),

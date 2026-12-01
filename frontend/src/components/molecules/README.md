@@ -19,7 +19,7 @@ Composiciones reutilizables: tarjetas, campos, indicadores y distribución adapt
 | [CalendarioDia.tsx](CalendarioDia.tsx)                                 | Celda táctil del calendario o espacio vacío de la semana.                                      |
 | [CalendarioGrilla.tsx](CalendarioGrilla.tsx)                           | Seis semanas de calendario, compartidas por web y dispositivos nativos.                        |
 | [CalendarioNavegacion.tsx](CalendarioNavegacion.tsx)                   | Cambia el mes visible sin modificar la fecha del formulario.                                   |
-| [CampoEntrada.tsx](CampoEntrada.tsx)                                   | Ajusta teclado y privacidad según el tipo semántico del campo.                                 |
+| [CampoEntrada.tsx](CampoEntrada.tsx)                                   | Ajusta teclado, límite y normalización según el campo.                                         |
 | [CancelacionAvisoMensaje.tsx](CancelacionAvisoMensaje.tsx)             | Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo.                      |
 | [CargaEstado.tsx](CargaEstado.tsx)                                     | Estado visible mientras se verifica sesión o se carga una lista.                               |
 | [ConexionAviso.tsx](ConexionAviso.tsx)                                 | Aviso global durante el arranque, sin sacar al usuario de su pantalla.                         |

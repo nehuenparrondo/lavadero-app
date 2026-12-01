@@ -1,3 +1,4 @@
+import { vehicleDescription } from '../../utils/identificacionVehiculo';
 import { View } from 'react-native';
 import { useTheme } from '../../hooks/useTema';
 import type { Appointment } from '../../types/entidades';
@@ -19,11 +20,7 @@ export function AppointmentVehicle({ appointment: a }: { appointment: Appointmen
           {a.plate ?? a.vehicleType}
         </Text>
         <Text style={{ fontSize: 13, color: colors.muted }}>
-          {a.plate
-            ? [a.isWalkIn ? 'Sin turno' : '', a.brand, a.model, a.color]
-                .filter(Boolean)
-                .join(' · ') || a.vehicleType
-            : 'Vehículo pendiente de cargar'}
+          {a.plate ? vehicleDescription(a) : 'Vehículo pendiente de cargar'}
         </Text>
         {a.serviceSummary && (
           <Text style={{ fontSize: 13, color: colors.muted }}>{a.serviceSummary}</Text>

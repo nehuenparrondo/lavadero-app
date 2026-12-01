@@ -10,6 +10,8 @@ export interface FormFieldDefinition {
   label: string;
   placeholder?: string;
   kind?:
+    | 'phone'
+    | 'plate'
     | 'text'
     | 'textarea'
     | 'email'

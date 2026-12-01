@@ -14,6 +14,8 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useActualizarAlRegresar.ts](useActualizarAlRegresar.ts)             | Actualiza al regresar a la ruta/app y, opcionalmente, mientras se usa una agenda.                       |
 | [useAgendaLista.ts](useAgendaLista.ts)                               | Traduce filtros visuales a la consulta; el servidor decide la visibilidad efectiva.                     |
 | [useAgendaRecursos.ts](useAgendaRecursos.ts)                         | Recursos auxiliares de agenda, habilitados únicamente para la experiencia correspondiente.              |
+| [useAlturaAcceso.ts](useAlturaAcceso.ts)                             | Tamaño disponible de la pantalla nativa; KeyboardAvoidingView descuenta el teclado.                     |
+| [useAlturaAcceso.web.ts](useAlturaAcceso.web.ts)                     | Sigue el área realmente visible cuando Safari/Chrome muestran el teclado.                               |
 | [useAsistencia.ts](useAsistencia.ts)                                 | Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada.                               |
 | [useAutenticacion.ts](useAutenticacion.ts)                           | Accede a sesión verificada. @throws Error si falta AuthProvider.                                        |
 | [useBuscarSeleccionar.ts](useBuscarSeleccionar.ts)                   | Maneja la búsqueda y cierra el diálogo al elegir una opción.                                            |
