@@ -12,12 +12,15 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [AdministracionMenu.tsx](AdministracionMenu.tsx)                               | Menú administrativo móvil basado en el mismo catálogo que la barra lateral.                       |
 | [AdministracionRapidoAcciones.tsx](AdministracionRapidoAcciones.tsx)           | Accesos operativos que complementan la navegación administrativa.                                 |
 | [AdministracionReclamoAccesoRapido.tsx](AdministracionReclamoAccesoRapido.tsx) | Hace visibles los reclamos nuevos desde el resumen sin esperar una recarga manual.                |
+| [AgendaAvisosEquipo.tsx](AgendaAvisosEquipo.tsx)                               | Acceso de mensajes pendientes que permanece visible aunque la cancelación salga de la grilla.     |
+| [AgendaRangoFiltros.tsx](AgendaRangoFiltros.tsx)                               | Combina patente y extremos independientes del calendario, sin ignorar uno al escribir otro.       |
 | [AsignacionResponsable.tsx](AsignacionResponsable.tsx)                         | Asigna un empleado activo sin mezclar esa acción con confirmar el turno.                          |
 | [BarraLateralNavegacion.tsx](BarraLateralNavegacion.tsx)                       | Selección de destinos basada en rol y ruta, sin estado de navegación duplicado.                   |
 | [BienvenidaPanel.tsx](BienvenidaPanel.tsx)                                     | Presentación inicial del producto.                                                                |
 | [CancelacionAvisoTarjeta.tsx](CancelacionAvisoTarjeta.tsx)                     | Cancelación del equipo con contexto, motivo completo y dos acciones inequívocas.                  |
 | [CatalogoCategorias.tsx](CatalogoCategorias.tsx)                               | Selección del catálogo activo y eliminación administrativa de la categoría actual.                |
 | [ClienteCancelacionAvisos.tsx](ClienteCancelacionAvisos.tsx)                   | Avisos visibles en Inicio hasta que el cliente confirme haberlos leído.                           |
+| [ClienteCancelacionesLista.tsx](ClienteCancelacionesLista.tsx)                 | Distingue una consulta fallida de una lista vacía de reservas propias.                            |
 | [ClienteMensajeTarjeta.tsx](ClienteMensajeTarjeta.tsx)                         | Muestra la conversación y, en devoluciones, el responsable y su descripción histórica.            |
 | [ClienteRapidoAcciones.tsx](ClienteRapidoAcciones.tsx)                         | Tareas de preparación antes de reservar; no duplica consultas del catálogo.                       |
 | [ClienteVisitaCabecera.tsx](ClienteVisitaCabecera.tsx)                         | Limpieza confirmada del inicio propio sin cancelar las visitas del cliente.                       |
@@ -41,7 +44,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [IngresoSinTurnoServicios.tsx](IngresoSinTurnoServicios.tsx)                   | Reutiliza reglas de lavado único y adicionales por categoría, con precios visibles.               |
 | [IngresoSinTurnoVehiculo.tsx](IngresoSinTurnoVehiculo.tsx)                     | Solicita solo patente y categoría; los datos de contacto son opcionales.                          |
 | [IngresosPorSemana.tsx](IngresosPorSemana.tsx)                                 | Compara semanas con cifras recalculadas por el servidor, sin metas ficticias.                     |
-| [LavadoDevolucionFormulario.tsx](LavadoDevolucionFormulario.tsx)               | Captura una devolución del titular después de que se confirma el trabajo.                         |
+| [LavadoDevolucionFormulario.tsx](LavadoDevolucionFormulario.tsx)               | Valora una sola vez un lavado finalizado y conserva devoluciones históricas.                      |
 | [MarcaInicio.tsx](MarcaInicio.tsx)                                             | Hace que la marca permita regresar al menú tanto en celular como en escritorio.                   |
 | [MarcoAutenticacion.tsx](MarcoAutenticacion.tsx)                               | Acota el acceso al espacio visible y mantiene una sola región desplazable.                        |
 | [ModalContenido.tsx](ModalContenido.tsx)                                       | Panel desplazable; los controles flotantes quedan fuera para no tapar el formulario.              |
@@ -101,6 +104,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [TurnoTarjeta.tsx](TurnoTarjeta.tsx)                                           | Resumen compartido por los tres roles; no amplía los datos recibidos de la API.                   |
 | [TurnoVehiculoDetalle.tsx](TurnoVehiculoDetalle.tsx)                           | Conserva la descripción del cliente junto al turno, separada de los servicios cotizados.          |
 | [TurnoVehiculoVinculacion.tsx](TurnoVehiculoVinculacion.tsx)                   | El cliente completa el vehículo de su turno confirmado, con la categoría que eligió al reservar.  |
+| [TurnosGrilla.tsx](TurnosGrilla.tsx)                                           | Tabla operativa contenida en el ancho disponible del teléfono o escritorio.                       |
 | [UsuarioColeccion.tsx](UsuarioColeccion.tsx)                                   | Presenta la página autorizada de usuarios y los estados de consulta.                              |
 | [UsuarioEditarDialogo.tsx](UsuarioEditarDialogo.tsx)                           | Comparte campos de creación y edición de cuentas administradas.                                   |
 | [UsuarioEliminarDialogo.tsx](UsuarioEliminarDialogo.tsx)                       | Confirma la baja lógica de una cuenta conservando su historial.                                   |

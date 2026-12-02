@@ -1,3 +1,4 @@
+import { insertTeamNotice } from './avisosEquipo.repositorio.js';
 import { NotFoundError } from '../../errors/NoEncontradoError.js';
 import type { Actor } from '../../types/dominio.js';
 import type { Executor } from '../../utils/baseDeDatos.js';
@@ -10,18 +11,22 @@ import { isoTime } from './horarios.js';
 
 /** Guarda el motivo validado dentro de la misma transacción del cambio de estado.
  * @param id Turno bloqueado por la operación de cancelación.
- * @param actorId Autor obtenido de la sesión autenticada.
+ * @param actor Autor y rol obtenidos de la sesión autenticada.
  * @param reason Motivo obligatorio; se normalizan espacios antes de guardarlo.
  * @param executor Conexión de la transacción que conserva estado, autor e historial.
  * @returns Resultado de persistir la cancelación; un rechazo revierte la transacción completa.
  */
-export function saveCancellation(
+export async function saveCancellation(
   id: string,
-  actorId: string,
+  actor: Actor,
   reason: string,
   executor: Executor,
 ) {
-  return recordCancellation(id, actorId, cancelSchema.parse({ reason }).reason, executor);
+  const validated = cancelSchema.parse({ reason }).reason;
+  const result = await recordCancellation(id, actor.id, validated, executor);
+  if (actor.role === 'client')
+    await insertTeamNotice(id, actor.id, 'cancellation', validated, executor);
+  return result;
 }
 
 /** Proyecta los avisos del cliente con fechas UTC del contrato REST.

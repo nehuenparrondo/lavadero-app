@@ -1,5 +1,6 @@
 /** Vocabulario visual local. No depende de fuentes, red ni glifos del sistema. */
 export type IconName =
+  | 'message'
   | 'home'
   | 'calendar'
   | 'car'

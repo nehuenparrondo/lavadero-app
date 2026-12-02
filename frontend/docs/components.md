@@ -623,6 +623,30 @@ Uso:
 <CancellationNoticeMessage notice={notice} />
 ```
 
+### CancelAppointmentCard
+
+Acceso al diálogo con motivo del turno propio; la API verifica plazo y estado.
+
+[Fuente](../src/components/molecules/CancelarTurnoTarjeta.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+
+Uso:
+
+```tsx
+<CancelAppointmentCard appointment={appointment} />
+```
+
 ### LoadingState
 
 Estado visible mientras se verifica sesión o se carga una lista.
@@ -1525,6 +1549,32 @@ Uso:
 <AppointmentCancellation appointment={appointment} />
 ```
 
+### AppointmentGridRow
+
+La fila completa abre el detalle del turno, sin botones pequeños por celda.
+
+[Fuente](../src/components/molecules/TurnoGrillaFila.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+  alternate: boolean;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+| alternate   | Sí          | `boolean`     |
+
+Uso:
+
+```tsx
+<AppointmentGridRow appointment={appointment} alternate={alternate} />
+```
+
 ### AppointmentNote
 
 Observación guardada con autor y fecha, diferenciada del campo para escribir otra.
@@ -1618,6 +1668,30 @@ Uso:
 
 ```tsx
 <EmptyState title="Guardar" />
+```
+
+### StarRating
+
+Selector de cinco estrellas con etiquetas y selección accesibles.
+
+[Fuente](../src/components/molecules/ValoracionEstrellas.tsx)
+
+Tipo del parámetro:
+
+```ts
+RatingProps;
+```
+
+| Prop     | Obligatoria | Tipo                                     |
+| -------- | ----------- | ---------------------------------------- |
+| value    | Sí          | `number`                                 |
+| onChange | No          | `((value: number) => void) \| undefined` |
+| disabled | No          | `boolean`                                |
+
+Uso:
+
+```tsx
+<StarRating value={value} />
 ```
 
 ### VehicleTypeItem
@@ -1733,6 +1807,57 @@ Uso:
 
 ```tsx
 <AdminComplaintShortcut resource={resource} />
+```
+
+### TeamAgendaNotices
+
+Acceso de mensajes pendientes que permanece visible aunque la cancelación salga de la grilla.
+
+[Fuente](../src/components/organisms/AgendaAvisosEquipo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useTeamNotices>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                |
+| ---- | ----------- | ----------------------------------- |
+| m    | Sí          | `ReturnType<typeof useTeamNotices>` |
+
+Uso:
+
+```tsx
+<TeamAgendaNotices m={manager} />
+```
+
+### AgendaRangeFilters
+
+Combina patente y extremos independientes del calendario, sin ignorar uno al escribir otro.
+
+[Fuente](../src/components/organisms/AgendaRangoFiltros.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: Pick<
+    ReturnType<typeof useAppointments>,
+    'from' | 'to' | 'setFrom' | 'setTo' | 'plate' | 'setPlate'
+  >;
+}
+```
+
+| Prop | Obligatoria | Tipo                                                                                                          |
+| ---- | ----------- | ------------------------------------------------------------------------------------------------------------- |
+| m    | Sí          | `Pick< ReturnType<typeof useAppointments>, 'from' \| 'to' \| 'setFrom' \| 'setTo' \| 'plate' \| 'setPlate' >` |
+
+Uso:
+
+```tsx
+<AgendaRangeFilters m={manager} />
 ```
 
 ### AppointmentAssignment
@@ -1872,6 +1997,30 @@ Uso:
 
 ```tsx
 <ClientCancellationNotices notices={notices} />
+```
+
+### ClientCancellationList
+
+Distingue una consulta fallida de una lista vacía de reservas propias.
+
+[Fuente](../src/components/organisms/ClienteCancelacionesLista.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointments>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                 |
+| ---- | ----------- | ------------------------------------ |
+| m    | Sí          | `ReturnType<typeof useAppointments>` |
+
+Uso:
+
+```tsx
+<ClientCancellationList m={manager} />
 ```
 
 ### CustomerMessageCard
@@ -2430,7 +2579,7 @@ Uso:
 
 ### WashFeedbackForm
 
-Captura una devolución del titular después de que se confirma el trabajo.
+Valora una sola vez un lavado finalizado y conserva devoluciones históricas.
 
 [Fuente](../src/components/organisms/LavadoDevolucionFormulario.tsx)
 
@@ -2440,6 +2589,7 @@ Tipo del parámetro:
 {
   appointmentId: string;
   sent: boolean;
+  rating?: number | null;
   refresh: () => Promise<void>;
 }
 ```
@@ -2448,6 +2598,7 @@ Tipo del parámetro:
 | ------------- | ----------- | --------------------- |
 | appointmentId | Sí          | `string`              |
 | sent          | Sí          | `boolean`             |
+| rating        | No          | `number \| null`      |
 | refresh       | Sí          | `() => Promise<void>` |
 
 Uso:
@@ -3730,13 +3881,13 @@ Tipo del parámetro:
 
 ```ts
 {
-  manager: ReturnType<typeof useAppointments>;
+  manager: Pick<ReturnType<typeof useAppointments>, 'data' | 'page' | 'setPage'>;
 }
 ```
 
-| Prop    | Obligatoria | Tipo                                 |
-| ------- | ----------- | ------------------------------------ |
-| manager | Sí          | `ReturnType<typeof useAppointments>` |
+| Prop    | Obligatoria | Tipo                                                                      |
+| ------- | ----------- | ------------------------------------------------------------------------- |
+| manager | Sí          | `Pick<ReturnType<typeof useAppointments>, 'data' \| 'page' \| 'setPage'>` |
 
 Uso:
 
@@ -3842,6 +3993,28 @@ Uso:
 
 ```tsx
 <AppointmentVehicleAttachment appointment={appointment} refresh={refresh} />
+```
+
+### AppointmentsGrid
+
+Tabla operativa contenida en el ancho disponible del teléfono o escritorio.
+
+[Fuente](../src/components/organisms/TurnosGrilla.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ items: Appointment[] }
+```
+
+| Prop  | Obligatoria | Tipo            |
+| ----- | ----------- | --------------- |
+| items | Sí          | `Appointment[]` |
+
+Uso:
+
+```tsx
+<AppointmentsGrid items={items} />
 ```
 
 ### UserCollection

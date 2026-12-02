@@ -82,11 +82,11 @@ sequenceDiagram
 
 ## Trabajo, cobro y cierre
 
-La agenda del empleado muestra pendientes de hoy; las otras fechas se consultan en historial. La responsabilidad se toma/valida en los servicios del turno, bajo bloqueo. `cobros.servicio.ts` comprueba habilitación, estado y saldo. El UUID identifica una intención de cobro: repetirla no duplica dinero y reutilizarlo para otro importe falla.
+La agenda del empleado muestra una grilla de pendientes con rango Desde/Hasta (inicialmente desde hoy); Historial conserva la consulta general de estados y fechas. La responsabilidad se toma/valida en los servicios del turno, bajo bloqueo. `cobros.servicio.ts` comprueba habilitación, estado y saldo. El UUID identifica una intención de cobro: repetirla no duplica dinero y reutilizarlo para otro importe falla.
 
-El cierre actual usa `finalizacionPagada.servicio.ts`: exige responsable autorizado, cobro completo y horario/día laboral. Guarda parte, autor y estado finalizado sin revisión obligatoria del administrador. El flujo `lavado.servicio.ts` conserva revisión/devolución para compatibilidad con partes anteriores y sus rutas. Los lavados finalizados pueden recibir una devolución del cliente ligada al parte y su responsable.
+El cierre actual usa `finalizacionPagada.servicio.ts`: exige responsable autorizado, cobro completo y horario/día laboral. Guarda parte, autor y estado finalizado sin revisión obligatoria del administrador. El flujo `lavado.servicio.ts` conserva revisión/devolución para compatibilidad con partes anteriores y sus rutas. Los lavados finalizados pueden recibir una valoración de 1 a 5 estrellas ligada al parte y su responsable; las devoluciones anteriores conservan su texto.
 
-La cancelación exige motivo persistente, autor e historial. Los avisos de `cancellation-notices` llegan al Inicio del cliente y se confirman leídos en la base. Limpiar tarjetas del Inicio oculta su presentación para ese cliente; no borra turnos, pagos ni auditoría.
+La cancelación exige motivo persistente, autor e historial. Los avisos de `cancellation-notices` llegan al Inicio del cliente y se confirman leídos en la base. Si cancela el cliente, el equipo recibe un aviso persistente con el motivo en Mi agenda; cada integrante confirma su lectura de forma independiente. Los mensajes del titular también generan avisos y el equipo responde en notas_turno. Limpiar tarjetas del Inicio oculta su presentación para ese cliente; no borra turnos, pagos ni auditoría.
 
 ## Otros dominios
 

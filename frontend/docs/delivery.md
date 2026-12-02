@@ -1,4 +1,8 @@
-# Entrega actual — Lavadero 1.2.1
+# Código preparado — Lavadero 1.2.2 (10)
+
+Las correcciones del profesor están implementadas localmente. Para distribuirlas hay que actualizar backend y web y generar un nuevo APK con el perfil `preview` o `production`. Todavía no se generó ni firmó un APK 1.2.2. Ver [alcance y verificación](../../docs/correcciones-profesor-2026-12-02.md).
+
+# Último APK publicado — Lavadero 1.2.1
 
 APK generado el **2 de diciembre de 2026** con las últimas correcciones del proyecto. Versión **1.2.1**, código Android **9**, paquete `com.nehuenparrondo.lavadero`. La API es `https://lavadero-api-48m4.onrender.com`: el APK y la web publicada comparten los mismos datos y permisos.
 

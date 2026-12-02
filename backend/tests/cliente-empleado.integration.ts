@@ -179,6 +179,7 @@ test('Hoy usa fecha argentina del servidor; cobro completo permite finalizar sin
   await api('get', base + '/receipt', customer.accessToken).expect(200);
   await api('post', '/customer-messages', customer.accessToken, {
     kind: 'feedback',
+    rating: 5,
     body: 'Buen resultado.',
     appointmentId: current.id,
   }).expect(201);

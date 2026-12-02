@@ -10,6 +10,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [actualizacionControl.ts](actualizacionControl.ts)             | Diferencia el regreso a la vista del sondeo durante su uso.                                          |
 | [actualizacionRecursos.ts](actualizacionRecursos.ts)           | Recarga consultas relacionadas después de una acción o regreso a la pantalla.                        |
+| [agendaGrilla.ts](agendaGrilla.ts)                             | Prepara las celdas sin perder las reservas que todavía no tienen patente.                            |
 | [agendaPredefinidos.ts](agendaPredefinidos.ts)                 | Genera filtros consistentes al abrir una agenda.                                                     |
 | [alternarOpcion.ts](alternarOpcion.ts)                         | Agrega/quita una selección; la representación CSV coincide con filtros del contrato REST.            |
 | [analizarUrlApi.ts](analizarUrlApi.ts)                         | Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide.                  |

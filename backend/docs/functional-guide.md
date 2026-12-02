@@ -33,7 +33,7 @@ Todo el equipo consulta los turnos de hoy; solo su responsable puede iniciarlos.
 
 `cobros.servicio.ts` registra dinero recibido, no mueve fondos. Bloquea el turno, controla saldo y recuerda una clave de idempotencia para que un reintento no duplique el cobro. Los reportes cuentan ingresos por la fecha real del pago, trabajos cerrados por su fin agendado y servicios por inicio del turno.
 
-Cancelar exige un motivo guardado con su autor. El cliente recibe el aviso en Inicio. Las observaciones se guardan en `notas_turno`; los reclamos y respuestas en `mensajes_cliente`; el parte del trabajo en `partes_lavado`. La devolución vincula responsable y trabajo realizado. Asistencia registra la llegada observada por Administración, solo hoy y durante una jornada abierta.
+Cancelar exige un motivo guardado con su autor. El cliente recibe el aviso en Inicio. Las observaciones se guardan en `notas_turno`; los reclamos y respuestas en `mensajes_cliente`; el parte del trabajo en `partes_lavado`. La valoración de 1 a 5 estrellas vincula responsable y trabajo realizado. El cliente puede enviar mensajes en notas_turno y cancelar con motivo desde Cancelar turno; ambas acciones generan avisos persistentes en Mi agenda con lectura independiente por empleado. Asistencia registra la llegada observada por Administración, solo hoy y durante una jornada abierta.
 
 ## Cómo se refleja un cambio
 

@@ -5,6 +5,7 @@ import { validate } from '../../middlewares/validar.js';
 import { endpoint } from '../../utils/http.js';
 import * as c from './turnos.controlador.js';
 import * as s from './turnos.esquema.js';
+import { mountTeamNoticeRoutes } from './avisosEquipo.rutas.js';
 import { mountWorkRoutes } from './trabajo.rutas.js';
 import { mountCancellationRoutes } from './cancelacion.rutas.js';
 import { mountWalkInRoutes } from './ingresoSinTurno.rutas.js';
@@ -17,6 +18,7 @@ export function createAppointmentsRoutes() {
   r.use(authenticate);
   r.get('/', endpoint(c.list));
   mountCancellationRoutes(r);
+  mountTeamNoticeRoutes(r);
   mountWalkInRoutes(r);
   mountClientEmployeeRoutes(r);
   r.get('/:id', endpoint(c.get));
@@ -30,7 +32,7 @@ export function createAppointmentsRoutes() {
   );
   r.post(
     '/:id/notes',
-    requireRole('employee', 'admin'),
+    requireRole('client', 'employee', 'admin'),
     validate(s.noteSchema),
     endpoint(c.note, 201),
   );

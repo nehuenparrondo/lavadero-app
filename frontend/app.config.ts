@@ -11,13 +11,21 @@ export default function createExpoConfig({ config }: ConfigContext): ExpoConfig 
     ...config,
     name: 'Lavadero',
     slug: 'lavadero-app',
-    version: '1.2.1',
+    version: '1.2.2',
     scheme: 'lavadero',
     orientation: 'default',
     userInterfaceStyle: 'automatic',
     icon: './assets/icon.png',
     owner: 'elpepoestangod',
-    android: { package: 'com.nehuenparrondo.lavadero', versionCode: 9 },
+    android: {
+      package: 'com.nehuenparrondo.lavadero',
+      versionCode: 10,
+      adaptiveIcon: {
+        foregroundImage: './assets/android-icon-foreground.png',
+        backgroundColor: '#285BE7',
+        monochromeImage: './assets/android-icon-monochrome.png',
+      },
+    },
     ios: { bundleIdentifier: 'com.nehuenparrondo.lavadero', supportsTablet: true },
     web: { bundler: 'metro', output: 'single', favicon: './assets/icon.png' },
     plugins: [

@@ -9,6 +9,7 @@ export interface WashSubmission {
   reviewedAt: string | null;
   reviewerName?: string | null;
   feedbackId?: string | null;
+  rating?: number | null;
   completedByEmployee?: boolean;
 }
 
@@ -16,6 +17,7 @@ export interface WashSubmission {
 export interface CustomerMessage {
   id: string;
   kind: 'complaint' | 'feedback';
+  rating: number | null;
   body: string;
   clientName: string;
   createdAt: string;

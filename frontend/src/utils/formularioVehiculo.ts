@@ -1,3 +1,4 @@
+import { vehicleColorField } from '../constants/vehiculoColores';
 import type { User, Vehicle, VehicleType } from '../types/entidades';
 import type { FormFieldDefinition } from '../types/formulario';
 /** Datos propios del vehículo, reutilizados al vincular un turno confirmado. */
@@ -5,7 +6,7 @@ export const vehicleIdentityFields: FormFieldDefinition[] = [
   { name: 'plate', kind: 'plate', label: 'Patente', placeholder: 'AB123CD', maxLength: 20 },
   { name: 'brand', label: 'Marca', maxLength: 80 },
   { name: 'model', label: 'Modelo', maxLength: 80 },
-  { name: 'color', label: 'Color', maxLength: 50 },
+  vehicleColorField,
 ];
 /** Construye el formulario sin ofrecer selección de titulares a un cliente.
  * @param types - Categorías de vehículo que determinan las tarifas disponibles.

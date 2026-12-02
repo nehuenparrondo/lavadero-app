@@ -1,4 +1,5 @@
 import { refreshResources, revalidateResources } from '../utils/actualizacionRecursos';
+import { useTeamNotices } from './useAvisosEquipo';
 import { useAgendaResources } from './useAgendaRecursos';
 import { useAppointmentFiltersState } from './useTurnoFiltrosEstado';
 import { useAgendaList } from './useAgendaLista';
@@ -13,13 +14,15 @@ export function useAppointments(
 ) {
   const filters = useAppointmentFiltersState(mode, initialHistory);
   const list = useAgendaList(mode, filters);
+  const notices = useTeamNotices(mode !== 'client');
   const { clients, employees } = useAgendaResources(mode);
   return {
     ...list,
-    revalidate: () => revalidateResources(list, clients, employees),
+    revalidate: () => revalidateResources(list, clients, employees, notices),
     mode,
+    notices,
     ...filters,
-    refresh: () => refreshResources(list, clients, employees),
+    refresh: () => refreshResources(list, clients, employees, notices),
     clients: clients.items,
     employees: employees.items,
     summaryError: clients.error || employees.error,

@@ -17,8 +17,15 @@ export function agendaScope(
   const today = DateTime.now().setZone(timeZone).startOf('day');
   const start = today.toUTC().toSQL({ includeOffset: false })!;
   const end = today.plus({ days: 1 }).toUTC().toSQL({ includeOffset: false })!;
+  if (actor.role !== 'client' && input.scope === 'pending')
+    return {
+      conditions: ["s.code IN ('pending','confirmed','in_progress','awaiting_review')"],
+      values: [],
+    };
   if (actor.role === 'admin' && input.queue)
-    return { conditions: ['a.starts_at>=?'], values: [start] };
+    return input.from || input.to
+      ? { conditions: [], values: [] }
+      : { conditions: ['a.starts_at>=?'], values: [start] };
   if (actor.role === 'employee' && input.scope === 'today')
     return {
       conditions: [

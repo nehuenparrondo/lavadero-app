@@ -61,7 +61,12 @@ test('patente, detalles, devolución a corrección, aprobación y mensaje asocia
     description: 'No corresponde',
   }).expect(403);
 
-  const feedback = { kind: 'feedback', body: 'Excelente resultado', appointmentId: booked.id };
+  const feedback = {
+    kind: 'feedback',
+    rating: 5,
+    body: 'Excelente resultado',
+    appointmentId: booked.id,
+  };
   await api('post', '/customer-messages', customer.accessToken, feedback).expect(409);
   const submit = (description: string) =>
     atBusinessTime(startsAt, () =>

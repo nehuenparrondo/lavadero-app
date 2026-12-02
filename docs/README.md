@@ -49,6 +49,8 @@ La [guía de acceso y edición de vehículos](acceso-y-edicion-de-vehiculos.md) 
 
 ## Entrega actual
 
+- [Correcciones del profesor: estrellas, grilla, colores, mensajes y cancelaciones](correcciones-profesor-2026-12-02.md).
+
 - [Correcciones finales y verificación](correcciones-finales.md).
 - [Instalación desde cero](../README.md#guía-de-instalación-y-configuración-desde-cero).
 - [Historial de fuentes](../versionado/README.md).

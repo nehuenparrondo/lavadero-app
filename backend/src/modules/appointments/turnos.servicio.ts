@@ -1,4 +1,6 @@
 import type { z } from 'zod';
+import { transaction } from '../../utils/transaccion.js';
+import { insertTeamNotice } from './avisosEquipo.repositorio.js';
 import { AppError } from '../../errors/AplicacionError.js';
 import type { Actor } from '../../types/dominio.js';
 import { readSettings } from '../settings/configuracion.repositorio.js';
@@ -30,7 +32,12 @@ export async function listAppointments(
     input.limit,
     input.queue
       ? 'NEWEST'
-      : input.scope === 'today' || input.history === 'false' || input.date
+      : input.scope === 'today' ||
+          input.scope === 'pending' ||
+          input.history === 'false' ||
+          input.date ||
+          input.from ||
+          input.to
         ? 'ASC'
         : 'DESC',
   );
@@ -64,17 +71,21 @@ export async function getAppointment(actor: Actor, id: string) {
     notes: notes.map((note) => ({ ...note, createdAt: isoTime(String(note.createdAt)) })),
   };
 }
-/** Registra observación por el equipo o administrador, con autor autenticado.
+/** Registra un mensaje del titular o del equipo, con autor autenticado.
  * @param actor - Actor autenticado por el middleware; determina rol y propiedad.
  * @param id - Identificador del recurso dentro del proyecto actual.
  * @param body - Carga validada de la operación de escritura.
  * @returns `Promise<{ created: boolean; }>`.
  */
 export async function addNote(actor: Actor, id: string, body: string) {
-  const appointment = await repo.findAppointment(id);
-  assertAppointmentAccess(actor, appointment);
-  await notesRepo.insertNote(id, actor.id, body);
-  return { created: true };
+  return transaction(async (connection) => {
+    const appointment = await repo.findAppointment(id, connection, true);
+    assertAppointmentAccess(actor, appointment);
+    await notesRepo.insertNote(id, actor.id, body, connection);
+    if (actor.role === 'client')
+      await insertTeamNotice(id, actor.id, 'note', body, connection);
+    return { created: true };
+  });
 }
 /** Comprobante de trabajo finalizado, visible al dueño y admin. No equivale a una factura fiscal.
  * @param actor - Actor autenticado por el middleware; determina rol y propiedad.

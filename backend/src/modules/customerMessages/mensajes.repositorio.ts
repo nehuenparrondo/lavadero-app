@@ -28,7 +28,7 @@ export async function listMessages(
         : '');
   const params = [clientId, clientId];
   const items = await rows(
-    `SELECT CAST(m.id AS CHAR) id,m.kind,m.body,m.created_at createdAt,m.resolved_at resolvedAt,m.reply,
+    `SELECT CAST(m.id AS CHAR) id,m.kind,m.body,m.rating,m.created_at createdAt,m.resolved_at resolvedAt,m.reply,
     CONCAT(c.first_name,' ',c.last_name) clientName,CAST(w.appointment_id AS CHAR) appointmentId,
     v.plate,w.employee_name employeeName,w.description workDescription` +
       messageFrom +
@@ -48,6 +48,7 @@ export async function listMessages(
  * @param kind - Distingue reclamo general de devolución sobre un lavado.
  * @param body - Texto validado; se almacena como dato, sin interpretar HTML.
  * @param submissionId - Parte finalizado al que se refiere una devolución; NULL en reclamos generales.
+ * @param rating - Estrellas de uno a cinco; NULL en reclamos o devoluciones antiguas.
  * @param executor - Conexión opcional para guardar la devolución bajo el bloqueo del turno.
  * @returns Resultado SQL con el identificador generado.
  */
@@ -56,11 +57,12 @@ export function insertMessage(
   kind: 'complaint' | 'feedback',
   body: string,
   submissionId: string | null,
+  rating: number | null = null,
   executor?: Executor,
 ) {
   return execute(
-    'INSERT INTO mensajes_cliente (client_id,kind,body,submission_id) VALUES (?,?,?,?)',
-    [clientId, kind, body, submissionId],
+    'INSERT INTO mensajes_cliente (client_id,kind,body,submission_id,rating) VALUES (?,?,?,?,?)',
+    [clientId, kind, body, submissionId, rating],
     executor,
   );
 }

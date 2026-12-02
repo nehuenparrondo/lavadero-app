@@ -25,7 +25,7 @@ La sesión persiste en los tres roles. El refresh se conserva en SecureStore en 
 
 Las consultas conservan los datos del mismo filtro durante una revalidación silenciosa y descartan respuestas viejas. Se actualizan al regresar y, en agendas/tableros, cada 10–15 segundos mientras están visibles. Una mutación fallida muestra el error sin borrar la lista ni dar por guardada la acción.
 
-El cliente elige fecha y hora, pulsa Guardar para preparar Tu reserva y luego Confirmar reserva. Agrega el vehículo después. Administración tiene Auto sin turno, responsables y pendientes de hoy en adelante. El empleado usa Mi agenda para hoy e Historial para otras fechas; con permiso de cobros puede cerrar directamente un trabajo completamente pagado. Ver los recorridos completos en el manual de la raíz.
+El cliente elige fecha y hora, pulsa Guardar para preparar Tu reserva y luego Confirmar reserva. Agrega el vehículo después. Administración tiene Auto sin turno, responsables y pendientes de hoy en adelante. El empleado usa la grilla de Mi agenda con fechas Desde/Hasta y avisos de clientes, e Historial para consultas generales; con permiso de cobros puede cerrar directamente un trabajo completamente pagado. Ver los recorridos completos en el manual de la raíz.
 
 ## Comprobar y distribuir
 
@@ -49,4 +49,4 @@ Desde `main`, `npm run docs` regenera los índices y contratos; `npm run docs:ch
 
 ## APK vigente
 
-La versión Android **1.2.1 (código 9)** incluye las últimas correcciones. [Descarga, instalación y verificación del APK](docs/delivery.md). El APK utiliza la API publicada y comparte datos con la web.
+El APK instalado sigue siendo **1.2.1 (código 9)**. El código prepara **1.2.2 (código 10)** con las nuevas correcciones; falta compilar y firmar ese APK. [Descarga, instalación y verificación del APK](docs/delivery.md). El APK utiliza la API publicada y comparte datos con la web.

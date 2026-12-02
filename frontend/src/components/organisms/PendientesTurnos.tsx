@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import type { Appointment } from '../../types/entidades';
 import { Button } from '../atoms/Boton';
 import { Text } from '../atoms/Texto';
-import { AppointmentCard } from './TurnoTarjeta';
+import { AppointmentsGrid } from './TurnosGrilla';
 /** Solicitudes pendientes del tablero y acceso a la gestión completa.
  * @param props - Propiedades tipadas: items, loading.
  * @returns Vista de PendingAppointments con el contrato de propiedades declarado.
@@ -17,16 +17,8 @@ export function PendingAppointments({
   const router = useRouter();
   return (
     <>
-      {items.map((a) => (
-        <AppointmentCard
-          key={a.id}
-          appointment={a}
-          onPress={() => router.push(`/appointment/${a.id}`)}
-        />
-      ))}
-      {!loading && !items.length && (
-        <Text>No hay lavados pendientes para hoy ni próximos días.</Text>
-      )}
+      {Boolean(items.length) && <AppointmentsGrid items={items} />}
+      {!loading && !items.length && <Text>No hay lavados pendientes con estos filtros.</Text>}
       <Button
         label="Ver solicitudes pendientes"
         variant="secondary"

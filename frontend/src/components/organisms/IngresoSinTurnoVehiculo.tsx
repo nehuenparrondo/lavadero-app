@@ -1,3 +1,4 @@
+import { vehicleColorField } from '../../constants/vehiculoColores';
 import { useState } from 'react';
 import type { useWalkIn } from '../../hooks/useIngresoSinTurno';
 import { Button } from '../atoms/Boton';
@@ -45,7 +46,7 @@ function WalkInDetails({ m }: { m: ReturnType<typeof useWalkIn> }) {
     { name: 'customerPhone', kind: 'phone' as const, label: 'Teléfono', maxLength: 17 },
     { name: 'brand', label: 'Marca', maxLength: 80 },
     { name: 'model', label: 'Modelo', maxLength: 80 },
-    { name: 'color', label: 'Color', maxLength: 50 },
+    vehicleColorField,
     { name: 'notes', label: 'Observaciones', maxLength: 2000, kind: 'textarea' as const },
   ];
   return fields.map((field) => (

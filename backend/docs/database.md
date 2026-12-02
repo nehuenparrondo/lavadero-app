@@ -382,3 +382,7 @@ Estados de cola: `pendiente`, `procesando`, `enviado`, `descartado` y `usado`. E
 La referencia agregada `database/esquema.sql` incluye el esquema hasta la migración 018; las 019 y 020 solo actualizan horarios operativos y seis tarifas vigentes. El registro `migraciones_esquema` lo crea el migrador; usar el proceso de migraciones como instalación habitual. Los archivos SQL históricos no se modificaron para documentarlos.
 
 La migración 020 iguala interior/exterior por categoría (Auto $15.000, Camioneta $20.000 y Utilitario $17.000 ARS). Conserva los precios históricos de las reservas. Ver [tarifas, responsables y pendientes](catalog-assignment-queue.md).
+
+## Migración 021 — estrellas y avisos del equipo
+
+`mensajes_cliente.rating` es NULL para textos históricos o reclamos y un entero de 1 a 5 para valoraciones nuevas. `avisos_equipo` referencia turno y autor y guarda tipo (`note` o `cancellation`), texto y fecha. `lecturas_avisos_equipo` guarda una lectura por aviso y cuenta; las claves foráneas conservan la trazabilidad. No se modifican turnos, colores ni mensajes existentes. El [flujo actualizado](../../docs/correcciones-profesor-2026-12-02.md) describe transacciones y permisos.

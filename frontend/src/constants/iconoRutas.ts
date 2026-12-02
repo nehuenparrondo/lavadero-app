@@ -1,6 +1,7 @@
 import type { IconName } from '../types/icono';
 /** Trazos originales sobre una grilla de 24 unidades, compartidos por web y nativo. */
 export const iconPaths: Record<IconName, string> = {
+  message: 'M3 4h18v13H9l-6 4ZM7 8h10M7 12h6',
   home: 'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
   calendar: 'M5 5h14v16H5ZM8 3v5m8-5v5M5 10h14m-11 4h2m4 0h2m-8 3h2',
   car: 'M3 17v-6l3-6h12l3 6v6M3 11h18M6 17h12M5 17v3m14-3v3M6 14h2m8 0h2',

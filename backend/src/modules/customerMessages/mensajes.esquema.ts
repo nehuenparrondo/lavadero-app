@@ -8,7 +8,8 @@ export const messageSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('feedback'),
-      body,
+      rating: z.number().int().min(1).max(5),
+      body: z.string().trim().max(2000).default(''),
       appointmentId: z.string().regex(/^[1-9]\d{0,18}$/u),
     })
     .strict(),

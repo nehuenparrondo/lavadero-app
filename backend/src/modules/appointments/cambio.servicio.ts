@@ -84,7 +84,7 @@ export async function changeStatus(
         );
     }
     await repo.setStatus(id, status, actor.id, connection);
-    if (status === 'cancelled') await saveCancellation(id, actor.id, reason, connection);
+    if (status === 'cancelled') await saveCancellation(id, actor, reason, connection);
     return { updated: true, status };
   });
 }

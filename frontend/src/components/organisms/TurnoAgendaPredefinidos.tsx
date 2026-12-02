@@ -13,9 +13,9 @@ export function AppointmentAgendaPresets({ m }: { m: ReturnType<typeof useAppoin
       ? 'new'
       : m.status === 'awaiting_review'
         ? 'review'
-        : m.date === today()
+        : m.from === today() && m.to === today()
           ? 'today'
-          : !m.date
+          : !m.from && !m.to
             ? 'all'
             : '';
   return (

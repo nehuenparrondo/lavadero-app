@@ -8,6 +8,7 @@ Tokens, paletas semánticas y estilos compartidos. Mantener contraste en ambos t
 
 | Archivo                                                    | Responsabilidad                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [agenda.estilos.ts](agenda.estilos.ts)                     | Columnas estables: el desplazamiento horizontal no afecta al resto de la pantalla.   |
 | [espacioTrabajo.estilos.ts](espacioTrabajo.estilos.ts)     | Distribución de la aplicación: navegación persistente y una sola región desplazable. |
 | [ingreso.estilos.ts](ingreso.estilos.ts)                   | Composición de la presentación de acceso; su contraste se resuelve con la paleta.    |
 | [paginaEncabezado.estilos.ts](paginaEncabezado.estilos.ts) | Jerarquía tipográfica del encabezado principal, sin acoplarlo a colores o rutas.     |
@@ -15,6 +16,7 @@ Tokens, paletas semánticas y estilos compartidos. Mantener contraste en ambos t
 | [panorama.estilos.ts](panorama.estilos.ts)                 | Geometría de portadas, métricas y accesos; los colores se resuelven en el tema.      |
 | [tiempoRueda.estilos.ts](tiempoRueda.estilos.ts)           | El navegador usa snap CSS; iOS/Android usan snapToInterval en el mismo control.      |
 | [tokens.ts](tokens.ts)                                     | Escala visual compartida. El contenido se adapta al viewport y a la escala de texto. |
+| [valoracion.estilos.ts](valoracion.estilos.ts)             | Objetivos táctiles de al menos 48 puntos para seleccionar estrellas.                 |
 
 ## Mantenimiento
 
