@@ -1,5 +1,8 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "local" },
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
   "build": {
     "development": {
       "developmentClient": true,
@@ -9,8 +12,23 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://lavadero-api-48m4.onrender.com",
+        "EXPO_PUBLIC_EAS_PROJECT_ID": "a36a1817-4c5e-46a4-9f75-52aadfa5bd1d"
+      }
     },
-    "production": { "environment": "production", "android": { "buildType": "apk" } }
+    "production": {
+      "environment": "production",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://lavadero-api-48m4.onrender.com",
+        "EXPO_PUBLIC_EAS_PROJECT_ID": "a36a1817-4c5e-46a4-9f75-52aadfa5bd1d"
+      }
+    }
   }
 }
