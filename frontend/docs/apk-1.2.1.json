@@ -1,0 +1,23 @@
+{
+  "buildId": "79c08980-5c1b-4539-ac2f-9907d8867ae9",
+  "status": "FINISHED",
+  "version": "1.2.1",
+  "versionCode": 9,
+  "package": "com.nehuenparrondo.lavadero",
+  "sourceCommit": "e95a222fe0e4140153b84edbb59c249980cb979d",
+  "profile": "preview",
+  "downloadUrl": "https://expo.dev/artifacts/eas/HR4N6CBIkJxs4A8cjR9goJH6B40wiFrMPgLqiDC6Z4M.apk",
+  "buildUrl": "https://expo.dev/accounts/elpepoestangod/projects/lavadero-app/builds/79c08980-5c1b-4539-ac2f-9907d8867ae9",
+  "expirationDate": "2026-12-16T03:05:52.370Z",
+  "sha256": "1f2f1739c8ba8fd17e3f72f80a2d1701bdbb754810ab7ee9402053e15ce92139",
+  "sizeBytes": 98700595,
+  "certificateSha256": ["e46c514314a34760860a9886ad78655a2b85df0f8a4dbe715b7406a1b4eac8fa"],
+  "checks": {
+    "zipCrc": true,
+    "manifest": true,
+    "productionApiEmbedded": true,
+    "apkV2SignatureAndContent": true,
+    "matchesPreviousSigningCertificate": true
+  },
+  "installedDeviceTest": false
+}

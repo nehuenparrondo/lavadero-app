@@ -46,3 +46,7 @@ Render publica con raíz `frontend`, HTTPS y retorno de rutas profundas a `index
 [Guía del código](docs/code-guide.md) · [mapa de todos los archivos](docs/source-map.md) · [props y ejemplos de componentes](docs/components.md) · [arquitectura común](../docs/architecture.md) · [mantenimiento](../docs/maintenance.md).
 
 Desde `main`, `npm run docs` regenera los índices y contratos; `npm run docs:check` comprueba que coincidan. La guía operativa vigente es [MANUAL-DE-USUARIO.md](../MANUAL-DE-USUARIO.md); las capturas e informes anteriores pertenecen a sus versiones indicadas.
+
+## APK vigente
+
+La versión Android **1.2.1 (código 9)** incluye las últimas correcciones. [Descarga, instalación y verificación del APK](docs/delivery.md). El APK utiliza la API publicada y comparte datos con la web.

@@ -1,10 +1,29 @@
-# Entrega actual — web y MariaDB
+# Entrega actual — Lavadero 1.2.1
 
-La versión vigente está publicada en [Render](https://lavadero-app-2558.onrender.com). Los archivos de la copia secundaria están alojados en alwaysdata, pero su dirección presenta un fallo de conexión pendiente. Usar la web principal de Render. La API utiliza MariaDB 11.8.9 con 25 tablas españolas, 35 relaciones y 17 migraciones. Se conservaron todos los datos copiados; Aiven quedó como respaldo anterior.
+APK generado el **2 de diciembre de 2026** con las últimas correcciones del proyecto. Versión **1.2.1**, código Android **9**, paquete `com.nehuenparrondo.lavadero`. La API es `https://lavadero-api-48m4.onrender.com`: el APK y la web publicada comparten los mismos datos y permisos.
 
-Se agregaron avisos persistentes de cancelación en Inicio, motivo obligatorio, observaciones con autor/fecha y mejoras comunes de botones, tarjetas y formularios. Se incorporaron actualización automática, rueda de horarios disponibles, selección uniforme de servicios, nuevas bandejas y filtros administrativos y reorganización de las tres vistas. Se aprobaron 85 pruebas y recorridos de navegador para los tres roles. Ver [funcionamiento](https://github.com/nehuenparrondo/lavadero-api/blob/main/docs/functional-guide.md), [gestor SQL](https://github.com/nehuenparrondo/lavadero-api/blob/main/docs/mariadb.md) y [migración y verificación](https://github.com/nehuenparrondo/lavadero-api/blob/main/docs/mariadb.md).
+- [Ver y descargar el APK en Expo](https://expo.dev/accounts/elpepoestangod/projects/lavadero-app/builds/79c08980-5c1b-4539-ac2f-9907d8867ae9).
+- [Compilación y registro en Expo](https://expo.dev/accounts/elpepoestangod/projects/lavadero-app/builds/79c08980-5c1b-4539-ac2f-9907d8867ae9).
+- [Código compilado en GitHub](https://github.com/nehuenparrondo/lavadero-app/commit/e95a222fe0e4140153b84edbb59c249980cb979d).
 
-Los archivos APK y ZIP de la entrega 1.2.0 que siguen listados abajo son **históricos**. Los cambios actuales están en los repositorios y la web; no se recompiló un APK nuevo ni se probaron físicamente en iPhone.
+Incluye las mejoras de reservas, vehículos, tarifas, administración, sesión persistente, Google/Discord/GitHub y las correcciones finales del logo y las patentes antiguas. Los horarios se muestran en Argentina y la base conserva UTC. No requiere Metro ni que esta computadora esté encendida.
+
+## Instalar o actualizar en Android
+
+1. Descargá `lavadero-1.2.1.apk` en el teléfono Android.
+2. Abrí el archivo y autorizá la instalación desde esa fuente si Android lo solicita.
+3. Si ya tenés una versión anterior con esta firma, elegí **Actualizar**; no hace falta desinstalarla.
+4. Abrí Lavadero e ingresá con tu cuenta. Al usar producción, las reservas y cambios serán reales.
+
+El APK es para Android. En iPhone se utiliza la web o Expo Go; este archivo no se instala en iOS. La copia local de la entrega está en `outputs/lavadero-1.2.1.apk` y también se guardó en Descargas. El enlace remoto caduca el `2026-12-16T03:05:52.370Z`; la copia descargada se conserva.
+
+## Comprobaciones del archivo
+
+Se comprobaron CRC del ZIP, paquete/versión del manifiesto, API de producción incluida en el bundle, firma criptográfica APK v2 y digest de sus secciones protegidas. El certificado coincide con el APK anterior 1.2.0, por lo que se mantiene la identidad de actualización. No se realizó una prueba instalada en un dispositivo Android.
+
+SHA-256: `1f2f1739c8ba8fd17e3f72f80a2d1701bdbb754810ab7ee9402053e15ce92139`.
+
+El detalle público está en [apk-1.2.1.json](apk-1.2.1.json). El perfil `preview` de `eas.json` genera el APK y fija la URL pública; `.easignore` excluye configuraciones privadas, backend y snapshots del paquete enviado a Expo. La firma privada permanece en Expo. Esta entrega no publica una actualización OTA ni se envía a Google Play.
 
 ---
 
