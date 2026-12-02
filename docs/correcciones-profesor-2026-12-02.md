@@ -41,3 +41,9 @@ Hay que publicar backend (incluida migración 021) y frontend web, y generar un 
 - `npm --prefix frontend run export:android` valida el bundle, sin generar un APK firmado.
 
 Los casos nuevos verifican límites y duplicados de estrellas, colores válidos, rango argentino inclusivo, mensajes de clientes, permisos por titular y lectura independiente de avisos. La revisión de navegador cubre escritorio y móvil. La base QA es local y no utiliza credenciales ni datos de alwaysdata o Render.
+
+## Publicación web y comprobación del esquema
+
+Las correcciones se publicaron en `main` mediante el [commit 4277cb7](https://github.com/nehuenparrondo/lavadero-app/commit/4277cb7b579cca9f13f97537597c57fb6f12c211) y Render actualizó automáticamente API y web. Los controles de backend y frontend en GitHub Actions pasaron. Por indicación del propietario, el APK nuevo queda postergado: el profesor corregirá la versión web.
+
+La sonda `/ready` comprueba con SELECT que exista el registro de migración 021 y que estén disponibles `mensajes_cliente.rating`, `avisos_equipo` y `lecturas_avisos_equipo`. No agrega datos de prueba ni devuelve registros privados. `/health` informa el SHA público desplegado en `X-Lavadero-Revision`, usando `RENDER_GIT_COMMIT`, sin cambiar su cuerpo ni las configuraciones privadas. Esto permite verificar una publicación sin depender del panel de Render.

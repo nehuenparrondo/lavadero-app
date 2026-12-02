@@ -64,3 +64,17 @@ test('Helmet protege el contenido y no expone la tecnología del servidor', asyn
   assert.ok(result.headers['content-security-policy']?.includes("object-src 'none'"));
   assert.equal(result.headers['x-powered-by'], undefined);
 });
+
+test('liveness identifica la revisión pública desplegada sin cambiar su cuerpo', async () => {
+  const previous = process.env.RENDER_GIT_COMMIT;
+  const revision = '4277cb7b579cca9f13f97537597c57fb6f12c211';
+  try {
+    process.env.RENDER_GIT_COMMIT = revision;
+    const result = await request(app).get('/health').expect(200);
+    assert.equal(result.headers['x-lavadero-revision'], revision);
+    assert.deepEqual(result.body, { status: 'ok', service: 'lavadero-api', version: '1.0.0' });
+  } finally {
+    if (previous === undefined) delete process.env.RENDER_GIT_COMMIT;
+    else process.env.RENDER_GIT_COMMIT = previous;
+  }
+});

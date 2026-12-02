@@ -3218,13 +3218,13 @@ export function createReadiness(check: () => Promise<void>): RequestHandler;
 
 ## src/modules/health/salud.repositorio.ts
 
-Verifica MySQL sin escribir. @throws Error si MySQL no responde o no está configurado.
+Comprueba disponibilidad y esquema requerido sin escribir ni consultar datos personales.
 
 [Abrir fuente](../src/modules/health/salud.repositorio.ts)
 
-| Exportación   | Responsabilidad                                                                        |
-| ------------- | -------------------------------------------------------------------------------------- |
-| checkDatabase | Verifica MySQL sin escribir. @throws Error si MySQL no responde o no está configurado. |
+| Exportación   | Responsabilidad                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| checkDatabase | Comprueba disponibilidad y esquema requerido sin escribir ni consultar datos personales. |
 
 ### checkDatabase
 
@@ -3232,8 +3232,8 @@ Verifica MySQL sin escribir. @throws Error si MySQL no responde o no está confi
 export async function checkDatabase(): Promise<void>;
 ```
 
-- @returns `Promise<void>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+- @returns Promesa resuelta solo si la migración 021 y sus columnas están disponibles.
+- @throws Error Si falta configuración, conectividad o el esquema requerido por los mensajes y estrellas.
 
 ## src/modules/health/salud.rutas.ts
 
@@ -5711,6 +5711,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/entorno.test.ts)
+
+## tests/esquema-disponible.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/esquema-disponible.integration.ts)
 
 ## tests/gestion.integration.ts
 

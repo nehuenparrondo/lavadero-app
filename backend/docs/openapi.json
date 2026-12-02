@@ -6947,6 +6947,15 @@
                   "version": "1.0.0"
                 }
               }
+            },
+            "headers": {
+              "X-Lavadero-Revision": {
+                "description": "SHA público de la revisión desplegada, cuando Render lo informa.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40}$"
+                }
+              }
             }
           },
           "503": {
@@ -6975,7 +6984,8 @@
           "503": {
             "description": "MySQL no disponible (solo readiness)."
           }
-        }
+        },
+        "description": "Comprueba conexión, migración 021 registrada y disponibilidad de rating y tablas de avisos mediante consultas de solo lectura; no lee ni modifica datos personales."
       }
     },
     "/api/v1": {

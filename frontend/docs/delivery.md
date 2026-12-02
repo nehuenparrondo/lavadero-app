@@ -1,6 +1,6 @@
 # Código preparado — Lavadero 1.2.2 (10)
 
-Las correcciones del profesor están implementadas localmente. Para distribuirlas hay que actualizar backend y web y generar un nuevo APK con el perfil `preview` o `production`. Todavía no se generó ni firmó un APK 1.2.2. Ver [alcance y verificación](../../docs/correcciones-profesor-2026-12-02.md).
+Las correcciones del profesor están publicadas en la web y en su API. Por indicación del propietario, por ahora se corregirá la versión web y no se generará ni descargará un APK. El código mantiene preparada la versión 1.2.2 (10) para una entrega móvil posterior. Ver [alcance y verificación](../../docs/correcciones-profesor-2026-12-02.md).
 
 # Último APK publicado — Lavadero 1.2.1
 
