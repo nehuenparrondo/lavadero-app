@@ -3422,6 +3422,25 @@ export function WashFeedbackForm({
 - @param props - Identificador del turno, estado del envío y recarga.
 - @returns Formulario o confirmación de envío previo.
 
+## src/components/organisms/MarcaInicio.tsx
+
+Hace que la marca permita regresar al menú tanto en celular como en escritorio.
+
+[Abrir fuente](../src/components/organisms/MarcaInicio.tsx)
+
+| Exportación | Responsabilidad                                                                 |
+| ----------- | ------------------------------------------------------------------------------- |
+| HomeBrand   | Hace que la marca permita regresar al menú tanto en celular como en escritorio. |
+
+### HomeBrand
+
+```ts
+export function HomeBrand({ inverse = false }: { inverse?: boolean });
+```
+
+- @param props Variante de contraste usada por la barra lateral.
+- @returns Acceso accesible a la pantalla principal del rol autenticado.
+
 ## src/components/organisms/MarcoAutenticacion.tsx
 
 Acota el acceso al espacio visible y mantiene una sola región desplazable.
@@ -7937,6 +7956,25 @@ export async function startWebOAuth(provider: 'google' | 'discord' | 'github');
 - @returns `Promise<void>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
+## src/utils/inicioDestino.ts
+
+Unifica el destino del logo y la entrada de la aplicación.
+
+[Abrir fuente](../src/utils/inicioDestino.ts)
+
+| Exportación     | Responsabilidad                                            |
+| --------------- | ---------------------------------------------------------- |
+| homeDestination | Unifica el destino del logo y la entrada de la aplicación. |
+
+### homeDestination
+
+```ts
+export function homeDestination(role?: Role);
+```
+
+- @param role Rol de la sesión verificada; ausente cuando no hay sesión.
+- @returns Pantalla principal correspondiente a los permisos actuales.
+
 ## src/utils/navegacionOpciones.ts
 
 Apariencia común del stack; las pantallas no redefinen colores de navegación.
@@ -8460,14 +8498,14 @@ export function appointmentListTitle(mode: 'client' | 'employee' | 'admin', hist
 
 ## src/utils/validacionContacto.ts
 
-Patentes argentinas ordinarias de auto/moto, con y sin Mercosur.
+Admite patentes antiguas y actuales con margen, sin consultar un registro oficial.
 
 [Abrir fuente](../src/utils/validacionContacto.ts)
 
-| Exportación | Responsabilidad                                                       |
-| ----------- | --------------------------------------------------------------------- |
-| validPlate  | Patentes argentinas ordinarias de auto/moto, con y sin Mercosur.      |
-| phoneDigits | Limpia lo pegado/escrito en un teléfono sin aceptar signos ni letras. |
+| Exportación | Responsabilidad                                                                    |
+| ----------- | ---------------------------------------------------------------------------------- |
+| validPlate  | Admite patentes antiguas y actuales con margen, sin consultar un registro oficial. |
+| phoneDigits | Limpia lo pegado/escrito en un teléfono sin aceptar signos ni letras.              |
 
 ### validPlate
 
@@ -8476,7 +8514,7 @@ export function validPlate(value: string);
 ```
 
 - @param value Texto escrito; admite espacios y guiones de presentación.
-- @returns true si la patente normalizada tiene un formato ordinario válido.
+- @returns true para 5–9 caracteres, 1–5 letras y 2–7 números.
 
 ### phoneDigits
 
@@ -8603,6 +8641,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/espacioTrabajo.test.ts)
+
+## tests/inicioDestino.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/inicioDestino.test.ts)
 
 ## tests/pendientesOauth.test.ts
 

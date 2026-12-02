@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/useAutenticacion';
 import { useTheme } from '../../hooks/useTema';
 import { workspaceStyles as s } from '../../theme/espacioTrabajo.estilos';
 import { Text } from '../atoms/Texto';
-import { BrandLockup } from '../molecules/MarcaLogotipo';
+import { HomeBrand } from './MarcaInicio';
 import { WorkspaceHeaderActions } from './EspacioTrabajoCabeceraAcciones';
 /** Cabecera visual común; su área interactiva conserva su propio estado de menú.
  * @param props Indica si la navegación lateral ya está visible.
@@ -26,7 +26,7 @@ export function WorkspaceHeader({ wide }: { wide: boolean }) {
           {user ? roleLabels[user.role] : 'Bienvenido'}
         </Text>
       ) : (
-        <BrandLockup />
+        <HomeBrand />
       )}
       <WorkspaceHeaderActions wide={wide} />
     </View>

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { useTheme } from '../../hooks/useTema';
 import { workspaceStyles as s } from '../../theme/espacioTrabajo.estilos';
 import { Text } from '../atoms/Texto';
-import { BrandLockup } from '../molecules/MarcaLogotipo';
+import { HomeBrand } from './MarcaInicio';
 import { WorkspaceUser } from '../molecules/EspacioTrabajoUsuario';
 import { SidebarNavigation } from './BarraLateralNavegacion';
 /** Estructura lateral independiente del catálogo de destinos y de su selección.
@@ -12,7 +12,7 @@ export function WorkspaceSidebar() {
   const { colors } = useTheme();
   return (
     <View style={[s.sidebar, { backgroundColor: colors.navy }]}>
-      <BrandLockup inverse />
+      <HomeBrand inverse />
       <SidebarNavigation />
       <View style={[s.footer, { borderColor: '#FFFFFF20' }]}>
         <Text style={{ color: colors.navMuted, fontSize: 12, lineHeight: 19 }}>

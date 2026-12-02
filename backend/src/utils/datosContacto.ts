@@ -4,17 +4,35 @@ export const phoneSchema = z
   .string()
   .max(17, 'Usá hasta 17 números.')
   .regex(/^\d*$/u, 'El teléfono solo admite números.');
-/** Patentes argentinas ordinarias: auto y moto, anteriores y Mercosur; se normaliza presentación. */
+/** Admite formatos antiguos y actuales sin confundir validación con un registro oficial.
+ * @param value Patente normalizada, sin espacios ni guiones.
+ * @returns Indica si conserva una combinación razonable de letras y números.
+ */
+function reasonablePlate(value: string) {
+  const letters = value.match(/[A-Z]/gu)?.length ?? 0;
+  const digits = value.match(/\d/gu)?.length ?? 0;
+  return (
+    /^[A-Z0-9]{5,9}$/u.test(value) &&
+    letters >= 1 &&
+    letters <= 5 &&
+    digits >= 2 &&
+    digits <= 7
+  );
+}
+/** Normaliza la presentación; acepta patentes provinciales, anteriores y Mercosur. */
 export const plateSchema = z
   .string()
   .trim()
-  .max(16)
+  .max(20)
   .transform((v) => v.replace(/[ -]/gu, '').toUpperCase())
   .pipe(
     z
       .string()
-      .regex(
-        /^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2}|\d{3}[A-Z]{3}|[A-Z]\d{3}[A-Z]{3})$/u,
-        'Usá una patente argentina válida: ABC123, AB123CD, 123ABC o A123BCD.',
+      .refine(
+        reasonablePlate,
+        'Usá entre 5 y 9 caracteres: de 1 a 5 letras y de 2 a 7 números.',
       ),
+  )
+  .describe(
+    'Patente de 5 a 9 caracteres, con 1–5 letras y 2–7 números; admite espacios y guiones.',
   );

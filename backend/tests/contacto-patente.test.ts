@@ -21,15 +21,31 @@ test('teléfono admite vacío o hasta 17 dígitos; rechaza letras, signos y exce
   );
 });
 
-test('patente argentina normaliza presentación y exige formato ordinario de auto o moto', () => {
+test('patente argentina normaliza presentación y admite formatos antiguos y actuales con margen', () => {
   for (const [input, normalized] of [
     ['abc-123', 'ABC123'],
     [' ab 123 cd ', 'AB123CD'],
     ['123 abc', '123ABC'],
     ['a123bcd', 'A123BCD'],
+    ['b123456', 'B123456'],
+    ['X1234567', 'X1234567'],
+    ['ABC12', 'ABC12'],
+    ['ABC1234', 'ABC1234'],
+    ['ABCDE12', 'ABCDE12'],
+    ['ABC123456', 'ABC123456'],
   ])
     assert.equal(plateSchema.parse(input), normalized);
-  for (const value of ['', 'ABC12', 'A123BC', '123456', 'ABC1234', '<script>', 'AB123CÑ'])
+  for (const value of [
+    '',
+    'AB12',
+    '123456',
+    'ABCDEFGHI',
+    'ABC1234567',
+    'A12345678',
+    'ABCDEF12',
+    '<script>',
+    'AB123CÑ',
+  ])
     assert.equal(plateSchema.safeParse(value).success, false, value);
   const car = { brand: 'Toyota', model: 'Corolla', color: 'Azul', vehicleTypeId: '1' };
   assert.equal(vehicleSchema.safeParse({ ...car, plate: 'INVENTADA' }).success, false);

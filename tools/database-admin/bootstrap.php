@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/horario.php';
 // Shared Adminer bootstrap. Profiles supply fixed, non-secret constants before including it.
 // The SQL user's database grants are the authority for read-only production access.
 if (($_SERVER['HTTPS'] ?? 'off') !== 'on'
@@ -58,6 +59,28 @@ function adminer_object() {
         function databases($flush = true) { return [LAVADERO_SQL_DB]; }
         function permanentLogin($create = false) { return ''; }
         function sqlUrlLength() { return 0; }
+        /** Aviso junto a las acciones de consulta de cada tabla. */
+        function selectLinks(array $tableStatus, $set = '') {
+            parent::selectLinks($tableStatus, $set);
+            $this->timezoneNotice();
+        }
+        /** Defaults y escrituras usan el mismo UTC que la API, nunca el CET del proveedor. */
+        function afterConnect() {
+            \Adminer\connection()->query("SET time_zone = '+00:00'");
+        }
+        /** Presentación local sin desplazar los turnos ni modificar datos al consultar. */
+        function selectVal($value, $link, array $field, $original) {
+            $local = lavadero_sql_date($original, $field);
+            return parent::selectVal($local !== $original ? \Adminer\h($local) : $value, $link, $field, $original);
+        }
+        /** La edición muestra Argentina; el guardado transforma de vuelta a UTC. */
+        function editVal($value, array $field) {
+            return lavadero_sql_date(parent::editVal($value, $field), $field);
+        }
+        function processInput(array $field, $value, $function = '') {
+            if ($function === '') $value = lavadero_sql_date($value, $field, false);
+            return parent::processInput($field, $value, $function);
+        }
         function login($login, $password) {
             return $login === LAVADERO_SQL_USER && $password !== ''
                 ? parent::login($login, $password) : false;
@@ -71,7 +94,12 @@ function adminer_object() {
             }
             return parent::loginFormField($name, $heading, $value);
         }
+        function timezoneNotice() {
+            echo '<p><strong>Horario Argentina (UTC−3)</strong><br>Las tablas y formularios muestran hora argentina. '
+                . 'El almacenamiento, los filtros y el comando SQL usan UTC.</p>';
+        }
         function pluginsLinks() {
+            $this->timezoneNotice();
             echo '<p><a href="/gestor-produccion/">Datos de la app publicada</a></p>';
             echo '<p><a href="/gestor/">Base escolar de práctica</a></p>';
         }

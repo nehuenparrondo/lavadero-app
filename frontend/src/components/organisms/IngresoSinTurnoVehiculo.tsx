@@ -19,7 +19,7 @@ export function WalkInVehicle({ m }: { m: ReturnType<typeof useWalkIn> }) {
           name: 'plate',
           kind: 'plate',
           label: 'Patente',
-          maxLength: 16,
+          maxLength: 20,
           placeholder: 'Ej. AB123CD',
         }}
         value={m.details.plate}
@@ -41,7 +41,7 @@ export function WalkInVehicle({ m }: { m: ReturnType<typeof useWalkIn> }) {
 /** Los datos complementarios se guardan en el ingreso y las observaciones en sus notas. */
 function WalkInDetails({ m }: { m: ReturnType<typeof useWalkIn> }) {
   const fields = [
-    { name: 'customerName', label: 'Nombre del cliente', maxLength: 160 },
+    { name: 'customerName', label: 'Nombre del cliente', maxLength: 200 },
     { name: 'customerPhone', kind: 'phone' as const, label: 'Teléfono', maxLength: 17 },
     { name: 'brand', label: 'Marca', maxLength: 80 },
     { name: 'model', label: 'Modelo', maxLength: 80 },

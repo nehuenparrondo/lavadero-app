@@ -2456,6 +2456,28 @@ Uso:
 <WashFeedbackForm appointmentId={appointmentId} sent={sent} refresh={refresh} />
 ```
 
+### HomeBrand
+
+Hace que la marca permita regresar al menú tanto en celular como en escritorio.
+
+[Fuente](../src/components/organisms/MarcaInicio.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ inverse?: boolean }
+```
+
+| Prop    | Obligatoria | Tipo      |
+| ------- | ----------- | --------- |
+| inverse | No          | `boolean` |
+
+Uso:
+
+```tsx
+<HomeBrand />
+```
+
 ### AuthFrame
 
 Acota el acceso al espacio visible y mantiene una sola región desplazable.

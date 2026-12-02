@@ -1,0 +1,19 @@
+# src/utils
+
+<!-- Generado por npm run docs. -->
+
+Transformaciones puras o infraestructura puntual. Mantener unidades explícitas: centavos, minutos y UTC.
+
+## Archivos y responsabilidades
+
+| Archivo                          | Responsabilidad                                                           |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| [baseDeDatos.ts](baseDeDatos.ts) | Ejecutor SQL utilizado exclusivamente por repositories e infraestructura. |
+| [contrasena.ts](contrasena.ts)   | Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar.         |
+| [http.ts](http.ts)               | Adapta un controller async al sobre REST estándar.                        |
+| [paginacion.ts](paginacion.ts)   | Paginación limitada y búsqueda opcional para listas administrativas.      |
+| [transaccion.ts](transaccion.ts) | Ejecuta el caso de uso en una conexión y siempre libera el recurso.       |
+
+## Mantenimiento
+
+Las precondiciones, parámetros y resultados se documentan junto a cada función. Desde `main`, ejecutar `npm run docs` después de cambiar contratos y `npm run check` antes de publicar. No editar este índice a mano.

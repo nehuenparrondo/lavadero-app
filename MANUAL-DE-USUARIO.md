@@ -150,7 +150,7 @@ Este recorrido ayuda al equipo a orientar a quien pide un turno:
 
 **Editar el vehículo:** en Vehículos, abrí Editar. Si cambiás la categoría, un aviso explica que los turnos sin iniciar actualizarán las tarifas de los servicios elegidos. Por ejemplo, exterior más cera de Auto a Camioneta pasa de $30.000 a $35.000. El cambio queda guardado junto al vehículo, el turno y su observación. Los lavados finalizados conservan el precio histórico. Si hay un lavado en proceso o cobros en un turno abierto, la categoría no se puede cambiar hasta resolverlo.
 
-**Datos válidos:** el teléfono admite solo números, hasta 17. Para la patente usá el formato argentino (ABC123, AB123CD, 123ABC o A123BCD); se aceptan espacios/guiones y se guarda sin separadores.
+**Datos válidos:** el teléfono admite solo números, hasta 17. La patente admite formatos antiguos y actuales: de 5 a 9 caracteres, con 1 a 5 letras y 2 a 7 números (por ejemplo B123456, ABC123 o AB123CD); se aceptan espacios/guiones y se guarda sin separadores.
 
 Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su lectura. La cancelación propia del cliente requiere superar la anticipación configurada; actualmente son más de 120 minutos.
 
@@ -169,3 +169,5 @@ Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su
 | No veo los datos en el gestor                    | La web publicada usa producción y el desarrollo escolar usa otra base. Consultá la [guía del gestor](tools/database-admin/USO.md).                                                       |
 
 Este manual describe la aplicación web actual. Un APK anterior puede conservar una interfaz anterior: debe reconstruirse desde esta fuente para incluir cambios de pantallas. Para instalar o ejecutar el proyecto, ver [README](README.md); para entender el código, ver [la guía técnica](docs/README.md).
+
+El logo del lavadero, arriba a la izquierda, vuelve al menú principal de tu rol: panel del administrador, agenda del empleado o inicio del cliente.

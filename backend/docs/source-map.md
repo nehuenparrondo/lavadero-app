@@ -5076,10 +5076,10 @@ Teléfono opcional: solo dígitos ASCII, hasta 17; el vacío permite omitirlo.
 
 [Abrir fuente](../src/utils/datosContacto.ts)
 
-| Exportación | Responsabilidad                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| phoneSchema | Teléfono opcional: solo dígitos ASCII, hasta 17; el vacío permite omitirlo.                    |
-| plateSchema | Patentes argentinas ordinarias: auto y moto, anteriores y Mercosur; se normaliza presentación. |
+| Exportación | Responsabilidad                                                                 |
+| ----------- | ------------------------------------------------------------------------------- |
+| phoneSchema | Teléfono opcional: solo dígitos ASCII, hasta 17; el vacío permite omitirlo.     |
+| plateSchema | Normaliza la presentación; acepta patentes provinciales, anteriores y Mercosur. |
 
 ## src/utils/http.ts
 
@@ -5600,6 +5600,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/panel-administracion.integration.ts)
+
+## tests/patentes-horarios.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/patentes-horarios.integration.ts)
 
 ## tests/proveedores-sociales.test.ts
 

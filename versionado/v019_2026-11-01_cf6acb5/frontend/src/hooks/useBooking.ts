@@ -1,0 +1,15 @@
+import { useAuth } from './useAuth';
+import { useBookingResources } from './useBookingResources';
+import { useBookingSelection } from './useBookingSelection';
+import { useBookingSubmit } from './useBookingSubmit';
+/** Compone selección, consulta y confirmación sin lógica de negocio dentro de la pantalla.
+ * @returns Estado tipado y operaciones del hook; los fallos de acciones remotas se publican en su estado de error.
+ */
+export function useBooking() {
+  const { user } = useAuth();
+  const admin = user?.role === 'admin';
+  const selection = useBookingSelection(admin ? '' : (user?.id ?? ''));
+  const resources = useBookingResources(selection, admin);
+  const submission = useBookingSubmit(selection, admin, resources.availability.refresh);
+  return { ...selection, ...resources, ...submission, admin };
+}

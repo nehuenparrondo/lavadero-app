@@ -48,3 +48,7 @@ Conserva el usuario `nehuenlavadero_escuela` y su contraseña ya definida. Es el
 ## Seguridad y mantenimiento
 
 Se conserva TLS con verificación de certificado y nombre del servidor. Los perfiles fijan servidor, usuario y base antes de conectar; producción usa una sesión distinta de escuela. No se distribuyen credenciales SQL con la app ni con el repositorio. Adminer 6.3.1 y el bootstrap común están fuera de la raíz web pública. La configuración versionada está en `main/tools/database-admin/`.
+
+## Horario de las fechas
+
+Las tablas y formularios del gestor muestran Argentina (UTC−3). Los instantes se guardan en UTC; los comandos SQL, filtros y exportaciones conservan UTC. La sesión ya no hereda el reloj europeo del alojamiento. No modifiques los turnos para compensar horas. Ver [explicación y consultas de ejemplo](../../docs/horarios-base-de-datos.md).

@@ -1,0 +1,16 @@
+import type { RouteAccess } from '../constants/raizRutas';
+import type { User } from '../types/entidades';
+/** Resuelve guardas con el rol verificado; durante restauración solo deja rutas públicas.
+ * @param access - Regla de acceso declarada para la ruta.
+ * @param user - Perfil vigente; nunca incluye una contraseña legible.
+ * @param restoring - Indica que la sesión todavía se recupera y evita redirecciones prematuras.
+ * @returns `boolean`.
+ */
+export function hasRouteAccess(access: RouteAccess, user: User | null, restoring: boolean) {
+  if (access === 'public') return true;
+  if (restoring) return false;
+  if (access === 'guest') return !user;
+  if (access === 'authenticated') return Boolean(user);
+  if (access === 'booking') return user?.role === 'client' || user?.role === 'admin';
+  return user?.role === access;
+}

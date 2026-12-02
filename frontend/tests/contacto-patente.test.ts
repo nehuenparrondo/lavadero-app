@@ -17,13 +17,34 @@ test('teléfono limpia escritura/pegado y formulario rechaza datos ajenos al lí
     assert.equal(schema.safeParse({ phone }).success, false);
 });
 
-test('formulario exige una patente argentina ordinaria y permite guiones/espacios', () => {
+test('formulario acepta patentes antiguas y actuales y permite guiones/espacios', () => {
   const schema = buildFormSchema([{ name: 'plate', label: 'Patente', kind: 'plate' }]);
-  for (const plate of ['ABC123', 'ab 123 cd', '123-ABC', 'A123BCD']) {
+  for (const plate of [
+    'ABC123',
+    'ab 123 cd',
+    '123-ABC',
+    'A123BCD',
+    'B123456',
+    'X1234567',
+    'ABC12',
+    'ABC1234',
+    'ABCDE12',
+    'ABC123456',
+  ]) {
     assert.ok(validPlate(plate));
     assert.ok(schema.safeParse({ plate }).success);
   }
-  for (const plate of ['', 'ABC12', 'ABC1234', 'inventada', '<script>']) {
+  for (const plate of [
+    '',
+    'AB12',
+    '123456',
+    'ABCDEFGHI',
+    'ABC1234567',
+    'A12345678',
+    'ABCDEF12',
+    'AB123CÑ',
+    '<script>',
+  ]) {
     assert.equal(validPlate(plate), false);
     assert.equal(schema.safeParse({ plate }).success, false);
   }

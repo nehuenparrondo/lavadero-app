@@ -46,3 +46,10 @@ La jornada es de 09:30 a 21:30; el cliente guarda el horario antes de confirmar 
 Las reglas exactas y los archivos están en [arquitectura](architecture.md), [horarios](../backend/docs/business-hours.md) y [tarifas/responsables/pendientes](../backend/docs/catalog-assignment-queue.md). Para extender el código, usar estas referencias y el contrato HTTP, no las capturas históricas.
 
 La [guía de acceso y edición de vehículos](acceso-y-edicion-de-vehiculos.md) explica el teclado móvil, las validaciones y el recálculo explícito de los turnos sin iniciar cuando cambia la categoría del vehículo.
+
+## Entrega actual
+
+- [Correcciones finales y verificación](correcciones-finales.md).
+- [Instalación desde cero](../README.md#guía-de-instalación-y-configuración-desde-cero).
+- [Historial de fuentes](../versionado/README.md).
+- [Fechas de la base y horario argentino](horarios-base-de-datos.md).

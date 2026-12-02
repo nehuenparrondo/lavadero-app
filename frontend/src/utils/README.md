@@ -34,6 +34,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [formularioVehiculo.ts](formularioVehiculo.ts)                 | Datos propios del vehículo, reutilizados al vincular un turno confirmado.                            |
 | [identificacionVehiculo.ts](identificacionVehiculo.ts)         | Identifica el auto de trabajo sin obligar a reconocerlo solo por patente.                            |
 | [iniciarOAuthWeb.ts](iniciarOAuthWeb.ts)                       | Prepara PKCE y navega en la misma pestaña, sin secretos de proveedor ni popups.                      |
+| [inicioDestino.ts](inicioDestino.ts)                           | Unifica el destino del logo y la entrada de la aplicación.                                           |
 | [navegacionOpciones.ts](navegacionOpciones.ts)                 | Apariencia común del stack; las pantallas no redefinen colores de navegación.                        |
 | [pendientesOauth.ts](pendientesOauth.ts)                       | Solo almacena PKCE temporal de la pestaña; nunca secretos de proveedores.                            |
 | [perfilDestino.ts](perfilDestino.ts)                           | Selecciona la ruta protegida del perfil de la sesión actual.                                         |
@@ -55,7 +56,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [sesionRenovacion.ts](sesionRenovacion.ts)                     | Dependencias inyectables: permite probar carreras, desconexión y rotación sin ejecutar React.        |
 | [tarifaServicio.ts](tarifaServicio.ts)                         | Contexto capturado al abrir el precio; el formulario no puede cambiar la categoría.                  |
 | [turnoListaTitulo.ts](turnoListaTitulo.ts)                     | Título de la colección según rol e historial, sin reglas de acceso dentro del JSX.                   |
-| [validacionContacto.ts](validacionContacto.ts)                 | Patentes argentinas ordinarias de auto/moto, con y sin Mercosur.                                     |
+| [validacionContacto.ts](validacionContacto.ts)                 | Admite patentes antiguas y actuales con margen, sin consultar un registro oficial.                   |
 | [vehiculoTipoTarifas.ts](vehiculoTipoTarifas.ts)               | Filtra la oferta exclusiva de moto frente a las demás categorías.                                    |
 
 ## Mantenimiento

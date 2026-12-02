@@ -17,7 +17,7 @@ La política de `utils/politicaTecladoAcceso.ts` usa `keyboardDismissMode: none`
 ## Teléfono y patente
 
 - Teléfono opcional: solo dígitos ASCII, máximo 17. Los formularios limpian letras/signos al escribir o pegar y muestran teclado numérico. La API rechaza datos inválidos aunque se omita el formulario; no confía en la interfaz. Registro, perfil, gestión de usuarios e ingreso sin turno usan la misma regla.
-- Patentes argentinas ordinarias: `ABC123` / `AB123CD` para autos, `123ABC` / `A123BCD` para motos. Se admiten minúsculas, espacios y guiones de presentación; se guarda el valor en mayúsculas sin separadores. No se verifica titularidad ni existencia en un registro oficial. Patentes especiales o extranjeras quedan fuera de estos formatos.
+- Patentes con margen para formatos antiguos y actuales: 5 a 9 caracteres, con 1 a 5 letras y 2 a 7 números, sin exigir un orden fijo. Ejemplos: `B123456`, `ABC123`, `AB123CD`, `123ABC` y `A123BCD`. Admite espacios/guiones; se guarda en mayúsculas sin separadores. No verifica titularidad ni existencia en un registro oficial.
 - Reglas del servidor: `backend/src/utils/datosContacto.ts`. Reglas del formulario: `frontend/src/utils/validacionContacto.ts` y `construirFormularioEsquema.ts`. Se aplican también al vincular un vehículo después de reservar y en los ingresos presenciales.
 
 ## Cambio de categoría con reservas existentes

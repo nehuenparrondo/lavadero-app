@@ -37,3 +37,7 @@ SHOW SESSION STATUS LIKE 'Ssl_cipher';
 Resultado escolar observado: `nehuenlavadero_dev`, `11.8.9-MariaDB`, `TLS_AES_256_GCM_SHA384`. Una consulta independiente de lectura confirmó 9 vehículos y 20 turnos en producción frente a 8 y 14 en desarrollo. Las pruebas de ingreso de `nehuenlavadero_consulta` y de rechazo de escrituras se completan después de crear la cuenta. No se modificaron registros, configuraciones de conexión de la app ni esquemas. Ver [uso del gestor](USO.md).
 
 Referencias: [Adminer](https://www.adminer.org/), [extensiones oficiales](https://www.adminer.org/en/extension/) y [conexiones MariaDB en alwaysdata](https://help.alwaysdata.com/en/docs/web-hosting/databases/mariadb/). El phpMyAdmin general de alwaysdata rechazó este usuario por exigir SSL; se mantuvo esa protección y se habilitó TLS verificado en esta entrada.
+
+## Conversión de horario
+
+El bootstrap carga `horario.php` desde la misma carpeta privada. Publicar ambos archivos juntos, primero el conversor y después el bootstrap. Las conexiones fijan UTC; las celdas y formularios muestran Argentina y las ediciones explícitas vuelven a UTC. El comando SQL y los filtros conservan UTC. Ver [explicación](../../docs/horarios-base-de-datos.md). Pruebas sin base: `php tools/database-admin/horario.test.php` desde la raíz.
