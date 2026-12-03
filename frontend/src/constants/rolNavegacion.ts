@@ -36,6 +36,12 @@ export const roleNavigation: Record<Role, NavigationItem[]> = {
       icon: 'calendar',
     },
     { label: 'Vehículos', href: '/(admin)/vehicles', path: '/vehicles', icon: 'car' },
+    {
+      label: 'Cancelaciones',
+      href: '/(admin)/cancellation-history',
+      path: '/cancellation-history',
+      icon: 'history',
+    },
     { label: 'Usuarios', href: '/(admin)/users', path: '/users', icon: 'users' },
     {
       label: 'Asistencia',

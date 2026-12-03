@@ -84,6 +84,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [TurnoAgendaPredefinidos.tsx](TurnoAgendaPredefinidos.tsx)                     | Accesos de una pulsación que aplican un conjunto coherente de filtros.                                |
 | [TurnoAvanzadosFiltros.tsx](TurnoAvanzadosFiltros.tsx)                         | Mantiene los filtros de administración disponibles sin ocultar los resultados.                        |
 | [TurnoCancelacionDialogo.tsx](TurnoCancelacionDialogo.tsx)                     | Solicita motivo y confirma la cancelación mediante el comando del turno.                              |
+| [TurnoCancelacionesHistorial.tsx](TurnoCancelacionesHistorial.tsx)             | El servidor incluye este historial solamente al administrador.                                        |
 | [TurnoClienteFiltro.tsx](TurnoClienteFiltro.tsx)                               | Selector administrativo de titular; no se ofrece a otros roles.                                       |
 | [TurnoCobroAccion.tsx](TurnoCobroAccion.tsx)                                   | Ofrece registrar cobro solo con las capacidades vigentes.                                             |
 | [TurnoCobroDialogo.tsx](TurnoCobroDialogo.tsx)                                 | Recoge importe, medio y referencia para registrar un cobro idempotente.                               |
@@ -101,6 +102,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [TurnoLista.tsx](TurnoLista.tsx)                                               | Compone la página actual y distingue carga, error y ausencia de turnos.                               |
 | [TurnoObservaciones.tsx](TurnoObservaciones.tsx)                               | Lista observaciones de trabajo y conecta la carga de una nueva nota.                                  |
 | [TurnoPaginacion.tsx](TurnoPaginacion.tsx)                                     | Adapta la paginación del recurso sin repetirla entre experiencias.                                    |
+| [TurnoReprogramacionDialogo.tsx](TurnoReprogramacionDialogo.tsx)               | Monta el formulario solo al abrirlo para descartar elecciones de operaciones previas.                 |
 | [TurnoResultados.tsx](TurnoResultados.tsx)                                     | Contenido de listado separado del ciclo de actualización de la pantalla.                              |
 | [TurnoTarjeta.tsx](TurnoTarjeta.tsx)                                           | Resumen compartido por los tres roles; no amplía los datos recibidos de la API.                       |
 | [TurnoVehiculoDetalle.tsx](TurnoVehiculoDetalle.tsx)                           | Conserva la lectura de descripciones históricas para el equipo, sin duplicar formularios del cliente. |

@@ -592,6 +592,111 @@ export async function acknowledgeCancellation(actor: Actor, id: string);
 - @param id Identificador validado del turno cancelado.
 - @returns Confirmación idempotente; conserva motivo, notas e historial del turno.
 
+## src/modules/appointments/cancelacionHistorial.repositorio.ts
+
+Evento inmutable, independiente del estado actual del turno.
+
+[Abrir fuente](../src/modules/appointments/cancelacionHistorial.repositorio.ts)
+
+| Exportación                   | Responsabilidad                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| CancellationEvent             | Evento inmutable, independiente del estado actual del turno.                     |
+| insertCancellationEvent       | Guarda tiempos y motivo dentro de la misma transacción de cancelación.           |
+| listCancellationEvents        | Lista permanente de cancelaciones propias del cliente, solo para administración. |
+| appointmentCancellationEvents | Consulta eventos de un turno ya autorizado por el servicio.                      |
+
+### insertCancellationEvent
+
+```ts
+export function insertCancellationEvent(
+  event: {
+    appointmentId: string;
+    actorId: string;
+    actorRole: Role;
+    reason: string;
+    bookedAt: string;
+    cancelledAt: string;
+    startsAt: string;
+    elapsedSeconds: number;
+    classification: string;
+  },
+  executor: Executor,
+);
+```
+
+- @param event Datos calculados por el servidor, sin fechas ni rol elegidos por el cliente.
+- @param executor Transacción que bloquea el turno y su agenda.
+- @returns Resultado de insertar el evento histórico.
+
+### listCancellationEvents
+
+```ts
+export async function listCancellationEvents(page: number, limit: number);
+```
+
+- @param page Página solicitada desde uno.
+- @param limit Límite validado por el esquema de paginación.
+- @returns Eventos más recientes y total, incluso si sus turnos ya se reprogramaron.
+
+### appointmentCancellationEvents
+
+```ts
+export function appointmentCancellationEvents(id: string);
+```
+
+- @param id Turno consultado por administración.
+- @returns Todas sus cancelaciones sin depender del estado actual.
+
+## src/modules/appointments/cancelacionHistorial.servicio.ts
+
+Presenta la auditoría con tiempos UTC y segundos numéricos.
+
+[Abrir fuente](../src/modules/appointments/cancelacionHistorial.servicio.ts)
+
+| Exportación              | Responsabilidad                                             |
+| ------------------------ | ----------------------------------------------------------- |
+| presentCancellationEvent | Presenta la auditoría con tiempos UTC y segundos numéricos. |
+| cancellationHistory      | Mantiene la autorización aun si se invoca fuera de la ruta. |
+
+### presentCancellationEvent
+
+```ts
+export function presentCancellationEvent(event: CancellationEvent);
+```
+
+- @param event Evento persistido sin inferir su motivo real.
+- @returns Fechas públicas e intervalo guardado.
+
+### cancellationHistory
+
+```ts
+export async function cancellationHistory(actor: Actor, page: number, limit: number);
+```
+
+- @param actor Cuenta autenticada con rol vigente.
+- @param page Página validada.
+- @param limit Tamaño validado.
+- @returns Historial permanente paginado, reservado a administración.
+
+## src/modules/appointments/cancelacionTiempo.ts
+
+Clasifica el intervalo exacto desde el alta; nunca afirma el motivo real del cliente.
+
+[Abrir fuente](../src/modules/appointments/cancelacionTiempo.ts)
+
+| Exportación                | Responsabilidad                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| cancellationClassification | Clasifica el intervalo exacto desde el alta; nunca afirma el motivo real del cliente. |
+
+### cancellationClassification
+
+```ts
+export function cancellationClassification(elapsedMilliseconds: number);
+```
+
+- @param elapsedMilliseconds Tiempo calculado con el reloj del servidor.
+- @returns Categoría orientativa según los límites acordados de 10 minutos y 48 horas.
+
 ## src/modules/appointments/clienteEmpleado.rutas.ts
 
 Monta limpieza visual privada y cierre cobrado con permisos distintos.
@@ -714,9 +819,10 @@ Genera opciones de inicio respetando duración completa, capacidad y vehículo.
 
 [Abrir fuente](../src/modules/appointments/disponibilidad.servicio.ts)
 
-| Exportación  | Responsabilidad                                                               |
-| ------------ | ----------------------------------------------------------------------------- |
-| availability | Genera opciones de inicio respetando duración completa, capacidad y vehículo. |
+| Exportación     | Responsabilidad                                                                |
+| --------------- | ------------------------------------------------------------------------------ |
+| availability    | Genera opciones de inicio respetando duración completa, capacidad y vehículo.  |
+| availableStarts | Recorre la grilla sin confundir el paso de inicios con la duración del lavado. |
 
 ### availability
 
@@ -728,6 +834,25 @@ export async function availability(current: Actor, input: z.infer<typeof availab
 - @param input - Entrada validada por el esquema del caso de uso.
 - @returns `Promise<{ items: import("./turnos.tipos.js").QuoteItem[]; totalCents: number; durationMinutes: number; slots: string[]; currencyCode: string; }>`.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
+
+### availableStarts
+
+```ts
+export function availableStarts(
+  window: ReturnType<typeof businessWindow>,
+  durationMinutes: number,
+  settings: NonNullable<Awaited<ReturnType<typeof readSettings>>>,
+  intervals: ReturnType<typeof bookingIntervals>,
+  vehicleId: string | null,
+);
+```
+
+- @param window Apertura y cierre UTC del día, o null si está cerrado.
+- @param durationMinutes Duración histórica o cotizada del lavado.
+- @param settings Capacidad y paso de agenda vigentes.
+- @param intervals Turnos que ocupan capacidad.
+- @param vehicleId Vehículo que no puede reservarse simultáneamente.
+- @returns Inicios ISO disponibles, sin reservarlos todavía.
 
 ## src/modules/appointments/equipoCapacidad.ts
 
@@ -1283,6 +1408,102 @@ export function insertNote(id: string, authorId: string, body: string, executor?
 - @param executor Conexión que une la nota y su aviso en una transacción.
 - @returns `Promise<import("mysql2").ResultSetHeader>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+
+## src/modules/appointments/reprogramacion.esquema.ts
+
+Fechas y versión son los únicos datos editables; no acepta un ID nuevo ni autor.
+
+[Abrir fuente](../src/modules/appointments/reprogramacion.esquema.ts)
+
+| Exportación          | Responsabilidad                                                                  |
+| -------------------- | -------------------------------------------------------------------------------- |
+| rescheduleSchema     | Fechas y versión son los únicos datos editables; no acepta un ID nuevo ni autor. |
+| rescheduleDateSchema | Día local válido; businessWindow también comprueba fechas inexistentes.          |
+
+## src/modules/appointments/reprogramacion.repositorio.ts
+
+Cambia fecha sobre el mismo ID y conserva el evento anterior en otra tabla.
+
+[Abrir fuente](../src/modules/appointments/reprogramacion.repositorio.ts)
+
+| Exportación    | Responsabilidad                                                             |
+| -------------- | --------------------------------------------------------------------------- |
+| saveReschedule | Cambia fecha sobre el mismo ID y conserva el evento anterior en otra tabla. |
+
+### saveReschedule
+
+```ts
+export async function saveReschedule(
+  appointment: Appointment,
+  startsAt: string,
+  endsAt: string,
+  actorId: string,
+  executor: Executor,
+);
+```
+
+- @param appointment Turno cancelado y bloqueado con sus fechas originales.
+- @param startsAt Nuevo inicio SQL validado.
+- @param endsAt Nuevo fin SQL con la duración histórica.
+- @param actorId Autor autenticado del cambio.
+- @param executor Transacción que serializa la agenda.
+- @returns Promesa vacía; no crea turnos ni modifica servicios, precios o pagos.
+
+## src/modules/appointments/reprogramacion.rutas.ts
+
+Monta auditoría y reprogramación antes del detalle genérico /:id.
+
+[Abrir fuente](../src/modules/appointments/reprogramacion.rutas.ts)
+
+| Exportación           | Responsabilidad                                                   |
+| --------------------- | ----------------------------------------------------------------- |
+| mountRescheduleRoutes | Monta auditoría y reprogramación antes del detalle genérico /:id. |
+
+### mountRescheduleRoutes
+
+```ts
+export function mountRescheduleRoutes(router: Router);
+```
+
+- @param router Router que ya exige autenticación.
+- @returns Registra rutas con permisos específicos y validación de entradas.
+
+## src/modules/appointments/reprogramacion.servicio.ts
+
+Busca disponibilidad con la duración contratada, aunque el catálogo haya cambiado.
+
+[Abrir fuente](../src/modules/appointments/reprogramacion.servicio.ts)
+
+| Exportación           | Responsabilidad                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| rescheduleSlots       | Busca disponibilidad con la duración contratada, aunque el catálogo haya cambiado. |
+| rescheduleAppointment | Actualiza y confirma el mismo turno atómicamente bajo el bloqueo común.            |
+
+### rescheduleSlots
+
+```ts
+export async function rescheduleSlots(actor: Actor, id: string, date: string);
+```
+
+- @param actor Empleado o administrador autenticado.
+- @param id Turno cancelado que se quiere recuperar.
+- @param date Día ISO local de atención.
+- @returns Horarios libres, duración y moneda para elegir sin crear otra reserva.
+
+### rescheduleAppointment
+
+```ts
+export async function rescheduleAppointment(
+  actor: Actor,
+  id: string,
+  input: z.infer<typeof rescheduleSchema>,
+);
+```
+
+- @param actor Empleado o administrador; el servidor determina autor y permisos.
+- @param id ID del turno conservado.
+- @param input Inicio con zona y versión que vio el formulario.
+- @returns Mismo ID confirmado, con nueva fecha y señal de turno cambiado.
 
 ## src/modules/appointments/reserva.servicio.ts
 
@@ -3232,8 +3453,8 @@ Comprueba disponibilidad y esquema requerido sin escribir ni consultar datos per
 export async function checkDatabase(): Promise<void>;
 ```
 
-- @returns Promesa resuelta solo si la migración 021 y sus columnas están disponibles.
-- @throws Error Si falta configuración, conectividad o el esquema requerido por los mensajes y estrellas.
+- @returns Promesa resuelta solo si los esquemas de mensajes y reprogramación están disponibles.
+- @throws Error Si falta configuración, conectividad o alguna migración requerida.
 
 ## src/modules/health/salud.rutas.ts
 
@@ -5748,6 +5969,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/mantenimiento.test.ts)
 
+## tests/migracion-reprogramacion.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/migracion-reprogramacion.integration.ts)
+
 ## tests/oauth.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
@@ -5795,6 +6022,18 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/reglas-administracion.test.ts)
+
+## tests/reprogramacion.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/reprogramacion.integration.ts)
+
+## tests/reprogramacion.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/reprogramacion.test.ts)
 
 ## tests/reserva.integration.ts
 

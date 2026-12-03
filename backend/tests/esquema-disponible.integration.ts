@@ -13,30 +13,33 @@ after(async () => {
   await database?.end();
 });
 
-test(
-  'readiness exige la migración 021 y conserva liveness cuando falta el esquema',
-  { skip: !localQa },
-  async () => {
-    const app = createApp({ origins: [], checkDatabase });
-    const name = '021_ratings_and_team_notices.sql';
-    const [records] = await database!.query<RowDataPacket[]>(
-      'SELECT checksum,applied_at appliedAt FROM migraciones_esquema WHERE name=?',
-      [name],
-    );
-    assert.equal(records.length, 1);
-    await request(app).get('/ready').expect(200);
-    // Solo QA local: se retira temporalmente el marcador y se restaura con su fecha original.
-    await database!.query('DELETE FROM migraciones_esquema WHERE name=?', [name]);
-    try {
-      const down = await request(app).get('/ready').expect(503);
-      assert.deepEqual(down.body, { status: 'not_ready', database: 'down' });
-      await request(app).get('/health').expect(200);
-    } finally {
-      await database!.query(
-        'INSERT INTO migraciones_esquema(name,checksum,applied_at) VALUES(?,?,?)',
-        [name, records[0]!.checksum, records[0]!.appliedAt],
+for (const name of [
+  '021_ratings_and_team_notices.sql',
+  '022_rescheduling_and_cancellation_history.sql',
+])
+  test(
+    `readiness exige ${name} y conserva liveness cuando falta el esquema`,
+    { skip: !localQa },
+    async () => {
+      const app = createApp({ origins: [], checkDatabase });
+      const [records] = await database!.query<RowDataPacket[]>(
+        'SELECT checksum,applied_at appliedAt FROM migraciones_esquema WHERE name=?',
+        [name],
       );
-    }
-    await request(app).get('/ready').expect(200);
-  },
-);
+      assert.equal(records.length, 1);
+      await request(app).get('/ready').expect(200);
+      // Solo QA local: se retira temporalmente el marcador y se restaura con su fecha original.
+      await database!.query('DELETE FROM migraciones_esquema WHERE name=?', [name]);
+      try {
+        const down = await request(app).get('/ready').expect(503);
+        assert.deepEqual(down.body, { status: 'not_ready', database: 'down' });
+        await request(app).get('/health').expect(200);
+      } finally {
+        await database!.query(
+          'INSERT INTO migraciones_esquema(name,checksum,applied_at) VALUES(?,?,?)',
+          [name, records[0]!.checksum, records[0]!.appliedAt],
+        );
+      }
+      await request(app).get('/ready').expect(200);
+    },
+  );

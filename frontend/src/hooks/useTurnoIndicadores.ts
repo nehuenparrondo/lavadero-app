@@ -8,6 +8,7 @@ export function useAppointmentFlags(appointment: Appointment | null) {
   const [employeeId, setEmployeeId] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
   const [noteRevision, setNoteRevision] = useState(0);
   useEffect(() => {
     if (appointment) {
@@ -20,6 +21,8 @@ export function useAppointmentFlags(appointment: Appointment | null) {
     cancelOpen,
     setCancelOpen,
     paymentOpen,
+    rescheduleOpen,
+    setRescheduleOpen,
     setPaymentOpen,
     noteRevision,
     setNoteRevision,

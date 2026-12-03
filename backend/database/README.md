@@ -12,6 +12,6 @@ Migraciones SQL inmutables, semillas idempotentes y esquema agregado de referenc
 | `cargarDatosIniciales.ts`, `seeds`                  | Catálogos/configuración ausentes y administrador inicial, sin sobrescribir ediciones existentes.  |
 | `enTransaccion.ts`                                  | Commit/rollback para DML; no promete rollback general de DDL.                                     |
 | `retirarAnterioresVistas.ts`                        | Retira únicamente alias de compatibilidad después de completar el cambio de nombres.              |
-| `esquema.sql`                                       | Referencia agregada hasta la migración 018; alternativa de instalación sin registro de versiones. |
+| `esquema.sql`                                       | Referencia agregada hasta la migración 022; alternativa de instalación sin registro de versiones. |
 
 Consultar [parámetros y firmas](../docs/source-map.md), [modelo](../docs/database.md) y [configuración](../../docs/configuration.md). No mezclar la ejecución de `esquema.sql` con el migrador sobre una misma instalación. Una migración aplicada es inmutable: para cambiar el esquema crear otra y probarla en QA, nunca reemplazar su checksum para ocultar diferencias.

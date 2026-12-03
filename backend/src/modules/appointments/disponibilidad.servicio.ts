@@ -45,8 +45,15 @@ export async function availability(current: Actor, input: z.infer<typeof availab
   };
 }
 
-/** Recorre la grilla sin confundir el paso de inicios con la duración del lavado. */
-function availableStarts(
+/** Recorre la grilla sin confundir el paso de inicios con la duración del lavado.
+ * @param window Apertura y cierre UTC del día, o null si está cerrado.
+ * @param durationMinutes Duración histórica o cotizada del lavado.
+ * @param settings Capacidad y paso de agenda vigentes.
+ * @param intervals Turnos que ocupan capacidad.
+ * @param vehicleId Vehículo que no puede reservarse simultáneamente.
+ * @returns Inicios ISO disponibles, sin reservarlos todavía.
+ */
+export function availableStarts(
   window: ReturnType<typeof businessWindow>,
   durationMinutes: number,
   settings: NonNullable<Awaited<ReturnType<typeof readSettings>>>,

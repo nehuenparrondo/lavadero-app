@@ -6,14 +6,15 @@ Tablero, usuarios, reportes y configuración. Solo se montan dentro del grupo ad
 
 ## Archivos y responsabilidades
 
-| Archivo                                                    | Responsabilidad                                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [PantallaAsistencia.tsx](PantallaAsistencia.tsx)           | Ficha la llegada observada hoy y consulta el registro de días anteriores.             |
-| [PantallaConfiguracion.tsx](PantallaConfiguracion.tsx)     | Horarios, capacidad, ventana de cancelación y categorías del negocio.                 |
-| [PantallaInformes.tsx](PantallaInformes.tsx)               | Reportes administrativos por día, semana o mes.                                       |
-| [PantallaIngresoSinTurno.tsx](PantallaIngresoSinTurno.tsx) | Registro rápido para autos presentes, sin alta previa en cuentas ni garaje.           |
-| [PantallaResumen.tsx](PantallaResumen.tsx)                 | Compone métricas y bandejas; consultas y cálculos contables permanecen fuera del JSX. |
-| [PantallaUsuarios.tsx](PantallaUsuarios.tsx)               | ABML de clientes y empleados; los roles se eligen únicamente al crear.                |
+| Archivo                                                                  | Responsabilidad                                                                       |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| [PantallaAsistencia.tsx](PantallaAsistencia.tsx)                         | Ficha la llegada observada hoy y consulta el registro de días anteriores.             |
+| [PantallaCancelacionesHistorial.tsx](PantallaCancelacionesHistorial.tsx) | Registro administrativo permanente con paginación; reprogramar no retira sus eventos. |
+| [PantallaConfiguracion.tsx](PantallaConfiguracion.tsx)                   | Horarios, capacidad, ventana de cancelación y categorías del negocio.                 |
+| [PantallaInformes.tsx](PantallaInformes.tsx)                             | Reportes administrativos por día, semana o mes.                                       |
+| [PantallaIngresoSinTurno.tsx](PantallaIngresoSinTurno.tsx)               | Registro rápido para autos presentes, sin alta previa en cuentas ni garaje.           |
+| [PantallaResumen.tsx](PantallaResumen.tsx)                               | Compone métricas y bandejas; consultas y cálculos contables permanecen fuera del JSX. |
+| [PantallaUsuarios.tsx](PantallaUsuarios.tsx)                             | ABML de clientes y empleados; los roles se eligen únicamente al crear.                |
 
 ## Mantenimiento
 

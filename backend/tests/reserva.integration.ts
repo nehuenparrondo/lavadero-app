@@ -217,7 +217,9 @@ test('catálogo actualizado conserva precio histórico y todos los empleados ven
     200,
   );
   assert.equal(detail.body.data.totalCents, quote.totalCents);
-  const list = await api('get', '/appointments', staff.accessToken).expect(200);
+  const list = await api('get', '/appointments', staff.accessToken)
+    .query({ plate: car.plate, date: future(40) })
+    .expect(200);
   assert.ok(list.body.data.items.some((item: { id: string }) => item.id === created.id));
   await api('get', `/appointments/${created.id}/receipt`, customer.accessToken).expect(409);
   await login(customer.user.email);

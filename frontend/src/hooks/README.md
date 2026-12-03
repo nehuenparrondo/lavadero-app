@@ -65,6 +65,7 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useRecursoEditor.ts](useRecursoEditor.ts)                           | Compone selección, confirmaciones y persistencia para editores sin duplicar el ABML.                    |
 | [useRecursosReserva.ts](useRecursosReserva.ts)                       | Cotiza por categoría y recarga las opciones vigentes cuando se vuelve al formulario.                    |
 | [useRecursosTurno.ts](useRecursosTurno.ts)                           | Consultas del detalle; los recursos administrativos no se solicitan para otros roles.                   |
+| [useReprogramarTurno.ts](useReprogramarTurno.ts)                     | Coordina una selección de horario libre y confirma el mismo registro.                                   |
 | [useReserva.ts](useReserva.ts)                                       | Compone selección, consulta y confirmación sin lógica de negocio dentro de la pantalla.                 |
 | [useRestablecerToken.ts](useRestablecerToken.ts)                     | Variante nativa: un enlace web puede abrir la pantalla de recuperación.                                 |
 | [useRestablecerToken.web.ts](useRestablecerToken.web.ts)             | Retira el fragmento del historial después de capturarlo en memoria.                                     |

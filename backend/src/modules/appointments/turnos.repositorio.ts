@@ -6,6 +6,7 @@ const agendaFrom = ` FROM turnos a JOIN estados_turno s ON s.id=a.status_id
  LEFT JOIN vehiculos v ON v.id=a.vehicle_id LEFT JOIN ingresos_sin_turno w ON w.appointment_id=a.id`;
 const select = `SELECT CAST(a.id AS CHAR) id,CAST(a.client_id AS CHAR) clientId,CAST(a.employee_id AS CHAR) employeeId,
  CAST(a.vehicle_id AS CHAR) vehicleId,s.code status,a.starts_at startsAt,a.ends_at endsAt,a.currency_code currencyCode,a.version,
+ a.created_at createdAt,(SELECT MAX(changed_at) FROM reprogramaciones_turno WHERE appointment_id=a.id) rescheduledAt,
  COALESCE(v.plate,w.plate) plate,COALESCE(v.brand,w.brand) brand,COALESCE(v.model,w.model) model,
  COALESCE(v.color,w.color) color,(w.appointment_id IS NOT NULL) isWalkIn,
  t.name vehicleType,CAST(t.id AS CHAR) vehicleTypeId,d.description vehicleDescription,

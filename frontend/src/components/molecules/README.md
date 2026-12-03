@@ -21,6 +21,7 @@ Composiciones reutilizables: tarjetas, campos, indicadores y distribución adapt
 | [CalendarioNavegacion.tsx](CalendarioNavegacion.tsx)                   | Cambia el mes visible sin modificar la fecha del formulario.                                      |
 | [CampoEntrada.tsx](CampoEntrada.tsx)                                   | Ajusta teclado, límite y normalización según el campo.                                            |
 | [CancelacionAvisoMensaje.tsx](CancelacionAvisoMensaje.tsx)             | Explica qué reserva cambió y conserva el motivo completo, sin abreviarlo.                         |
+| [CancelacionRegistro.tsx](CancelacionRegistro.tsx)                     | Muestra hechos y clasificación por separado para evitar atribuir un motivo no declarado.          |
 | [CancelarTurnoTarjeta.tsx](CancelarTurnoTarjeta.tsx)                   | Acceso al diálogo con motivo del turno propio; la API verifica plazo y estado.                    |
 | [CargaEstado.tsx](CargaEstado.tsx)                                     | Estado visible mientras se verifica sesión o se carga una lista.                                  |
 | [ColorEntrada.tsx](ColorEntrada.tsx)                                   | Campo compacto compartido por garaje, reserva confirmada e ingreso presencial.                    |
@@ -63,6 +64,7 @@ Composiciones reutilizables: tarjetas, campos, indicadores y distribución adapt
 | [Tarjeta.tsx](Tarjeta.tsx)                                             | Superficie neutra para agrupar información; el estilo permite componer grids sin duplicarla.      |
 | [TiempoRueda.tsx](TiempoRueda.tsx)                                     | Rueda de cinco filas con una hora central, operable por tacto, mouse y teclado.                   |
 | [TiempoRuedaAcciones.tsx](TiempoRuedaAcciones.tsx)                     | Alternativa al gesto para lectores de pantalla y navegación con teclado.                          |
+| [TurnoCambioAviso.tsx](TurnoCambioAviso.tsx)                           | Mantiene la señal de reprogramación visible al volver a iniciar sesión.                           |
 | [TurnoCancelacion.tsx](TurnoCancelacion.tsx)                           | Conserva el motivo visible en el detalle, incluso después de leer el aviso de Inicio.             |
 | [TurnoGrillaFila.tsx](TurnoGrillaFila.tsx)                             | La fila completa abre el detalle del turno, sin botones pequeños por celda.                       |
 | [TurnoObservacion.tsx](TurnoObservacion.tsx)                           | Observación guardada con autor y fecha, diferenciada del campo para escribir otra.                |

@@ -10,6 +10,7 @@ import { mountWorkRoutes } from './trabajo.rutas.js';
 import { mountCancellationRoutes } from './cancelacion.rutas.js';
 import { mountWalkInRoutes } from './ingresoSinTurno.rutas.js';
 import { mountClientEmployeeRoutes } from './clienteEmpleado.rutas.js';
+import { mountRescheduleRoutes } from './reprogramacion.rutas.js';
 /** Turnos con controles adicionales de propiedad/asignación dentro de cada servicio.
  * @returns `import("express-serve-static-core").Router`.
  */
@@ -21,6 +22,7 @@ export function createAppointmentsRoutes() {
   mountTeamNoticeRoutes(r);
   mountWalkInRoutes(r);
   mountClientEmployeeRoutes(r);
+  mountRescheduleRoutes(r);
   r.get('/:id', endpoint(c.get));
   mountAppointmentChanges(r);
   mountWorkRoutes(r);

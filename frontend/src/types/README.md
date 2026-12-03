@@ -17,6 +17,7 @@ DTOs del contrato y vocabulario visual. Son propios del frontend y no importan c
 | [navegacion.ts](navegacion.ts)                 | Destino visible de un rol; las guardas raíz y la API siguen controlando el acceso.          |
 | [operaciones.ts](operaciones.ts)               | Parte del responsable; los datos de revisión interna solo llegan al equipo.                 |
 | [salud.ts](salud.ts)                           | Contrato propio del frontend, documentado en OpenAPI v0.1.0 del backend.                    |
+| [turno.ts](turno.ts)                           | Proyección de una reserva según el rol. Importes pueden faltar para empleados sin cobros.   |
 
 ## Mantenimiento
 

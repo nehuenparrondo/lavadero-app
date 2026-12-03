@@ -15,6 +15,7 @@ import { Screen } from '../../components/organisms/Pantalla';
 import { useAppointmentDetail } from '../../hooks/useDetalleTurno';
 import { appointmentDate } from '../../utils/formato';
 import { AppointmentCancellation } from '../../components/molecules/TurnoCancelacion';
+import { AppointmentCancellationHistory } from '../../components/organisms/TurnoCancelacionesHistorial';
 /** Detalle de reserva con controles del rol, notas y comprobante histórico.
  * @returns Vista de AppointmentDetailScreen con el contrato de propiedades declarado.
  */
@@ -51,6 +52,7 @@ function AppointmentContent({ m }: { m: ReturnType<typeof useAppointmentDetail> 
       <SectionHeader title={appointmentTitle(a)} subtitle={appointmentDate(a.startsAt)} />
       <AppointmentInformation m={m} />
       <AppointmentCancellation appointment={a} />
+      <AppointmentCancellationHistory appointment={a} />
       {a.vehiclePending && <PendingVehicle m={m} />}
       {!a.vehiclePending && m.user?.role !== 'client' && <AppointmentVehicleDetail m={m} />}
       <AppointmentWashReport m={m} />
@@ -68,6 +70,8 @@ function AppointmentContent({ m }: { m: ReturnType<typeof useAppointmentDetail> 
 function appointmentTitle(
   a: NonNullable<ReturnType<typeof useAppointmentDetail>['detail']['data']>,
 ) {
+  if (a.vehiclePending)
+    if (a.rescheduledAt && a.status === 'confirmed') return 'Turno cambiado';
   if (a.vehiclePending)
     return a.status === 'confirmed' ? 'Turno confirmado' : 'Detalle del turno';
   return `${a.plate} · ${a.brand} ${a.model}`;

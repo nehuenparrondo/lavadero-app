@@ -629,6 +629,30 @@ Uso:
 <CancellationNoticeMessage notice={notice} />
 ```
 
+### CancellationRecord
+
+Muestra hechos y clasificación por separado para evitar atribuir un motivo no declarado.
+
+[Fuente](../src/components/molecules/CancelacionRegistro.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  event: CancellationEvent;
+}
+```
+
+| Prop  | Obligatoria | Tipo                |
+| ----- | ----------- | ------------------- |
+| event | Sí          | `CancellationEvent` |
+
+Uso:
+
+```tsx
+<CancellationRecord event={event} />
+```
+
 ### CancelAppointmentCard
 
 Acceso al diálogo con motivo del turno propio; la API verifica plazo y estado.
@@ -943,17 +967,17 @@ Tipo del parámetro:
 
 ```ts
 {
-  quote: Availability;
+  quote: Pick<Availability, 'slots' | 'unavailableReason'>;
   value: string;
   onChange: (value: string) => void;
 }
 ```
 
-| Prop     | Obligatoria | Tipo                      |
-| -------- | ----------- | ------------------------- |
-| quote    | Sí          | `Availability`            |
-| value    | Sí          | `string`                  |
-| onChange | Sí          | `(value: string) => void` |
+| Prop     | Obligatoria | Tipo                                                 |
+| -------- | ----------- | ---------------------------------------------------- |
+| quote    | Sí          | `Pick<Availability, 'slots' \| 'unavailableReason'>` |
+| value    | Sí          | `string`                                             |
+| onChange | Sí          | `(value: string) => void`                            |
 
 Uso:
 
@@ -1680,6 +1704,30 @@ Uso:
 
 ```tsx
 <TimeWheelActions w={w} />
+```
+
+### AppointmentChangeNotice
+
+Mantiene la señal de reprogramación visible al volver a iniciar sesión.
+
+[Fuente](../src/components/molecules/TurnoCambioAviso.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+
+Uso:
+
+```tsx
+<AppointmentChangeNotice appointment={appointment} />
 ```
 
 ### AppointmentCancellation
@@ -3704,6 +3752,30 @@ Uso:
 <AppointmentCancellationDialog m={manager} />
 ```
 
+### AppointmentCancellationHistory
+
+El servidor incluye este historial solamente al administrador.
+
+[Fuente](../src/components/organisms/TurnoCancelacionesHistorial.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  appointment: Appointment;
+}
+```
+
+| Prop        | Obligatoria | Tipo          |
+| ----------- | ----------- | ------------- |
+| appointment | Sí          | `Appointment` |
+
+Uso:
+
+```tsx
+<AppointmentCancellationHistory appointment={appointment} />
+```
+
 ### AppointmentClientFilter
 
 Selector administrativo de titular; no se ofrece a otros roles.
@@ -4112,6 +4184,30 @@ Uso:
 
 ```tsx
 <AppointmentPagination manager={manager} />
+```
+
+### AppointmentRescheduleDialog
+
+Monta el formulario solo al abrirlo para descartar elecciones de operaciones previas.
+
+[Fuente](../src/components/organisms/TurnoReprogramacionDialogo.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentDetail>;
+}
+```
+
+| Prop | Obligatoria | Tipo                                      |
+| ---- | ----------- | ----------------------------------------- |
+| m    | Sí          | `ReturnType<typeof useAppointmentDetail>` |
+
+Uso:
+
+```tsx
+<AppointmentRescheduleDialog m={manager} />
 ```
 
 ### AppointmentResults

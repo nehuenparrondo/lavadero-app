@@ -7,7 +7,9 @@ import { findAppointment } from './turnos.repositorio.js';
 import { cancelSchema } from './turnos.esquema.js';
 import { recordCancellation } from './turnos.escritura.repositorio.js';
 import { markCancellationRead, readCancellationNotices } from './cancelacion.repositorio.js';
-import { isoTime } from './horarios.js';
+import { isoTime, sqlTime, utcMillis } from './horarios.js';
+import { insertCancellationEvent } from './cancelacionHistorial.repositorio.js';
+import { cancellationClassification } from './cancelacionTiempo.js';
 
 /** Guarda el motivo validado dentro de la misma transacción del cambio de estado.
  * @param id Turno bloqueado por la operación de cancelación.
@@ -23,6 +25,23 @@ export async function saveCancellation(
   executor: Executor,
 ) {
   const validated = cancelSchema.parse({ reason }).reason;
+  const appointment = (await findAppointment(id, executor))!;
+  const now = Date.now();
+  const elapsed = Math.max(0, now - utcMillis(appointment.createdAt));
+  await insertCancellationEvent(
+    {
+      appointmentId: id,
+      actorId: actor.id,
+      actorRole: actor.role,
+      reason: validated,
+      bookedAt: appointment.createdAt,
+      cancelledAt: sqlTime(now),
+      startsAt: appointment.startsAt,
+      elapsedSeconds: Math.floor(elapsed / 1000),
+      classification: actor.role === 'client' ? cancellationClassification(elapsed) : 'team',
+    },
+    executor,
+  );
   const result = await recordCancellation(id, actor.id, validated, executor);
   if (actor.role === 'client')
     await insertTeamNotice(id, actor.id, 'cancellation', validated, executor);

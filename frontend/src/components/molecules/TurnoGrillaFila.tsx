@@ -6,6 +6,7 @@ import { appointmentGridCells } from '../../utils/agendaGrilla';
 import { agendaColumns, agendaStyles as s, gridRowColors } from '../../theme/agenda.estilos';
 import { Text } from '../atoms/Texto';
 import { StatusBadge } from './EstadoEtiqueta';
+import { AppointmentChangeNotice } from './TurnoCambioAviso';
 
 /** La fila completa abre el detalle del turno, sin botones pequeños por celda.
  * @param props Turno autorizado y alternancia visual de la fila.
@@ -33,6 +34,7 @@ export function AppointmentGridRow({
       ))}
       <View style={s.status}>
         <StatusBadge status={a.status} />
+        <AppointmentChangeNotice appointment={a} />
       </View>
     </Pressable>
   );

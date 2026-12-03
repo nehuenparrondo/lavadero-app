@@ -21,20 +21,17 @@ export function assertAppointmentAccess(
  * @returns Datos operativos; el empleado recibe importes solo con canRecordPayments.
  */
 export function presentAppointment(v: Appointment, actor: Actor) {
-  const common = operationalAppointment(v);
+  const common = {
+    ...operationalAppointment(v),
+    canReschedule: actor.role !== 'client' && v.status === 'cancelled',
+  };
   return actor.role === 'employee'
     ? {
         ...common,
         canWork:
           Boolean(v.vehicleId || v.isWalkIn) &&
           (v.employeeId === actor.id || (v.employeeId === null && v.status !== 'in_progress')),
-        ...(actor.canRecordPayments
-          ? {
-              totalCents: Number(v.totalCents),
-              paidCents: Number(v.paidCents),
-              currencyCode: v.currencyCode,
-            }
-          : {}),
+        ...(actor.canRecordPayments ? appointmentAmounts(v) : {}),
       }
     : {
         ...common,
@@ -68,6 +65,7 @@ function operationalAppointment(v: Appointment) {
     status: v.status,
     startsAt: isoTime(v.startsAt),
     endsAt: isoTime(v.endsAt),
+    rescheduledAt: v.rescheduledAt ? isoTime(v.rescheduledAt) : null,
     plate: v.plate,
     brand: v.brand,
     model: v.model,
@@ -83,5 +81,14 @@ function operationalAppointment(v: Appointment) {
     clientPhone: v.clientPhone,
 
     version: v.version,
+  };
+}
+
+/** Importes históricos compartidos por las proyecciones autorizadas. */
+function appointmentAmounts(v: Appointment) {
+  return {
+    totalCents: Number(v.totalCents),
+    paidCents: Number(v.paidCents),
+    currencyCode: v.currencyCode,
   };
 }

@@ -24,6 +24,7 @@ const routes: Record<Role, string[]> = {
     '/users',
     '/attendance',
     '/customer-messages',
+    '/cancellation-history',
     '/reports',
     '/settings',
   ],

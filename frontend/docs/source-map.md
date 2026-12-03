@@ -739,6 +739,24 @@ Composición interna; los tipos y el flujo se consultan en la fuente.
 | ----------- | ---------------------------------------------------------------- |
 | default     | Contrato de tipos o reexportación; consultar la fuente enlazada. |
 
+## src/app/(admin)/cancellation-history.tsx
+
+Registro dentro del stack protegido de administración.
+
+[Abrir fuente](<../src/app/(admin)/cancellation-history.tsx>)
+
+| Exportación              | Responsabilidad                                        |
+| ------------------------ | ------------------------------------------------------ |
+| AdminCancellationHistory | Registro dentro del stack protegido de administración. |
+
+### AdminCancellationHistory
+
+```ts
+export default function AdminCancellationHistory();
+```
+
+- @returns Vista permanente de cancelaciones y tiempos.
+
 ## src/app/(admin)/customer-messages.tsx
 
 Bandeja de atención dentro del stack protegido de Administración.
@@ -1751,6 +1769,25 @@ export function CancellationNoticeMessage({ notice }: { notice: CancellationNoti
 - @param props Aviso recibido desde la consulta propia del cliente.
 - @returns Mensaje semántico con fecha, vehículo y alternativa para volver a reservar.
 
+## src/components/molecules/CancelacionRegistro.tsx
+
+Muestra hechos y clasificación por separado para evitar atribuir un motivo no declarado.
+
+[Abrir fuente](../src/components/molecules/CancelacionRegistro.tsx)
+
+| Exportación        | Responsabilidad                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| CancellationRecord | Muestra hechos y clasificación por separado para evitar atribuir un motivo no declarado. |
+
+### CancellationRecord
+
+```ts
+export function CancellationRecord({ event: e }: { event: CancellationEvent });
+```
+
+- @param props Evento persistido, exclusivo de la respuesta administrativa.
+- @returns Reserva, cancelación, intervalo y motivo legibles incluso después de reprogramar.
+
 ## src/components/molecules/CancelarTurnoTarjeta.tsx
 
 Acceso al diálogo con motivo del turno propio; la API verifica plazo y estado.
@@ -2055,7 +2092,7 @@ export function AvailableSlots({
   value,
   onChange,
 }: {
-  quote: Availability;
+  quote: Pick<Availability, 'slots' | 'unavailableReason'>;
   value: string;
   onChange: (value: string) => void;
 });
@@ -2752,6 +2789,25 @@ export function TimeWheelActions({ w }: { w: ReturnType<typeof useTimeWheel> });
 
 - @param props Control de la rueda y límites vigentes.
 - @returns Dos acciones sin horas manuales ni saltos fuera de la lista.
+
+## src/components/molecules/TurnoCambioAviso.tsx
+
+Mantiene la señal de reprogramación visible al volver a iniciar sesión.
+
+[Abrir fuente](../src/components/molecules/TurnoCambioAviso.tsx)
+
+| Exportación             | Responsabilidad                                                         |
+| ----------------------- | ----------------------------------------------------------------------- |
+| AppointmentChangeNotice | Mantiene la señal de reprogramación visible al volver a iniciar sesión. |
+
+### AppointmentChangeNotice
+
+```ts
+export function AppointmentChangeNotice({ appointment: a }: { appointment: Appointment });
+```
+
+- @param props Turno actual; estado y fecha proceden de la base de datos.
+- @returns Leyenda exacta de cambio para turnos recuperados que siguen activos.
 
 ## src/components/molecules/TurnoCancelacion.tsx
 
@@ -4580,6 +4636,29 @@ export function AppointmentCancellationDialog({
 - @param props - Propiedades tipadas: m.
 - @returns Vista de AppointmentCancellationDialog con el contrato de propiedades declarado.
 
+## src/components/organisms/TurnoCancelacionesHistorial.tsx
+
+El servidor incluye este historial solamente al administrador.
+
+[Abrir fuente](../src/components/organisms/TurnoCancelacionesHistorial.tsx)
+
+| Exportación                    | Responsabilidad                                                |
+| ------------------------------ | -------------------------------------------------------------- |
+| AppointmentCancellationHistory | El servidor incluye este historial solamente al administrador. |
+
+### AppointmentCancellationHistory
+
+```ts
+export function AppointmentCancellationHistory({
+  appointment: a,
+}: {
+  appointment: Appointment;
+});
+```
+
+- @param props Turno cuyo historial no se borra al cambiar de fecha.
+- @returns Eventos completos en el detalle administrativo, o nada cuando no existen.
+
 ## src/components/organisms/TurnoClienteFiltro.tsx
 
 Selector administrativo de titular; no se ofrece a otros roles.
@@ -4932,6 +5011,29 @@ export function AppointmentPagination({
 
 - @param props Administrador de consulta y página actual.
 - @returns Controles cuando existe respuesta; omite contenido mientras no hay datos.
+
+## src/components/organisms/TurnoReprogramacionDialogo.tsx
+
+Monta el formulario solo al abrirlo para descartar elecciones de operaciones previas.
+
+[Abrir fuente](../src/components/organisms/TurnoReprogramacionDialogo.tsx)
+
+| Exportación                 | Responsabilidad                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| AppointmentRescheduleDialog | Monta el formulario solo al abrirlo para descartar elecciones de operaciones previas. |
+
+### AppointmentRescheduleDialog
+
+```ts
+export function AppointmentRescheduleDialog({
+  m,
+}: {
+  m: ReturnType<typeof useAppointmentDetail>;
+});
+```
+
+- @param props Detalle y bandera local de apertura.
+- @returns Modal de reprogramación para equipo y turnos cancelados.
 
 ## src/components/organisms/TurnoResultados.tsx
 
@@ -6688,6 +6790,25 @@ export function useAppointmentResources(id: string, user: User | null, receiptOp
 - @param receiptOpen - Indica si debe consultarse y mostrarse el comprobante.
 - @returns Consultas separadas de turno, pagos, comprobante, ajustes y empleados, más su recarga coordinada.
 
+## src/hooks/useReprogramarTurno.ts
+
+Coordina una selección de horario libre y confirma el mismo registro.
+
+[Abrir fuente](../src/hooks/useReprogramarTurno.ts)
+
+| Exportación              | Responsabilidad                                                       |
+| ------------------------ | --------------------------------------------------------------------- |
+| useRescheduleAppointment | Coordina una selección de horario libre y confirma el mismo registro. |
+
+### useRescheduleAppointment
+
+```ts
+export function useRescheduleAppointment(m: ReturnType<typeof useAppointmentDetail>);
+```
+
+- @param m Detalle autorizado y comando que actualiza el turno después del éxito.
+- @returns Fecha, horario, consulta y confirmación sin crear reservas nuevas.
+
 ## src/hooks/useReserva.ts
 
 Compone selección, consulta y confirmación sin lógica de negocio dentro de la pantalla.
@@ -7229,6 +7350,24 @@ export function AttendanceScreen();
 
 - @returns Pantalla de asistencia del equipo.
 
+## src/screens/admin/PantallaCancelacionesHistorial.tsx
+
+Registro administrativo permanente con paginación; reprogramar no retira sus eventos.
+
+[Abrir fuente](../src/screens/admin/PantallaCancelacionesHistorial.tsx)
+
+| Exportación               | Responsabilidad                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| CancellationHistoryScreen | Registro administrativo permanente con paginación; reprogramar no retira sus eventos. |
+
+### CancellationHistoryScreen
+
+```ts
+export function CancellationHistoryScreen();
+```
+
+- @returns Historial del servidor y acceso al mismo turno para revisarlo o reprogramarlo.
+
 ## src/screens/admin/PantallaConfiguracion.tsx
 
 Horarios, capacidad, ventana de cancelación y categorías del negocio.
@@ -7722,9 +7861,10 @@ Aviso de cancelación del equipo, pendiente de lectura por el titular.
 
 [Abrir fuente](../src/types/cancelacion.ts)
 
-| Exportación        | Responsabilidad                                                       |
-| ------------------ | --------------------------------------------------------------------- |
-| CancellationNotice | Aviso de cancelación del equipo, pendiente de lectura por el titular. |
+| Exportación        | Responsabilidad                                                                |
+| ------------------ | ------------------------------------------------------------------------------ |
+| CancellationNotice | Aviso de cancelación del equipo, pendiente de lectura por el titular.          |
+| CancellationEvent  | Evento permanente reservado a administración; las categorías son orientativas. |
 
 ## src/types/entidades.ts
 
@@ -7742,7 +7882,7 @@ Roles enviados y verificados por la API, sin código importado desde el backend.
 | VehicleType       | Categoría de tarifas.                                                                                 |
 | Service           | Servicio y precios por tipo de vehículo, siempre en centavos ARS.                                     |
 | AppointmentStatus | Estados reales de una reserva.                                                                        |
-| Appointment       | Proyección de una reserva según el rol. Importes pueden faltar para empleados sin cobros.             |
+| Appointment       | Contrato de tipos o reexportación; consultar la fuente enlazada.                                      |
 | Availability      | Cotización y opciones calculadas en backend.                                                          |
 | Settings          | Configuración de operación.                                                                           |
 | Payment           | Cobro asociado.                                                                                       |
@@ -7813,6 +7953,16 @@ Contrato propio del frontend, documentado en OpenAPI v0.1.0 del backend.
 | -------------- | ------------------------------------------------------------------------ |
 | HealthResponse | Contrato propio del frontend, documentado en OpenAPI v0.1.0 del backend. |
 | HealthState    | Estados de conectividad que puede mostrar la pantalla inicial.           |
+
+## src/types/turno.ts
+
+Proyección de una reserva según el rol. Importes pueden faltar para empleados sin cobros.
+
+[Abrir fuente](../src/types/turno.ts)
+
+| Exportación | Responsabilidad                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| Appointment | Proyección de una reserva según el rol. Importes pueden faltar para empleados sin cobros. |
 
 ## src/utils/actualizacionControl.ts
 
@@ -8041,6 +8191,35 @@ export function calendarLabel(value: string);
 
 - @param value Fecha ISO válida.
 - @returns Nombre completo del día en español.
+
+## src/utils/cancelacionTiempo.ts
+
+Etiquetas descriptivas; nunca sustituyen el motivo escrito por el cliente.
+
+[Abrir fuente](../src/utils/cancelacionTiempo.ts)
+
+| Exportación         | Responsabilidad                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| cancellationLabel   | Etiquetas descriptivas; nunca sustituyen el motivo escrito por el cliente.              |
+| cancellationElapsed | Expresa el intervalo registrado sin redondear diez minutos y un segundo a diez minutos. |
+
+### cancellationLabel
+
+```ts
+export function cancellationLabel(classification: string);
+```
+
+- @param classification Código enviado por el servidor.
+- @returns Interpretación orientativa del intervalo de cancelación.
+
+### cancellationElapsed
+
+```ts
+export function cancellationElapsed(seconds: number);
+```
+
+- @param seconds Segundos completos transcurridos desde el alta de la reserva.
+- @returns Días, horas, minutos y segundos significativos.
 
 ## src/utils/catalogoCampos.ts
 
@@ -9271,6 +9450,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/anotacion-campos.test.ts)
+
+## tests/cancelacionTiempo.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/cancelacionTiempo.test.ts)
 
 ## tests/catalogo-tipos.test.ts
 

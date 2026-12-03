@@ -11,6 +11,8 @@ import type { appointmentQuerySchema } from './turnos.esquema.js';
 import * as notesRepo from './observaciones.repositorio.js';
 import { presentWash } from './lavado.servicio.js';
 import { isoTime } from './horarios.js';
+import { appointmentCancellationEvents } from './cancelacionHistorial.repositorio.js';
+import { presentCancellationEvent } from './cancelacionHistorial.servicio.js';
 
 /** Lista turnos propios para clientes y agenda compartida para el equipo y admite filtros administrativos sin ampliar acceso.
  * @param actor - Actor autenticado por el middleware; determina rol y propiedad.
@@ -58,6 +60,13 @@ export async function getAppointment(actor: Actor, id: string) {
   ]);
   return {
     ...presentAppointment(appointment, actor),
+    ...(actor.role === 'admin'
+      ? {
+          cancellationHistory: (await appointmentCancellationEvents(id)).map(
+            presentCancellationEvent,
+          ),
+        }
+      : {}),
     vehicleDescription: appointment.vehicleDescription,
     wash,
     services:

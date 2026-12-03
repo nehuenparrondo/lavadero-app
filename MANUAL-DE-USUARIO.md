@@ -1,6 +1,6 @@
 # Manual de uso de Lavadero
 
-Guía vigente al **2 de diciembre de 2026**, centrada en Administración y Empleado. Los nombres en **negrita** son controles de la aplicación.
+Guía vigente al **3 de diciembre de 2026**, centrada en Administración y Empleado. Los nombres en **negrita** son controles de la aplicación.
 
 [Abrir Lavadero](https://lavadero-app-2558.onrender.com) · [Administrador](#administrador) · [Empleado](#empleado) · [Cliente](#cliente) · [Ayuda](#ayuda)
 
@@ -175,3 +175,9 @@ Este manual describe la aplicación web actual. Un APK anterior puede conservar 
 El logo del lavadero, arriba a la izquierda, vuelve al menú principal de tu rol: panel del administrador, agenda del empleado o inicio del cliente.
 
 El selector de color es pequeño y compartido entre el garaje, las reservas y Auto sin turno: tocá el campo para abrir la paleta y elegir un color disponible. Los filtros de turnos y usuarios usan controles compactos en grilla. El detalle del cliente conserva Observaciones del trabajo y elimina el formulario duplicado de descripción.
+
+## Cambiar un turno cancelado y consultar cancelaciones
+
+El empleado puede abrir un turno cancelado desde su historial y el administrador desde Turnos o Cancelaciones. En el detalle, **Cambiar turno cancelado** permite elegir fecha y horario libre y pulsar **Cambiar y volver a confirmar**. Se actualiza el mismo número de turno: conserva cliente, vehículo, servicios, precio, observaciones y cobros. La aplicación vuelve a comprobar disponibilidad al guardar. El cliente verá **Turno cambiado** junto con la nueva fecha y el estado confirmado, también después de cerrar y volver a ingresar.
+
+En **Administración → Cancelaciones** se conservan las cancelaciones realizadas por los clientes, aunque después se reprograme el lavado. Cada registro muestra cuándo se creó la reserva, cuándo se canceló, cuánto tiempo transcurrió, qué fecha tenía el turno y el motivo escrito. Hasta 10 minutos desde el alta se indica **Posible error al reservar**; más de 10 minutos y menos de 48 horas, **Cancelación posterior**; desde 48 horas, **Posible imprevisto**. Estas etiquetas orientan la revisión y no reemplazan el motivo declarado. El detalle administrativo también conserva el historial de cada turno.

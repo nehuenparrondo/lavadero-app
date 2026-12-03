@@ -1481,6 +1481,58 @@
           }
         }
       ]
+    },
+    {
+      "name": "Horarios para cambiar turno cancelado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/appointments/{{id}}/reschedule-slots?date=2027-01-04"
+      }
+    },
+    {
+      "name": "Cambiar y confirmar mismo turno",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/appointments/{{id}}/reschedule",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"startsAt\": \"2027-01-04T12:30:00Z\", \"version\": 2}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Historial administrativo de cancelaciones",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/appointments/cancellation-history?page=1&limit=20"
+      }
     }
   ]
 }

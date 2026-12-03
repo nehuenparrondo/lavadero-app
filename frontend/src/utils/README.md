@@ -16,6 +16,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [analizarUrlApi.ts](analizarUrlApi.ts)                         | Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide.                  |
 | [botonColores.ts](botonColores.ts)                             | Resuelve contraste y superficie de variantes sin repetir colores en los botones.                     |
 | [calendario.ts](calendario.ts)                                 | Valida fecha real de calendario sin normalizar 31 de febrero a otro mes.                             |
+| [cancelacionTiempo.ts](cancelacionTiempo.ts)                   | Etiquetas descriptivas; nunca sustituyen el motivo escrito por el cliente.                           |
 | [catalogoCampos.ts](catalogoCampos.ts)                         | Importe editable; la categoría ya está fijada por el contexto del catálogo.                          |
 | [colorVehiculo.ts](colorVehiculo.ts)                           | Reconoce nombres habituales y variantes anteriores, sin reemplazar el texto guardado.                |
 | [configuracionFormulario.ts](configuracionFormulario.ts)       | Presenta configuración remota como campos de texto sin alterar zona ni moneda.                       |

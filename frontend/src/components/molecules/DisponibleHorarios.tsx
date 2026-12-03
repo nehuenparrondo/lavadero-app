@@ -11,7 +11,7 @@ export function AvailableSlots({
   value,
   onChange,
 }: {
-  quote: Availability;
+  quote: Pick<Availability, 'slots' | 'unavailableReason'>;
   value: string;
   onChange: (value: string) => void;
 }) {

@@ -5,6 +5,7 @@ import * as recovery from '../src/modules/auth/recuperacion.esquema.js';
 import * as users from '../src/modules/users/usuarios.esquema.js';
 import * as vehicles from '../src/modules/vehicles/vehiculos.esquema.js';
 import * as services from '../src/modules/services/servicios.esquema.js';
+import * as rescheduling from '../src/modules/appointments/reprogramacion.esquema.js';
 import * as appointments from '../src/modules/appointments/turnos.esquema.js';
 import * as work from '../src/modules/appointments/trabajo.esquema.js';
 import * as messages from '../src/modules/customerMessages/mensajes.esquema.js';
@@ -22,6 +23,7 @@ const schemas = {
   ...vehicles,
   ...services,
   ...appointments,
+  ...rescheduling,
   ...work,
   ...messages,
   vehicleTypeSchema,

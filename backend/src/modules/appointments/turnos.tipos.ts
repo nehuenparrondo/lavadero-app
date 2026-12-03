@@ -13,6 +13,8 @@ export interface Appointment extends RowDataPacket {
   status: AppointmentStatus;
   startsAt: string;
   endsAt: string;
+  createdAt: string;
+  rescheduledAt: string | null;
   currencyCode: string;
   plate: string | null;
   brand: string | null;

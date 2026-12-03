@@ -5,6 +5,7 @@ import { Text } from '../atoms/Texto';
 import { Card } from '../molecules/Tarjeta';
 import { ContractServiceLines } from '../molecules/ContratoServicioLineas';
 import { StatusBadge } from '../molecules/EstadoEtiqueta';
+import { AppointmentChangeNotice } from '../molecules/TurnoCambioAviso';
 /** Presenta el contrato del lavado sin modificar la reserva.
  * @param props - Propiedades tipadas: m.
  * @returns Vista de AppointmentInformation con el contrato de propiedades declarado.
@@ -15,6 +16,7 @@ export function AppointmentInformation({ m }: { m: ReturnType<typeof useAppointm
   return (
     <Card>
       <StatusBadge status={a.status} />
+      <AppointmentChangeNotice appointment={a} />
       <AppointmentVehicle appointment={a} />
       <Text>{[a.vehicleType, a.color, a.clientName].filter(Boolean).join(' · ')}</Text>
       {a.clientPhone && <Text>Contacto: {a.clientPhone}</Text>}
