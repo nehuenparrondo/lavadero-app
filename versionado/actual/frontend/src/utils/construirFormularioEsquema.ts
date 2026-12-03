@@ -35,7 +35,8 @@ export function buildFormSchema(fields: FormFieldDefinition[]) {
 
 /** Los formularios no aceptan opciones ajenas al catálogo mostrado. */
 function allowedChoice(rule: z.ZodString, field: FormFieldDefinition) {
-  if (field.kind !== 'choice' && field.kind !== 'multiple') return rule;
+  if (field.kind !== 'choice' && field.kind !== 'multiple' && field.kind !== 'color')
+    return rule;
   const allowed = new Set(field.options?.map((option) => option.value));
   return rule.refine((value) => {
     if (!value && field.required === false) return true;

@@ -20,8 +20,8 @@ export function AppointmentCancellationDialog({
       onClose={() => m.setCancelOpen(false)}
     >
       <Text>
-        Este horario quedará libre. El motivo se guardará en el turno y el cliente podrá
-        consultarlo.
+        Este horario quedará libre. El motivo se guardará en el turno. Si cancelás como
+        cliente, el equipo recibirá un aviso en su agenda.
       </Text>
       <Notice error={m.action.error} />
       <EntityForm

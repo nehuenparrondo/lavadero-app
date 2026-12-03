@@ -1,4 +1,4 @@
-import { vehicleColors } from '../constants/coloresVehiculo';
+import { vehicleColorPalette } from '../constants/coloresVehiculo';
 /** Reconoce nombres habituales y variantes anteriores, sin reemplazar el texto guardado.
  * @param value Color descriptivo, también personalizado o histórico.
  * @returns Muestra aproximada para acompañar el nombre, o undefined para un color libre.
@@ -13,12 +13,13 @@ export function vehicleColorSwatch(value: string) {
     blanca: 'blanco',
     negra: 'negro',
     roja: 'rojo',
-    plateada: 'plateado',
+    plateada: 'plata',
+    plateado: 'plata',
     amarilla: 'amarillo',
     morado: 'violeta',
   };
   const name = aliases[normalized] ?? normalized;
-  return vehicleColors.find(
+  return vehicleColorPalette.find(
     (color) =>
       color.name
         .normalize('NFD')

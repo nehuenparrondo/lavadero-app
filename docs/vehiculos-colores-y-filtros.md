@@ -12,24 +12,24 @@ La API conserva la autoridad: `vincularVehiculo.servicio.ts` comprueba propiedad
 
 ## Descripción y observaciones
 
-El cliente ya no ve el panel duplicado **Descripción del vehículo / Detalles para el equipo**. Se mantiene **Observaciones del trabajo**, su historial y sus permisos existentes. No se borran observaciones ni descripciones guardadas anteriormente. El componente anterior conserva únicamente lectura condicional para vistas del equipo, sin el formulario duplicado.
+El cliente ya no ve el panel duplicado **Descripción del vehículo / Detalles para el equipo**. Se mantiene **Mensajes y observaciones del turno**, su historial y sus permisos existentes. No se borran observaciones ni descripciones guardadas anteriormente. El componente anterior conserva únicamente lectura condicional para vistas del equipo, sin el formulario duplicado.
 
 ## Selector de color
 
-`ColorEntrada.tsx` es el campo compacto común para garaje, alta vinculada y **Auto sin turno**. Ocupa 44 puntos cerrado y abre un diálogo con doce colores identificados por nombre y muestra. **Otro color** admite un nombre descriptivo de hasta 50 caracteres. Cancelar el diálogo conserva el valor anterior.
+`ColorEntrada.tsx` es el campo compacto común para garaje, alta vinculada y **Auto sin turno**. Ocupa 44 puntos cerrado y abre un diálogo con diecisiete colores identificados por nombre y muestra. Los nombres disponibles provienen del mismo catálogo que valida la API. No se ofrece texto libre; cancelar conserva el valor anterior y Auto sin turno permite dejarlo Sin informar.
 
-La API y la base siguen recibiendo el nombre como texto, incluidos colores personalizados y valores históricos. No se agregaron códigos obligatorios ni se requiere migración. La muestra reconoce algunas variantes anteriores, como Roja/Rojo y Marron/Marrón, sin modificar el texto guardado. En Auto sin turno el color está visible en la sección principal; los datos de contacto siguen siendo opcionales y plegables.
+La base recibe el nombre canónico como texto, respetando la validación de colores incorporada por las correcciones del profesor. Los registros anteriores no se reescriben. La muestra reconoce variantes antiguas como Roja/Rojo y Marron/Marrón sin modificar por sí sola lo guardado. En Auto sin turno el color está visible en la sección principal; los datos de contacto siguen siendo opcionales y plegables.
 
 ## Filtros
 
-`FiltroGrilla.tsx` distribuye controles iguales según el ancho real. Búsqueda, fecha y accesos de turnos comparten escala compacta de 44 puntos, con dos columnas cuando hay espacio móvil y tres en escritorio; en anchos pequeños vuelven a una columna. Las fechas conservan el contexto accesible aunque el texto visible sea más corto. El calendario sigue abriéndose en un diálogo.
+`FiltroGrilla.tsx` distribuye controles iguales según el ancho real. Búsqueda, Desde/Hasta y accesos de turnos comparten escala compacta de 44 puntos, con dos columnas cuando hay espacio móvil y tres en escritorio; en anchos pequeños vuelven a una columna. Las fechas conservan el contexto accesible aunque el texto visible sea más corto. El calendario sigue abriéndose en un diálogo.
 
-El historial del empleado y Turnos del administrador reutilizan los mismos controles. Mi agenda conserva únicamente los pendientes de hoy. Los filtros avanzados de estado/cliente/empleado mantienen diálogos buscables. Usuarios agrupa la búsqueda y los roles en un panel compacto, con dos columnas de roles en celular y cuatro en escritorio. Filtrar no modifica permisos ni roles.
+El historial del empleado y Turnos del administrador reutilizan los mismos controles. Se conservan la grilla de agenda, los rangos inclusivos, los avisos y las valoraciones ya publicados. Los filtros avanzados de estado/cliente/empleado mantienen diálogos buscables. Usuarios agrupa la búsqueda y los roles en un panel compacto, con dos columnas de roles en celular y cuatro en escritorio. Filtrar no modifica permisos ni roles.
 
 ## Verificación
 
-- Frontend: pruebas de filtrado de categorías, revalidación al enviar, alta con tipo fijo y colores personalizados/históricos.
+- Frontend: pruebas de filtrado de categorías, revalidación al enviar, alta con tipo fijo y colores válidos, rechazo de valores fuera del catálogo y muestras históricas.
 - MariaDB QA: `npm --prefix backend run test:vehicle-category`, con escenarios de rechazo sin alterar el contrato, vinculación compatible y persistencia del color en vehículos e ingresos presenciales. No ejecutar contra producción.
-- Navegador: vinculación real de un auto guardado, alta nueva con paleta, categoría incompatible ausente, bloque duplicado ausente y observaciones presentes. Paleta y color personalizado en Auto sin turno. Filtros del administrador y empleado medidos con la misma altura y anchura; grilla de usuarios de dos columnas a 390 píxeles y cuatro en escritorio.
+- Navegador: vinculación real de un auto guardado, alta nueva con paleta, categoría incompatible ausente, bloque duplicado ausente y observaciones presentes. Paleta en Auto sin turno. Filtros del administrador y empleado medidos con la misma altura y anchura; grilla de usuarios de dos columnas a 390 píxeles y cuatro en escritorio.
 
 Los cambios corresponden a la fuente y a la web publicada tras desplegar. El APK 1.2.1 registrado en `frontend/docs/apk-1.2.1.json` conserva la fuente de su compilación; requiere un APK nuevo para incorporar estas modificaciones. No se modificó la base de producción ni se reescribieron reservas históricas.

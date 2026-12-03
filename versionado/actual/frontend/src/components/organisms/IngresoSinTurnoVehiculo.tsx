@@ -1,3 +1,4 @@
+import { vehicleColorField } from '../../constants/vehiculoColores';
 import { useState } from 'react';
 import type { useWalkIn } from '../../hooks/useIngresoSinTurno';
 import { Button } from '../atoms/Boton';
@@ -81,13 +82,7 @@ function WalkInIdentity({ m }: { m: ReturnType<typeof useWalkIn> }) {
       />
       <WalkInType m={m} />
       <FormField
-        field={{
-          name: 'color',
-          kind: 'color',
-          label: 'Color',
-          required: false,
-          maxLength: 50,
-        }}
+        field={{ ...vehicleColorField, required: false }}
         value={m.details.color}
         onChange={(v) => m.chooseDetail('color', v)}
       />

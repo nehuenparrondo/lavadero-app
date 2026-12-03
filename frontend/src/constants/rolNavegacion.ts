@@ -10,6 +10,12 @@ export const roleNavigation: Record<Role, NavigationItem[]> = {
       path: '/appointments',
       icon: 'calendar',
     },
+    {
+      label: 'Cancelar turno',
+      href: '/(client)/cancellations',
+      path: '/cancellations',
+      icon: 'close',
+    },
     { label: 'Mis vehículos', href: '/(client)/vehicles', path: '/vehicles', icon: 'car' },
     { label: 'Servicios', href: '/(client)/services', path: '/services', icon: 'sparkles' },
     { label: 'Reclamos', href: '/support', path: '/support', icon: 'history' },
@@ -38,7 +44,7 @@ export const roleNavigation: Record<Role, NavigationItem[]> = {
       icon: 'calendar',
     },
     {
-      label: 'Reclamos y devoluciones',
+      label: 'Reclamos y valoraciones',
       href: '/(admin)/customer-messages',
       path: '/customer-messages',
       icon: 'history',

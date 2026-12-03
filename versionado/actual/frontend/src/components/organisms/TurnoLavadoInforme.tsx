@@ -1,6 +1,7 @@
 import type { useAppointmentDetail } from '../../hooks/useDetalleTurno';
 import type { WashSubmission } from '../../types/operaciones';
 import { appointmentDate } from '../../utils/formato';
+import { StarRating } from '../molecules/ValoracionEstrellas';
 import { Text } from '../atoms/Texto';
 import { Card } from '../molecules/Tarjeta';
 import { AppointmentWashReview } from './TurnoLavadoRevision';
@@ -24,7 +25,7 @@ export function AppointmentWashReport({ m }: { m: ReturnType<typeof useAppointme
   return (
     <Card>
       <Text style={{ fontWeight: '700' }}>Trabajo realizado</Text>
-      {wash && <WashSummary wash={wash} />}
+      {wash && <WashSummary wash={wash} showRating={m.user?.role !== 'client'} />}
       {!wash && a.status === 'awaiting_review' && (
         <Text>El lavado está pendiente de verificación.</Text>
       )}
@@ -34,13 +35,14 @@ export function AppointmentWashReport({ m }: { m: ReturnType<typeof useAppointme
 }
 
 /** Registra visualmente lo declarado y la observación administrativa visible al equipo. */
-function WashSummary({ wash }: { wash: WashSubmission }) {
+function WashSummary({ wash, showRating }: { wash: WashSubmission; showRating: boolean }) {
   return (
     <>
       <Text>
         {wash.employeeName} · {appointmentDate(wash.submittedAt)}
       </Text>
       <Text>{wash.description}</Text>
+      {showRating && Boolean(wash.rating) && <StarRating value={wash.rating!} />}
       {wash.completedByEmployee && (
         <Text>Finalizado por el empleado tras registrar el cobro completo.</Text>
       )}
@@ -78,6 +80,7 @@ function WashActions({
           <WashFeedbackForm
             appointmentId={a.id}
             sent={Boolean(wash.feedbackId)}
+            rating={wash.rating ?? null}
             refresh={m.refresh}
           />
         )}

@@ -6,6 +6,7 @@ import { Button } from '../atoms/Boton';
 import { Text } from '../atoms/Texto';
 import { Badge } from '../atoms/Etiqueta';
 import { Card } from '../molecules/Tarjeta';
+import { StarRating } from '../molecules/ValoracionEstrellas';
 import { EntityForm } from './EntidadFormulario';
 
 /** Muestra la conversación y, en devoluciones, el responsable y su descripción histórica.
@@ -30,11 +31,15 @@ export function CustomerMessageCard({
         tone={item.resolvedAt ? 'success' : 'warning'}
       />
       <Text style={{ fontWeight: '700' }}>
-        {item.kind === 'complaint' ? 'Reclamo' : 'Devolución'} ·{' '}
-        {appointmentDate(item.createdAt)}
+        {item.kind === 'complaint'
+          ? 'Reclamo'
+          : item.rating
+            ? 'Valoración'
+            : 'Devolución anterior'}{' '}
+        · {appointmentDate(item.createdAt)}
       </Text>
       {admin && <Text>{item.clientName}</Text>}
-      <Text>{item.body}</Text>
+      {item.rating ? <StarRating value={item.rating} /> : <Text>{item.body}</Text>}
       {item.appointmentId && <MessageWork item={item} />}
       {item.reply && <Text>Respuesta de Administración: {item.reply}</Text>}
       {admin && !item.resolvedAt && (

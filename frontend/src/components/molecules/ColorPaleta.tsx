@@ -1,5 +1,5 @@
 import { Pressable, View, StyleSheet } from 'react-native';
-import { vehicleColors } from '../../constants/coloresVehiculo';
+import { vehicleColorPalette } from '../../constants/coloresVehiculo';
 import { useTheme } from '../../hooks/useTema';
 import { vehicleColorSwatch } from '../../utils/colorVehiculo';
 import { Text } from '../atoms/Texto';
@@ -17,7 +17,7 @@ export function ColorPalette({
 }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {vehicleColors.map((color) => (
+      {vehicleColorPalette.map((color) => (
         <ColorOption
           key={color.name}
           color={color}
@@ -34,7 +34,7 @@ function ColorOption({
   selected,
   onChoose,
 }: {
-  color: (typeof vehicleColors)[number];
+  color: (typeof vehicleColorPalette)[number];
   selected: boolean;
   onChoose: (value: string) => void;
 }) {

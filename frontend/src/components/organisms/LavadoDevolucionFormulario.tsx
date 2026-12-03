@@ -1,38 +1,48 @@
+import { useState } from 'react';
 import { useWashFeedback } from '../../hooks/useLavadoDevolucion';
 import { Text } from '../atoms/Texto';
+import { Button } from '../atoms/Boton';
 import { Notice } from '../molecules/Aviso';
-import { EntityForm } from './EntidadFormulario';
+import { StarRating } from '../molecules/ValoracionEstrellas';
 
-/** Captura una devolución del titular después de que se confirma el trabajo.
- * @param props - Identificador del turno, estado del envío y recarga.
- * @returns Formulario o confirmación de envío previo.
+/** Valora una sola vez un lavado finalizado y conserva devoluciones históricas.
+ * @param props Turno, envío previo, estrellas guardadas y recarga del detalle.
+ * @returns Selector sin valor inicial o confirmación de la valoración persistida.
  */
 export function WashFeedbackForm({
   appointmentId,
   sent,
+  rating,
   refresh,
 }: {
   appointmentId: string;
   sent: boolean;
+  rating?: number | null;
   refresh: () => Promise<void>;
 }) {
+  const [value, setValue] = useState(0);
   const action = useWashFeedback(appointmentId, refresh);
-  if (sent) return <Text>Tu devolución ya llegó a Administración.</Text>;
+  if (sent)
+    return (
+      <>
+        <Text>
+          {rating
+            ? 'Gracias. Tu valoración quedó guardada.'
+            : 'Tu devolución anterior quedó guardada.'}
+        </Text>
+        {Boolean(rating) && <StarRating value={rating!} />}
+      </>
+    );
   return (
     <>
+      <Text style={{ fontWeight: '700' }}>¿Cómo quedó tu vehículo?</Text>
+      <StarRating value={value} onChange={setValue} disabled={action.busy} />
       <Notice error={action.error} message={action.message} />
-      <EntityForm
-        fields={[
-          {
-            name: 'body',
-            label: '¿Cómo quedó tu vehículo?',
-            kind: 'textarea',
-            maxLength: 2000,
-          },
-        ]}
-        busy={action.busy}
-        submitLabel="Enviar devolución a Administración"
-        onSubmit={({ body }) => action.send(body!)}
+      <Button
+        label="Enviar valoración"
+        disabled={!value}
+        loading={action.busy}
+        onPress={() => action.send(value)}
       />
     </>
   );

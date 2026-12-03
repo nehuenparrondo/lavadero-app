@@ -1,4 +1,4 @@
-import { execute, rows } from '../../utils/baseDeDatos.js';
+import { type Executor, execute, rows } from '../../utils/baseDeDatos.js';
 
 /** Lee notas atribuidas a su autor, después de autorizar el turno en service.
  * @param id - Identificador del recurso dentro del proyecto actual.
@@ -17,13 +17,14 @@ export function readNotes(id: string) {
  * @param id - Identificador del recurso dentro del proyecto actual.
  * @param authorId - Identificador del autor conservado en el historial.
  * @param body - Carga validada de la operación de escritura.
+ * @param executor Conexión que une la nota y su aviso en una transacción.
  * @returns `Promise<import("mysql2").ResultSetHeader>`.
  * @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
  */
-export function insertNote(id: string, authorId: string, body: string) {
-  return execute('INSERT INTO notas_turno(appointment_id,author_id,body) VALUES(?,?,?)', [
-    id,
-    authorId,
-    body,
-  ]);
+export function insertNote(id: string, authorId: string, body: string, executor?: Executor) {
+  return execute(
+    'INSERT INTO notas_turno(appointment_id,author_id,body) VALUES(?,?,?)',
+    [id, authorId, body],
+    executor,
+  );
 }

@@ -71,14 +71,13 @@ export async function editVehicle(
   return transaction(async (connection) => {
     await readSettings(connection, true);
     const existing = await getVehicle(current, id, connection);
-    const result = vehicleSchema.parse({
+    const result = vehicleSchema.omit({ color: true }).parse({
       plate: existing.plate,
       brand: existing.brand,
       model: existing.model,
-      color: existing.color,
       vehicleTypeId: existing.vehicleTypeId,
       ownerId: existing.ownerId,
-      ...input,
+      ...Object.fromEntries(Object.entries(input).filter(([key]) => key !== 'color')),
     });
     const ownerId = result.ownerId ?? existing.ownerId;
     if (ownerId !== existing.ownerId) {
@@ -89,7 +88,11 @@ export async function editVehicle(
     await validateOwner(current, ownerId, result.vehicleTypeId);
     if (result.vehicleTypeId !== existing.vehicleTypeId)
       await repriceVehicleAppointments(current, id, result.vehicleTypeId, connection);
-    await repository.updateVehicle(id, { ...existing, ...result, ownerId }, connection);
+    await repository.updateVehicle(
+      id,
+      { ...existing, ...result, color: input.color ?? existing.color, ownerId },
+      connection,
+    );
     return getVehicle(current, id, connection);
   });
 }

@@ -22,7 +22,14 @@ export function FieldInput({
   if (field.kind === 'date')
     return <DateInput label={field.label} value={value} onChange={onChange} onBlur={onBlur} />;
   if (field.kind === 'color')
-    return <ColorInput value={value} onChange={onChange} onBlur={onBlur} />;
+    return (
+      <ColorInput
+        optional={field.required === false}
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
+      />
+    );
   return (
     <Input
       {...fieldInputProps(field)}

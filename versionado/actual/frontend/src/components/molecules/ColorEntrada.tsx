@@ -1,45 +1,40 @@
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import { useVehicleColor } from '../../hooks/useColorVehiculo';
 import { useTheme } from '../../hooks/useTema';
 import { vehicleColorSwatch } from '../../utils/colorVehiculo';
 import { AppIcon } from '../atoms/AplicacionIcono';
 import { Text } from '../atoms/Texto';
 import { Button } from '../atoms/Boton';
-import { Input } from '../atoms/Entrada';
 import { ModalPanel } from '../organisms/ModalPanel';
 import { ColorPalette } from './ColorPaleta';
 import { ColorSwatch } from './ColorMuestra';
 /** Campo compacto compartido por garaje, reserva confirmada e ingreso presencial.
- * @param props Nombre del color y callbacks del formulario; conserva colores libres al editar.
- * @returns Selector de 44 puntos con paleta desplegable y entrada personalizada opcional.
+ * @param props Nombre del color y callbacks del formulario; admite lectura de valores históricos.
+ * @returns Selector de 44 puntos con paleta desplegable y nombres del catálogo autorizado.
  */
 export function ColorInput(props: {
   value: string;
   onChange: (value: string) => void;
   onBlur?: (() => void) | undefined;
+  optional?: boolean;
 }) {
-  const m = useVehicleColor(props.value, props.onChange, props.onBlur);
+  const m = useVehicleColor(props.onChange, props.onBlur);
   return (
     <>
       <ColorTrigger value={props.value} onPress={m.show} />
       <ModalPanel compact visible={m.open} title="Color del vehículo" onClose={m.close}>
         <ColorPalette value={props.value} onChoose={m.choose} />
-        <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700' }}>Otro color</Text>
-          <Input
-            accessibilityLabel="Otro color"
-            placeholder="Ej. Azul metalizado"
-            value={m.draft}
-            onChangeText={m.setDraft}
-            maxLength={50}
-          />
+        {props.optional && (
           <Button
-            label="Usar este color"
+            label="Sin informar"
             size="compact"
-            disabled={!m.draft.trim()}
-            onPress={() => m.choose(m.draft)}
+            variant="quiet"
+            onPress={() => {
+              props.onChange('');
+              m.close();
+            }}
           />
-        </View>
+        )}
       </ModalPanel>
     </>
   );
@@ -51,7 +46,7 @@ function ColorTrigger({ value, onPress }: { value: string; onPress: () => void }
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Color: ${value || 'Elegir color'}`}
-      accessibilityHint="Abre la paleta y permite escribir otro color"
+      accessibilityHint="Abre los colores de vehículo disponibles"
       onPress={onPress}
       style={{
         minHeight: 44,

@@ -57,7 +57,7 @@ test('categoría reservada rechaza vínculo incompatible y alta manipulada sin c
     plate: testPlate(),
     brand: 'Ford',
     model: 'Falcon',
-    color: 'Azul metalizado',
+    color: 'Azul',
   };
   await api('put', path, f.token, { vehicle: { ...vehicle, vehicleTypeId: f.pickup } }).expect(
     400,

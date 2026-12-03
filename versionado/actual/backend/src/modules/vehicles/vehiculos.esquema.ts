@@ -1,3 +1,4 @@
+import { vehicleColorSchema } from '../../utils/coloresVehiculo.js';
 import { plateSchema } from '../../utils/datosContacto.js';
 import { z } from 'zod';
 import { paginationSchema } from '../../utils/paginacion.js';
@@ -14,7 +15,7 @@ export const vehicleSchema = z
     plate: plateSchema,
     brand: z.string().trim().min(1).max(80),
     model: z.string().trim().min(1).max(80),
-    color: z.string().trim().min(1).max(50),
+    color: vehicleColorSchema,
     vehicleTypeId: z.string().regex(/^[1-9]\d*$/u),
     ownerId: z
       .string()

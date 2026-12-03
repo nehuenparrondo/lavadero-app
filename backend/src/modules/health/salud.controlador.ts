@@ -6,6 +6,9 @@ import type { RequestHandler } from 'express';
  * @returns No devuelve un recurso: envía la respuesta JSON de liveness.
  */
 export const getHealth: RequestHandler = (_request, response) => {
+  const revision = process.env.RENDER_GIT_COMMIT;
+  if (revision && /^[a-f0-9]{40}$/u.test(revision))
+    response.set('X-Lavadero-Revision', revision);
   response.json({ status: 'ok', service: 'lavadero-api', version: '1.0.0' });
 };
 

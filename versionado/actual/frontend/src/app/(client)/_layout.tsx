@@ -8,6 +8,7 @@ export default function ClientLayout() {
       items={[
         { name: 'home', label: 'Inicio', icon: 'home' },
         { name: 'appointments', label: 'Mis turnos', icon: 'calendar' },
+        { name: 'cancellations', label: 'Cancelar', icon: 'close' },
         { name: 'vehicles', label: 'Vehículos', icon: 'car' },
         { name: 'services', label: 'Servicios', icon: 'sparkles' },
         { name: 'profile', label: 'Perfil', icon: 'user' },

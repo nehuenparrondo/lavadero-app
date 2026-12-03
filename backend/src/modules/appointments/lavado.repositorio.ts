@@ -13,6 +13,7 @@ export interface WashSubmission extends RowDataPacket {
   reviewedAt: string | null;
   reviewerName: string | null;
   feedbackId: string | null;
+  rating: number | null;
   completedByEmployee: number;
 }
 
@@ -26,7 +27,7 @@ export async function latestWash(id: string, executor?: Executor) {
     await rows<WashSubmission>(
       `SELECT CAST(w.id AS CHAR) id,w.employee_name employeeName,w.description,w.submitted_at submittedAt,
       w.decision,w.completed_by_employee completedByEmployee,w.review_note reviewNote,w.reviewed_at reviewedAt,
-      CONCAT(u.first_name,' ',u.last_name) reviewerName,CAST(m.id AS CHAR) feedbackId
+      CONCAT(u.first_name,' ',u.last_name) reviewerName,CAST(m.id AS CHAR) feedbackId,m.rating
     FROM partes_lavado w LEFT JOIN usuarios u ON u.id=w.reviewed_by_id
     LEFT JOIN mensajes_cliente m ON m.submission_id=w.id
     WHERE w.appointment_id=? ORDER BY w.id DESC LIMIT 1`,

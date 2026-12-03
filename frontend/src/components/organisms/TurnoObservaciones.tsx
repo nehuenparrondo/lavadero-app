@@ -13,21 +13,21 @@ export function AppointmentNotes({ m }: { m: ReturnType<typeof useAppointmentDet
   if (!a) return null;
   return (
     <Card>
-      <Text style={{ fontWeight: '700' }}>Observaciones del trabajo</Text>
+      <Text style={{ fontWeight: '700' }}>Mensajes y observaciones del turno</Text>
       {a.notes?.length ? (
         a.notes.map((n) => <AppointmentNote key={n.id} note={n} />)
       ) : (
         <Text>Sin observaciones registradas.</Text>
       )}
-      {m.user?.role !== 'client' && (
+      {
         <EntityForm
           key={m.noteRevision}
           fields={appointmentNoteFields}
           onSubmit={m.addNote}
           busy={m.action.busy}
-          submitLabel="Agregar observación"
+          submitLabel="Enviar mensaje"
         />
-      )}
+      }
     </Card>
   );
 }

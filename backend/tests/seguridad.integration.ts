@@ -44,7 +44,7 @@ test('ownership protege vehículos y las listas no incluyen datos ajenos', async
     plate: 'ZZ999ZZ',
     brand: 'A',
     model: 'B',
-    color: 'C',
+    color: 'Gris',
     vehicleTypeId: '1',
     ownerId: a.user.id,
   }).expect(403);

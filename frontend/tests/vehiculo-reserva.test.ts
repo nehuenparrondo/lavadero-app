@@ -39,11 +39,12 @@ test('revalida la categoría al enviar y rechaza una selección que dejó de ser
   assert.throws(() => assertReservationVehicle(changed, 'car', { vehicleId: '1' }));
 });
 
-test('el alta vinculada conserva el tipo reservado y admite colores descriptivos', () => {
+test('el alta vinculada conserva el tipo reservado y admite colores del catálogo', () => {
   assert.ok(!vehicleIdentityFields.some((f) => f.name === 'vehicleTypeId'));
   const schema = buildFormSchema(vehicleIdentityFields);
-  const car = { plate: 'B123456', brand: 'Ford', model: 'Falcon', color: 'Azul metalizado' };
+  const car = { plate: 'B123456', brand: 'Ford', model: 'Falcon', color: 'Azul' };
   assert.ok(schema.safeParse(car).success);
+  assert.equal(schema.safeParse({ ...car, color: 'Azul metalizado' }).success, false);
   assert.doesNotThrow(() => assertReservationVehicle(vehicles, 'car', { vehicle: car }));
   assert.throws(() =>
     assertReservationVehicle(vehicles, 'car', {

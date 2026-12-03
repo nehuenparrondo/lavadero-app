@@ -1,30 +1,20 @@
 import { useState } from 'react';
-/** Mantiene el borrador dentro del diálogo y solo publica un color al elegir o guardar.
- * @param value Nombre actual del campo, incluidos colores personalizados anteriores.
- * @param onChange Publica el nombre que se enviará a la API.
- * @param onBlur Notifica que terminó la interacción con el campo.
- * @returns Visibilidad, borrador y acciones que conservan el valor al cancelar.
+import { vehicleColors } from '../constants/vehiculoColores';
+/** Publica solamente nombres del catálogo vigente y conserva el valor cuando se cancela.
+ * @param onChange Guarda el nombre autorizado en el formulario.
+ * @param onBlur Notifica el cierre de la interacción.
+ * @returns Visibilidad y acciones del selector de color.
  */
-export function useVehicleColor(
-  value: string,
-  onChange: (value: string) => void,
-  onBlur?: () => void,
-) {
+export function useVehicleColor(onChange: (value: string) => void, onBlur?: () => void) {
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(value);
-  const show = () => {
-    setDraft(value);
-    setOpen(true);
-  };
   const close = () => {
     setOpen(false);
     onBlur?.();
   };
   const choose = (name: string) => {
-    const color = name.trim();
-    if (!color || color.length > 50) return;
-    onChange(color);
+    if (!vehicleColors.includes(name)) return;
+    onChange(name);
     close();
   };
-  return { open, draft, setDraft, show, close, choose };
+  return { open, show: () => setOpen(true), close, choose };
 }

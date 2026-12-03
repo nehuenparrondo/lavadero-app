@@ -17,9 +17,9 @@ export const cancellationFields: FormFieldDefinition[] = [
 export const appointmentNoteFields: FormFieldDefinition[] = [
   {
     name: 'body',
-    label: 'Nueva observación',
+    label: 'Mensaje para el cliente o el equipo',
     kind: 'textarea',
     maxLength: 2000,
-    placeholder: 'Describí el estado del vehículo, indicaciones o detalles del trabajo.',
+    placeholder: 'Escribí tu consulta, indicación o respuesta sobre este turno.',
   },
 ];

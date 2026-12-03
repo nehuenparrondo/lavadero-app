@@ -23,7 +23,7 @@ export function SupportScreen({ admin = false }: { admin?: boolean }) {
       onRevalidate={m.revalidate}
     >
       <SectionHeader
-        title={admin ? 'Reclamos y devoluciones' : 'Atención al cliente'}
+        title={admin ? 'Reclamos y valoraciones' : 'Atención al cliente'}
         subtitle={
           admin
             ? 'Revisá el historial y respondé a tus clientes.'

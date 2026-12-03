@@ -9,6 +9,9 @@ Agenda y contratos históricos. Compartir el lock de settings para reservar/asig
 | Archivo                                                            | Responsabilidad                                                                                                            |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | [alcanceAgenda.repositorio.ts](alcanceAgenda.repositorio.ts)       | Define próximas visitas por día local y separa la jornada actual del historial.                                            |
+| [avisosEquipo.repositorio.ts](avisosEquipo.repositorio.ts)         | Evento persistente compartido por el equipo; cada cuenta confirma su propia lectura.                                       |
+| [avisosEquipo.rutas.ts](avisosEquipo.rutas.ts)                     | Monta los avisos antes de /:id para evitar interpretar el nombre como un turno.                                            |
+| [avisosEquipo.servicio.ts](avisosEquipo.servicio.ts)               | Lista avisos de la agenda compartida exclusivamente para el equipo.                                                        |
 | [cambio.servicio.ts](cambio.servicio.ts)                           | Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda.                             |
 | [cancelacion.repositorio.ts](cancelacion.repositorio.ts)           | Aviso propio pendiente de lectura; el motivo proviene del turno cancelado.                                                 |
 | [cancelacion.rutas.ts](cancelacion.rutas.ts)                       | Registra antes de /:id los avisos del cliente y su confirmación de lectura.                                                |
@@ -19,6 +22,7 @@ Agenda y contratos históricos. Compartir el lock de settings para reservar/asig
 | [disponibilidad.motivo.ts](disponibilidad.motivo.ts)               | Explica un resultado vacío sin confundir un día cerrado con un cupo ocupado.                                               |
 | [disponibilidad.servicio.ts](disponibilidad.servicio.ts)           | Genera opciones de inicio respetando duración completa, capacidad y vehículo.                                              |
 | [equipoCapacidad.ts](equipoCapacidad.ts)                           | Revalida capacidad física y vehículo al activar un turno, sin exclusividad por empleado.                                   |
+| [fechasAgenda.repositorio.ts](fechasAgenda.repositorio.ts)         | Convierte un rango inclusivo de días argentinos en límites UTC indexables.                                                 |
 | [finalizacionPagada.servicio.ts](finalizacionPagada.servicio.ts)   | Finaliza directamente un lavado cobrado por su responsable, con parte y hora verificables.                                 |
 | [horarioReserva.servicio.ts](horarioReserva.servicio.ts)           | Comparte la regla de agenda entre las opciones visibles y la reserva efectiva.                                             |
 | [horarios.ts](horarios.ts)                                         | Interpreta un DATETIME de MySQL como UTC sin depender de la zona del servidor.                                             |

@@ -18,7 +18,7 @@ export function AdminComplaintShortcut({
     <>
       <Notice error={resource.error} />
       <Button
-        label={`Reclamos y devoluciones${count === undefined ? '' : ` · ${count} pendientes`}`}
+        label={`Reclamos y valoraciones${count === undefined ? '' : ` · ${count} pendientes`}`}
         variant="secondary"
         onPress={() => router.push('/(admin)/customer-messages')}
       />

@@ -21,7 +21,7 @@ export function EmployeeAgendaScreen({ history = false }: { history?: boolean })
         detail={
           history
             ? 'Buscá por patente y consultá turnos de cualquier fecha.'
-            : 'Los lavados pendientes de hoy, en un solo lugar.'
+            : 'Consultá los lavados pendientes por fecha y los avisos de tus clientes.'
         }
       />
       <EmployeeAppointmentResults manager={m} />

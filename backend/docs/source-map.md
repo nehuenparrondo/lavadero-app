@@ -353,6 +353,106 @@ export function agendaScope(
 - @param timeZone Zona del negocio, independiente del teléfono y del servidor SQL.
 - @returns Condiciones cerradas y parámetros UTC para agregarlos a la consulta.
 
+## src/modules/appointments/avisosEquipo.repositorio.ts
+
+Evento persistente compartido por el equipo; cada cuenta confirma su propia lectura.
+
+[Abrir fuente](../src/modules/appointments/avisosEquipo.repositorio.ts)
+
+| Exportación        | Responsabilidad                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| TeamNotice         | Evento persistente compartido por el equipo; cada cuenta confirma su propia lectura.  |
+| insertTeamNotice   | Guarda un aviso junto con la nota o la cancelación que lo origina.                    |
+| listTeamNotices    | Consulta avisos no leídos sin usar una marca global que los oculte a otros empleados. |
+| markTeamNoticeRead | Confirma solo la lectura de la cuenta actual y conserva la primera fecha.             |
+
+### insertTeamNotice
+
+```ts
+export function insertTeamNotice(
+  id: string,
+  authorId: string,
+  kind: TeamNotice['kind'],
+  body: string,
+  executor: Executor,
+);
+```
+
+- @param id Turno autorizado y bloqueado por el servicio.
+- @param authorId Cliente autenticado que originó el evento.
+- @param kind Cancelación o mensaje del cliente.
+- @param body Motivo o texto, validado antes de entrar al repositorio.
+- @param executor Conexión de la misma transacción del evento.
+- @returns Resultado SQL; el aviso no existe si la operación se revierte.
+
+### listTeamNotices
+
+```ts
+export async function listTeamNotices(userId: string);
+```
+
+- @param userId Cuenta del equipo autenticada; no se toma de la consulta pública.
+- @returns Cincuenta eventos y total pendiente para mostrar un contador exacto.
+
+### markTeamNoticeRead
+
+```ts
+export function markTeamNoticeRead(id: string, userId: string);
+```
+
+- @param id Identificador validado del aviso que debe existir.
+- @param userId Cuenta del equipo obtenida de la sesión.
+- @returns Resultado SQL; repetir la lectura es idempotente.
+
+## src/modules/appointments/avisosEquipo.rutas.ts
+
+Monta los avisos antes de /:id para evitar interpretar el nombre como un turno.
+
+[Abrir fuente](../src/modules/appointments/avisosEquipo.rutas.ts)
+
+| Exportación           | Responsabilidad                                                                 |
+| --------------------- | ------------------------------------------------------------------------------- |
+| mountTeamNoticeRoutes | Monta los avisos antes de /:id para evitar interpretar el nombre como un turno. |
+
+### mountTeamNoticeRoutes
+
+```ts
+export function mountTeamNoticeRoutes(router: Router);
+```
+
+- @param router Router de turnos que ya exige autenticación.
+- @returns No retorna datos; registra listado y confirmación propios del equipo.
+
+## src/modules/appointments/avisosEquipo.servicio.ts
+
+Lista avisos de la agenda compartida exclusivamente para el equipo.
+
+[Abrir fuente](../src/modules/appointments/avisosEquipo.servicio.ts)
+
+| Exportación           | Responsabilidad                                                     |
+| --------------------- | ------------------------------------------------------------------- |
+| teamNotices           | Lista avisos de la agenda compartida exclusivamente para el equipo. |
+| acknowledgeTeamNotice | Confirma lectura propia sin borrar el aviso del resto del equipo.   |
+
+### teamNotices
+
+```ts
+export async function teamNotices(actor: Actor);
+```
+
+- @param actor Identidad autenticada de empleado o administración.
+- @returns Eventos pendientes con fechas ISO y total propio de lectura.
+
+### acknowledgeTeamNotice
+
+```ts
+export async function acknowledgeTeamNotice(actor: Actor, id: string);
+```
+
+- @param actor Identidad de quien leyó el aviso.
+- @param id Identificador validado del aviso, nunca de una cuenta elegida por el cliente.
+- @returns Confirmación idempotente.
+
 ## src/modules/appointments/cambio.servicio.ts
 
 Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda.
@@ -459,16 +559,16 @@ Guarda el motivo validado dentro de la misma transacción del cambio de estado.
 ### saveCancellation
 
 ```ts
-export function saveCancellation(
+export async function saveCancellation(
   id: string,
-  actorId: string,
+  actor: Actor,
   reason: string,
   executor: Executor,
 );
 ```
 
 - @param id Turno bloqueado por la operación de cancelación.
-- @param actorId Autor obtenido de la sesión autenticada.
+- @param actor Autor y rol obtenidos de la sesión autenticada.
 - @param reason Motivo obligatorio; se normalizan espacios antes de guardarlo.
 - @param executor Conexión de la transacción que conserva estado, autor e historial.
 - @returns Resultado de persistir la cancelación; un rechazo revierte la transacción completa.
@@ -654,6 +754,29 @@ export async function assertTeamCapacity(
 - @param connection Transacción que serializa reservas y cambios de estado.
 - @returns Promesa vacía si la capacidad continúa disponible.
 - @throws AppError Si reactivar un turno excedería la capacidad o duplicaría el vehículo.
+
+## src/modules/appointments/fechasAgenda.repositorio.ts
+
+Convierte un rango inclusivo de días argentinos en límites UTC indexables.
+
+[Abrir fuente](../src/modules/appointments/fechasAgenda.repositorio.ts)
+
+| Exportación     | Responsabilidad                                                            |
+| --------------- | -------------------------------------------------------------------------- |
+| agendaDateRange | Convierte un rango inclusivo de días argentinos en límites UTC indexables. |
+
+### agendaDateRange
+
+```ts
+export function agendaDateRange(
+  input: { date?: string | undefined; from?: string | undefined; to?: string | undefined },
+  timeZone: string,
+);
+```
+
+- @param input Fecha exacta antigua o extremos independientes desde/hasta.
+- @param timeZone Zona IANA del negocio, no la del dispositivo ni del servidor.
+- @returns Predicados cerrados y parámetros para starts_at; nunca SQL del usuario.
 
 ## src/modules/appointments/finalizacionPagada.servicio.ts
 
@@ -1151,12 +1274,13 @@ export function readNotes(id: string);
 ### insertNote
 
 ```ts
-export function insertNote(id: string, authorId: string, body: string);
+export function insertNote(id: string, authorId: string, body: string, executor?: Executor);
 ```
 
 - @param id - Identificador del recurso dentro del proyecto actual.
 - @param authorId - Identificador del autor conservado en el historial.
 - @param body - Carga validada de la operación de escritura.
+- @param executor Conexión que une la nota y su aviso en una transacción.
 - @returns `Promise<import("mysql2").ResultSetHeader>`.
 - @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
 
@@ -1670,7 +1794,7 @@ Lista turnos propios para clientes y agenda compartida para el equipo y admite f
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | listAppointments | Lista turnos propios para clientes y agenda compartida para el equipo y admite filtros administrativos sin ampliar acceso. |
 | getAppointment   | Detalle autorizado con servicios/observaciones; empleado recibe solo datos operativos.                                     |
-| addNote          | Registra observación por el equipo o administrador, con autor autenticado.                                                 |
+| addNote          | Registra un mensaje del titular o del equipo, con autor autenticado.                                                       |
 | receipt          | Comprobante de trabajo finalizado, visible al dueño y admin. No equivale a una factura fiscal.                             |
 
 ### listAppointments
@@ -2969,6 +3093,7 @@ export function insertMessage(
   kind: 'complaint' | 'feedback',
   body: string,
   submissionId: string | null,
+  rating: number | null = null,
   executor?: Executor,
 );
 ```
@@ -2977,6 +3102,7 @@ export function insertMessage(
 - @param kind - Distingue reclamo general de devolución sobre un lavado.
 - @param body - Texto validado; se almacena como dato, sin interpretar HTML.
 - @param submissionId - Parte finalizado al que se refiere una devolución; NULL en reclamos generales.
+- @param rating - Estrellas de uno a cinco; NULL en reclamos o devoluciones antiguas.
 - @param executor - Conexión opcional para guardar la devolución bajo el bloqueo del turno.
 - @returns Resultado SQL con el identificador generado.
 
@@ -3092,13 +3218,13 @@ export function createReadiness(check: () => Promise<void>): RequestHandler;
 
 ## src/modules/health/salud.repositorio.ts
 
-Verifica MySQL sin escribir. @throws Error si MySQL no responde o no está configurado.
+Comprueba disponibilidad y esquema requerido sin escribir ni consultar datos personales.
 
 [Abrir fuente](../src/modules/health/salud.repositorio.ts)
 
-| Exportación   | Responsabilidad                                                                        |
-| ------------- | -------------------------------------------------------------------------------------- |
-| checkDatabase | Verifica MySQL sin escribir. @throws Error si MySQL no responde o no está configurado. |
+| Exportación   | Responsabilidad                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| checkDatabase | Comprueba disponibilidad y esquema requerido sin escribir ni consultar datos personales. |
 
 ### checkDatabase
 
@@ -3106,8 +3232,8 @@ Verifica MySQL sin escribir. @throws Error si MySQL no responde o no está confi
 export async function checkDatabase(): Promise<void>;
 ```
 
-- @returns `Promise<void>`.
-- @throws Error - Si falla la persistencia o el servicio remoto; se conserva el manejo central de errores.
+- @returns Promesa resuelta solo si la migración 021 y sus columnas están disponibles.
+- @throws Error Si falta configuración, conectividad o el esquema requerido por los mensajes y estrellas.
 
 ## src/modules/health/salud.rutas.ts
 
@@ -5039,6 +5165,27 @@ export async function execute(sql: string, values: unknown[] = [], executor: Exe
 - @param executor - Ejecutor SQL; permite participar en la transacción del llamador.
 - @returns `Promise<ResultSetHeader>`.
 
+## src/utils/coloresVehiculo.ts
+
+Colores de carrocería admitidos para nuevas altas y cambios explícitos de color.
+
+[Abrir fuente](../src/utils/coloresVehiculo.ts)
+
+| Exportación           | Responsabilidad                                                                  |
+| --------------------- | -------------------------------------------------------------------------------- |
+| VEHICLE_COLORS        | Colores de carrocería admitidos para nuevas altas y cambios explícitos de color. |
+| normalizeVehicleColor | Tolera mayúsculas, tildes y nombres comunes; guarda una etiqueta uniforme.       |
+| vehicleColorSchema    | Valida colores en la API, incluso cuando se omite la interfaz de selección.      |
+
+### normalizeVehicleColor
+
+```ts
+export function normalizeVehicleColor(input: string);
+```
+
+- @param input Color ingresado por una aplicación anterior o un formulario actual.
+- @returns Nombre canónico si se reconoce; conserva entradas desconocidas para que Zod las rechace.
+
 ## src/utils/contrasena.ts
 
 Límite por bytes: bcrypt admite como máximo 72 bytes sin truncar.
@@ -5523,6 +5670,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/cliente-empleado.integration.ts)
 
+## tests/comunicacion-valoracion.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/comunicacion-valoracion.integration.ts)
+
 ## tests/contacto-patente.test.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
@@ -5534,6 +5687,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/correcciones-administracion.integration.ts)
+
+## tests/correcciones-profesor.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/correcciones-profesor.test.ts)
 
 ## tests/disponibilidad-motivo.test.ts
 
@@ -5552,6 +5711,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/entorno.test.ts)
+
+## tests/esquema-disponible.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/esquema-disponible.integration.ts)
 
 ## tests/gestion.integration.ts
 

@@ -91,6 +91,7 @@ export async function presentWash(actor: Actor, id: string) {
     decision: submission.decision,
     reviewedAt: submission.reviewedAt ? isoTime(submission.reviewedAt) : null,
     completedByEmployee: Boolean(submission.completedByEmployee),
+    rating: submission.rating,
   };
   if (actor.role === 'client') return { ...publicFields, feedbackId: submission.feedbackId };
   return {

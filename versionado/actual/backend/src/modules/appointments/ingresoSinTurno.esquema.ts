@@ -1,3 +1,4 @@
+import { vehicleColorSchema } from '../../utils/coloresVehiculo.js';
 import { phoneSchema } from '../../utils/datosContacto.js';
 import { z } from 'zod';
 import { vehicleSchema } from '../vehicles/vehiculos.esquema.js';
@@ -17,7 +18,7 @@ export const walkInSchema = z
     customerPhone: phoneSchema.default(''),
     brand: z.string().trim().max(80).default(''),
     model: z.string().trim().max(80).default(''),
-    color: z.string().trim().max(50).default(''),
+    color: z.union([z.literal(''), vehicleColorSchema]).default(''),
     notes: z.string().trim().max(2000).default(''),
   })
   .strict();

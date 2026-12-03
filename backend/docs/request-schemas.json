@@ -272,9 +272,7 @@
         "maxLength": 80
       },
       "color": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 50
+        "type": "string"
       },
       "vehicleTypeId": {
         "type": "string",
@@ -334,9 +332,7 @@
         "maxLength": 80
       },
       "color": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 50
+        "type": "string"
       },
       "vehicleTypeId": {
         "type": "string",
@@ -449,6 +445,14 @@
         "type": "string",
         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
       },
+      "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
       "status": {
         "type": "string",
         "enum": [
@@ -482,7 +486,7 @@
       },
       "scope": {
         "type": "string",
-        "enum": ["today", "all"]
+        "enum": ["today", "all", "pending"]
       },
       "home": {
         "type": "string",
@@ -655,9 +659,7 @@
                 "maxLength": 80
               },
               "color": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 50
+                "type": "string"
               }
             },
             "required": ["plate", "brand", "model", "color"],
@@ -791,9 +793,14 @@
             "type": "string",
             "const": "feedback"
           },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
           "body": {
+            "default": "",
             "type": "string",
-            "minLength": 1,
             "maxLength": 2000
           },
           "appointmentId": {
@@ -801,7 +808,7 @@
             "pattern": "^[1-9]\\d{0,18}$"
           }
         },
-        "required": ["kind", "body", "appointmentId"],
+        "required": ["kind", "rating", "appointmentId"],
         "additionalProperties": false
       }
     ]
@@ -1020,9 +1027,15 @@
         "maxLength": 80
       },
       "color": {
-        "default": "",
-        "type": "string",
-        "maxLength": 50
+        "anyOf": [
+          {
+            "type": "string",
+            "const": ""
+          },
+          {
+            "type": "string"
+          }
+        ]
       },
       "notes": {
         "default": "",

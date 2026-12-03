@@ -37,9 +37,9 @@ function selectedPreset(m: ReturnType<typeof useAppointments>) {
       ? 'new'
       : m.status === 'awaiting_review'
         ? 'review'
-        : m.date === today()
+        : m.from === today() && m.to === today()
           ? 'today'
-          : !m.date
+          : !m.from && !m.to
             ? 'all'
             : '';
 }

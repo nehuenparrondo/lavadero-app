@@ -881,6 +881,16 @@ Composición interna; los tipos y el flujo se consultan en la fuente.
 | ----------- | ---------------------------------------------------------------- |
 | default     | Contrato de tipos o reexportación; consultar la fuente enlazada. |
 
+## src/app/(client)/cancellations.tsx
+
+Composición interna; los tipos y el flujo se consultan en la fuente.
+
+[Abrir fuente](<../src/app/(client)/cancellations.tsx>)
+
+| Exportación | Responsabilidad                                                  |
+| ----------- | ---------------------------------------------------------------- |
+| default     | Contrato de tipos o reexportación; consultar la fuente enlazada. |
+
 ## src/app/(client)/home.tsx
 
 Composición interna; los tipos y el flujo se consultan en la fuente.
@@ -1741,6 +1751,25 @@ export function CancellationNoticeMessage({ notice }: { notice: CancellationNoti
 - @param props Aviso recibido desde la consulta propia del cliente.
 - @returns Mensaje semántico con fecha, vehículo y alternativa para volver a reservar.
 
+## src/components/molecules/CancelarTurnoTarjeta.tsx
+
+Acceso al diálogo con motivo del turno propio; la API verifica plazo y estado.
+
+[Abrir fuente](../src/components/molecules/CancelarTurnoTarjeta.tsx)
+
+| Exportación           | Responsabilidad                                                                |
+| --------------------- | ------------------------------------------------------------------------------ |
+| CancelAppointmentCard | Acceso al diálogo con motivo del turno propio; la API verifica plazo y estado. |
+
+### CancelAppointmentCard
+
+```ts
+export function CancelAppointmentCard({ appointment: a }: { appointment: Appointment });
+```
+
+- @param props Reserva visible para su titular.
+- @returns Resumen y acción para cancelar o consultar un turno ya iniciado.
+
 ## src/components/molecules/CargaEstado.tsx
 
 Estado visible mientras se verifica sesión o se carga una lista.
@@ -1777,11 +1806,12 @@ export function ColorInput(props: {
   value: string;
   onChange: (value: string) => void;
   onBlur?: (() => void) | undefined;
+  optional?: boolean;
 });
 ```
 
-- @param props Nombre del color y callbacks del formulario; conserva colores libres al editar.
-- @returns Selector de 44 puntos con paleta desplegable y entrada personalizada opcional.
+- @param props Nombre del color y callbacks del formulario; admite lectura de valores históricos.
+- @returns Selector de 44 puntos con paleta desplegable y nombres del catálogo autorizado.
 
 ## src/components/molecules/ColorMuestra.tsx
 
@@ -2697,6 +2727,31 @@ export function AppointmentCancellation({ appointment }: { appointment: Appointm
 - @param props Turno autorizado por el servidor, con motivo y autor de cancelación.
 - @returns Contexto de cancelación o nada para los demás estados.
 
+## src/components/molecules/TurnoGrillaFila.tsx
+
+La fila completa abre el detalle del turno, sin botones pequeños por celda.
+
+[Abrir fuente](../src/components/molecules/TurnoGrillaFila.tsx)
+
+| Exportación        | Responsabilidad                                                             |
+| ------------------ | --------------------------------------------------------------------------- |
+| AppointmentGridRow | La fila completa abre el detalle del turno, sin botones pequeños por celda. |
+
+### AppointmentGridRow
+
+```ts
+export function AppointmentGridRow({
+  appointment: a,
+  alternate,
+}: {
+  appointment: Appointment;
+  alternate: boolean;
+});
+```
+
+- @param props Turno autorizado y alternancia visual de la fila.
+- @returns Celdas alineadas con el encabezado y estado legible.
+
 ## src/components/molecules/TurnoObservacion.tsx
 
 Observación guardada con autor y fecha, diferenciada del campo para escribir otra.
@@ -2772,6 +2827,25 @@ export function EmptyState({ title, detail }: { title: string; detail?: string }
 
 - @param props Título del recurso y orientación opcional para el siguiente paso.
 - @returns Panel con ícono decorativo y texto legible con escala de fuente.
+
+## src/components/molecules/ValoracionEstrellas.tsx
+
+Selector de cinco estrellas con etiquetas y selección accesibles.
+
+[Abrir fuente](../src/components/molecules/ValoracionEstrellas.tsx)
+
+| Exportación | Responsabilidad                                                   |
+| ----------- | ----------------------------------------------------------------- |
+| StarRating  | Selector de cinco estrellas con etiquetas y selección accesibles. |
+
+### StarRating
+
+```ts
+export function StarRating({ value, onChange, disabled = false }: RatingProps);
+```
+
+- @param props Valor actual, cambio opcional y bloqueo durante el envío.
+- @returns Cinco objetivos táctiles o visualización de la valoración guardada.
 
 ## src/components/molecules/VehiculoTipoElemento.tsx
 
@@ -2878,6 +2952,51 @@ export function AdminComplaintShortcut({
 
 - @param props Recurso de pendientes actualizado con el tablero.
 - @returns Acceso a la bandeja y error explícito si no se pudo consultar su cantidad.
+
+## src/components/organisms/AgendaAvisosEquipo.tsx
+
+Acceso de mensajes pendientes que permanece visible aunque la cancelación salga de la grilla.
+
+[Abrir fuente](../src/components/organisms/AgendaAvisosEquipo.tsx)
+
+| Exportación       | Responsabilidad                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| TeamAgendaNotices | Acceso de mensajes pendientes que permanece visible aunque la cancelación salga de la grilla. |
+
+### TeamAgendaNotices
+
+```ts
+export function TeamAgendaNotices({ m }: { m: ReturnType<typeof useTeamNotices> });
+```
+
+- @param props Bandeja propia del integrante del equipo y comandos de lectura.
+- @returns Contador con icono de mensaje, motivos completos y confirmación individual.
+
+## src/components/organisms/AgendaRangoFiltros.tsx
+
+Combina patente y extremos independientes del calendario, sin ignorar uno al escribir otro.
+
+[Abrir fuente](../src/components/organisms/AgendaRangoFiltros.tsx)
+
+| Exportación        | Responsabilidad                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| AgendaRangeFilters | Combina patente y extremos independientes del calendario, sin ignorar uno al escribir otro. |
+
+### AgendaRangeFilters
+
+```ts
+export function AgendaRangeFilters({
+  m,
+}: {
+  m: Pick<
+    ReturnType<typeof useAppointments>,
+    'from' | 'to' | 'setFrom' | 'setTo' | 'plate' | 'setPlate'
+  >;
+});
+```
+
+- @param props Modelo paginado de la agenda autorizada.
+- @returns Desde y Hasta inclusivos, aviso de rango invertido y limpieza explícita.
 
 ## src/components/organisms/AsignacionResponsable.tsx
 
@@ -3009,6 +3128,25 @@ export function ClientCancellationNotices({
 
 - @param props Consulta propia y acción persistente de lectura.
 - @returns Cancelaciones con motivo o un error recuperable, sin confundir fallo con lista vacía.
+
+## src/components/organisms/ClienteCancelacionesLista.tsx
+
+Distingue una consulta fallida de una lista vacía de reservas propias.
+
+[Abrir fuente](../src/components/organisms/ClienteCancelacionesLista.tsx)
+
+| Exportación            | Responsabilidad                                                        |
+| ---------------------- | ---------------------------------------------------------------------- |
+| ClientCancellationList | Distingue una consulta fallida de una lista vacía de reservas propias. |
+
+### ClientCancellationList
+
+```ts
+export function ClientCancellationList({ m }: { m: ReturnType<typeof useAppointments> });
+```
+
+- @param props Modelo paginado del cliente que abre la cancelación.
+- @returns Reservas próximas y controles para consultar todas las páginas.
 
 ## src/components/organisms/ClienteMensajeTarjeta.tsx
 
@@ -3495,13 +3633,13 @@ export function RevenueByWeek({ report }: { report: Report });
 
 ## src/components/organisms/LavadoDevolucionFormulario.tsx
 
-Captura una devolución del titular después de que se confirma el trabajo.
+Valora una sola vez un lavado finalizado y conserva devoluciones históricas.
 
 [Abrir fuente](../src/components/organisms/LavadoDevolucionFormulario.tsx)
 
-| Exportación      | Responsabilidad                                                           |
-| ---------------- | ------------------------------------------------------------------------- |
-| WashFeedbackForm | Captura una devolución del titular después de que se confirma el trabajo. |
+| Exportación      | Responsabilidad                                                              |
+| ---------------- | ---------------------------------------------------------------------------- |
+| WashFeedbackForm | Valora una sola vez un lavado finalizado y conserva devoluciones históricas. |
 
 ### WashFeedbackForm
 
@@ -3509,16 +3647,18 @@ Captura una devolución del titular después de que se confirma el trabajo.
 export function WashFeedbackForm({
   appointmentId,
   sent,
+  rating,
   refresh,
 }: {
   appointmentId: string;
   sent: boolean;
+  rating?: number | null;
   refresh: () => Promise<void>;
 });
 ```
 
-- @param props - Identificador del turno, estado del envío y recarga.
-- @returns Formulario o confirmación de envío previo.
+- @param props Turno, envío previo, estrellas guardadas y recarga del detalle.
+- @returns Selector sin valor inicial o confirmación de la valoración persistida.
 
 ## src/components/organisms/MarcaInicio.tsx
 
@@ -4681,7 +4821,7 @@ Adapta la paginación del recurso sin repetirla entre experiencias.
 export function AppointmentPagination({
   manager: m,
 }: {
-  manager: ReturnType<typeof useAppointments>;
+  manager: Pick<ReturnType<typeof useAppointments>, 'data' | 'page' | 'setPage'>;
 });
 ```
 
@@ -4808,6 +4948,25 @@ export function AppointmentVehicleAttachment({
 
 - @param props Turno propio y recarga del detalle después de vincular el vehículo.
 - @returns Formulario exclusivo del cliente y opción de usar un vehículo propio existente.
+
+## src/components/organisms/TurnosGrilla.tsx
+
+Tabla operativa contenida en el ancho disponible del teléfono o escritorio.
+
+[Abrir fuente](../src/components/organisms/TurnosGrilla.tsx)
+
+| Exportación      | Responsabilidad                                                             |
+| ---------------- | --------------------------------------------------------------------------- |
+| AppointmentsGrid | Tabla operativa contenida en el ancho disponible del teléfono o escritorio. |
+
+### AppointmentsGrid
+
+```ts
+export function AppointmentsGrid({ items }: { items: Appointment[] });
+```
+
+- @param props Turnos de la página autorizada por la API.
+- @returns Grilla con encabezado, filas pulsables y desplazamiento horizontal local.
 
 ## src/components/organisms/UsuarioColeccion.tsx
 
@@ -5119,13 +5278,13 @@ Roles y etiquetas compartidos por los filtros y el editor administrativo.
 
 ## src/constants/coloresVehiculo.ts
 
-Paleta descriptiva; se guarda el nombre, no un código exclusivo del selector.
+Muestras decorativas derivadas del catálogo único que también valida la API.
 
 [Abrir fuente](../src/constants/coloresVehiculo.ts)
 
-| Exportación   | Responsabilidad                                                               |
-| ------------- | ----------------------------------------------------------------------------- |
-| vehicleColors | Paleta descriptiva; se guarda el nombre, no un código exclusivo del selector. |
+| Exportación         | Responsabilidad                                                              |
+| ------------------- | ---------------------------------------------------------------------------- |
+| vehicleColorPalette | Muestras decorativas derivadas del catálogo único que también valida la API. |
 
 ## src/constants/iconoRutas.ts
 
@@ -5223,6 +5382,17 @@ Motivo obligatorio visible al cliente y conservado con la cancelación.
 | cancellationFields    | Motivo obligatorio visible al cliente y conservado con la cancelación. |
 | appointmentNoteFields | Observación del equipo, atribuida en el servidor a quien la escribe.   |
 
+## src/constants/vehiculoColores.ts
+
+Catálogo de carrocería; el servidor valida las mismas etiquetas, sin cambiar datos históricos.
+
+[Abrir fuente](../src/constants/vehiculoColores.ts)
+
+| Exportación       | Responsabilidad                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| vehicleColors     | Catálogo de carrocería; el servidor valida las mismas etiquetas, sin cambiar datos históricos. |
+| vehicleColorField | Selector reutilizado en garaje, vehículo posterior e ingreso presencial.                       |
+
 ## src/context/ContextoAutenticacion.tsx
 
 Contexto de sesión compartido por las experiencias de los tres roles.
@@ -5309,6 +5479,25 @@ export function appointmentCommands(
 - @param flags Selección de responsable y controles locales de diálogos/formularios, no permisos de seguridad.
 - @param mutate Envía el comando, conserva mensajes y consulta el estado confirmado.
 - @returns Comandos de asignación, cancelación con motivo, inicio, confirmación y nota; cerrar un diálogo requiere éxito.
+
+## src/hooks/useAbrirCancelacion.ts
+
+Abre una sola vez el diálogo pedido desde Cancelar turno, luego de conocer los permisos.
+
+[Abrir fuente](../src/hooks/useAbrirCancelacion.ts)
+
+| Exportación              | Responsabilidad                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| useRequestedCancellation | Abre una sola vez el diálogo pedido desde Cancelar turno, luego de conocer los permisos. |
+
+### useRequestedCancellation
+
+```ts
+export function useRequestedCancellation(m: ReturnType<typeof useAppointmentDetail>);
+```
+
+- @param m Detalle autorizado, disponibilidad de cancelación y setter del diálogo.
+- @returns Si el acceso solicitó cancelar, para explicar cualquier restricción de plazo.
 
 ## src/hooks/useAccion.ts
 
@@ -5470,6 +5659,25 @@ export function useAuth();
 - @returns Contexto vigente de usuario, restauración y acciones de sesión.
 - @throws Error - Cuando no se cumple una precondición indicada en esta operación.
 
+## src/hooks/useAvisosEquipo.ts
+
+Mantiene los avisos del equipo y confirma lectura solamente después del éxito del servidor.
+
+[Abrir fuente](../src/hooks/useAvisosEquipo.ts)
+
+| Exportación    | Responsabilidad                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| useTeamNotices | Mantiene los avisos del equipo y confirma lectura solamente después del éxito del servidor. |
+
+### useTeamNotices
+
+```ts
+export function useTeamNotices(enabled: boolean);
+```
+
+- @param enabled Habilita consultas solo para administración y empleados.
+- @returns Bandeja, contador y acción idempotente con errores visibles.
+
 ## src/hooks/useBuscarSeleccionar.ts
 
 Maneja la búsqueda y cierra el diálogo al elegir una opción.
@@ -5550,28 +5758,23 @@ export function useAppointmentPayment(
 
 ## src/hooks/useColorVehiculo.ts
 
-Mantiene el borrador dentro del diálogo y solo publica un color al elegir o guardar.
+Publica solamente nombres del catálogo vigente y conserva el valor cuando se cancela.
 
 [Abrir fuente](../src/hooks/useColorVehiculo.ts)
 
-| Exportación     | Responsabilidad                                                                      |
-| --------------- | ------------------------------------------------------------------------------------ |
-| useVehicleColor | Mantiene el borrador dentro del diálogo y solo publica un color al elegir o guardar. |
+| Exportación     | Responsabilidad                                                                       |
+| --------------- | ------------------------------------------------------------------------------------- |
+| useVehicleColor | Publica solamente nombres del catálogo vigente y conserva el valor cuando se cancela. |
 
 ### useVehicleColor
 
 ```ts
-export function useVehicleColor(
-  value: string,
-  onChange: (value: string) => void,
-  onBlur?: () => void,
-);
+export function useVehicleColor(onChange: (value: string) => void, onBlur?: () => void);
 ```
 
-- @param value Nombre actual del campo, incluidos colores personalizados anteriores.
-- @param onChange Publica el nombre que se enviará a la API.
-- @param onBlur Notifica que terminó la interacción con el campo.
-- @returns Visibilidad, borrador y acciones que conservan el valor al cancelar.
+- @param onChange Guarda el nombre autorizado en el formulario.
+- @param onBlur Notifica el cierre de la interacción.
+- @returns Visibilidad y acciones del selector de color.
 
 ## src/hooks/useConexionAviso.ts
 
@@ -6148,7 +6351,7 @@ export function useWashFeedback(appointmentId: string, refresh: () => Promise<vo
 
 - @param appointmentId - Turno finalizado sobre el que se envía la devolución.
 - @param refresh - Vuelve a consultar el detalle tras confirmar el envío.
-- @returns Estado del envío y función para enviar el texto.
+- @returns Estado del envío y función para enviar entre una y cinco estrellas.
 
 ## src/hooks/useMensajesCliente.ts
 
@@ -6488,6 +6691,24 @@ export function useDashboard();
 ```
 
 - @returns Usuario, reporte diario, pendientes desde hoy, semanas del mes y recarga conjunta.
+
+## src/hooks/useResumenPendientes.ts
+
+Aplica fechas y patente directamente sobre la grilla del Resumen.
+
+[Abrir fuente](../src/hooks/useResumenPendientes.ts)
+
+| Exportación         | Responsabilidad                                                   |
+| ------------------- | ----------------------------------------------------------------- |
+| useDashboardPending | Aplica fechas y patente directamente sobre la grilla del Resumen. |
+
+### useDashboardPending
+
+```ts
+export function useDashboardPending();
+```
+
+- @returns Página de solicitudes sin iniciar y filtros que comparten el contador del tablero.
 
 ## src/hooks/useRetornoOAuthWeb.ts
 
@@ -7075,6 +7296,24 @@ export function ResetPasswordScreen();
 
 - @returns Formulario de restablecimiento o instrucción de solicitar un enlace válido.
 
+## src/screens/client/PantallaCancelarTurnos.tsx
+
+Ofrece cancelación con motivo, conservando el plazo y la autorización del backend.
+
+[Abrir fuente](../src/screens/client/PantallaCancelarTurnos.tsx)
+
+| Exportación              | Responsabilidad                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| CancelAppointmentsScreen | Ofrece cancelación con motivo, conservando el plazo y la autorización del backend. |
+
+### CancelAppointmentsScreen
+
+```ts
+export function CancelAppointmentsScreen();
+```
+
+- @returns Apartado de turnos próximos propios con acceso al diálogo de cancelación.
+
 ## src/screens/client/PantallaDetalleTurno.tsx
 
 Detalle de reserva con controles del rol, notas y comprobante histórico.
@@ -7247,6 +7486,29 @@ export function EmployeeAgendaScreen({ history = false }: { history?: boolean })
 - @param props history abre la consulta general por fecha/patente; no concede permisos adicionales.
 - @returns Pendientes de hoy sin selector de fecha, o historial consultable con sus filtros.
 
+## src/theme/agenda.estilos.ts
+
+Columnas estables: el desplazamiento horizontal no afecta al resto de la pantalla.
+
+[Abrir fuente](../src/theme/agenda.estilos.ts)
+
+| Exportación   | Responsabilidad                                                                    |
+| ------------- | ---------------------------------------------------------------------------------- |
+| agendaColumns | Columnas estables: el desplazamiento horizontal no afecta al resto de la pantalla. |
+| agendaStyles  | Bordes, espacios y alineaciones compartidos entre encabezado y filas.              |
+| gridRowColors | Aplica contraste del tema y realimentación táctil a una fila.                      |
+
+### gridRowColors
+
+```ts
+export function gridRowColors(colors: Palette, alternate: boolean, pressed: boolean);
+```
+
+- @param colors Paleta activa del usuario.
+- @param alternate Alternancia de filas para facilitar la lectura horizontal.
+- @param pressed Estado táctil de la fila.
+- @returns Colores semánticos de borde y superficie.
+
 ## src/theme/espacioTrabajo.estilos.ts
 
 Distribución de la aplicación: navegación persistente y una sola región desplazable.
@@ -7317,6 +7579,27 @@ Escala visual compartida. El contenido se adapta al viewport y a la escala de te
 | Exportación | Responsabilidad                                                                      |
 | ----------- | ------------------------------------------------------------------------------------ |
 | tokens      | Escala visual compartida. El contenido se adapta al viewport y a la escala de texto. |
+
+## src/theme/valoracion.estilos.ts
+
+Objetivos táctiles de al menos 48 puntos para seleccionar estrellas.
+
+[Abrir fuente](../src/theme/valoracion.estilos.ts)
+
+| Exportación  | Responsabilidad                                                      |
+| ------------ | -------------------------------------------------------------------- |
+| ratingStyles | Objetivos táctiles de al menos 48 puntos para seleccionar estrellas. |
+
+## src/types/avisosEquipo.ts
+
+Aviso del cliente, persistente y con lectura independiente para cada integrante del equipo.
+
+[Abrir fuente](../src/types/avisosEquipo.ts)
+
+| Exportación | Responsabilidad                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| TeamNotice  | Aviso del cliente, persistente y con lectura independiente para cada integrante del equipo. |
+| TeamInbox   | El contador incluye los avisos no cargados en la primera tanda de cincuenta.                |
 
 ## src/types/cancelacion.ts
 
@@ -7471,6 +7754,25 @@ export async function revalidateResources(...resources: { revalidate: () => Prom
 - @param resources Consultas relacionadas visibles en la pantalla.
 - @returns Promesa de la recarga silenciosa del conjunto.
 
+## src/utils/agendaGrilla.ts
+
+Prepara las celdas sin perder las reservas que todavía no tienen patente.
+
+[Abrir fuente](../src/utils/agendaGrilla.ts)
+
+| Exportación          | Responsabilidad                                                           |
+| -------------------- | ------------------------------------------------------------------------- |
+| appointmentGridCells | Prepara las celdas sin perder las reservas que todavía no tienen patente. |
+
+### appointmentGridCells
+
+```ts
+export function appointmentGridCells(a: Appointment);
+```
+
+- @param a Turno proyectado por la API según el rol del usuario.
+- @returns Fecha, cliente, identidad del vehículo y servicios contratados.
+
 ## src/utils/agendaPredefinidos.ts
 
 Genera filtros consistentes al abrir una agenda.
@@ -7481,6 +7783,7 @@ Genera filtros consistentes al abrir una agenda.
 | -------------------- | --------------------------------------------------------------------- |
 | initialAgendaFilters | Genera filtros consistentes al abrir una agenda.                      |
 | agendaPreset         | Cada bandeja descarta filtros incompatibles de una consulta anterior. |
+| clearAgendaAdvanced  | Limpia solo los filtros de gestión sin cambiar el rango elegido.      |
 
 ### initialAgendaFilters
 
@@ -7500,6 +7803,15 @@ export function agendaPreset(preset: string);
 
 - @param preset Identificador del acceso rápido.
 - @returns Fecha, estado y cola combinables con el historial del rol.
+
+### clearAgendaAdvanced
+
+```ts
+export function clearAgendaAdvanced(current: ReturnType<typeof initialAgendaFilters>);
+```
+
+- @param current Filtros actuales de la agenda.
+- @returns Copia sin estado, titular ni responsable elegidos.
 
 ## src/utils/alternarOpcion.ts
 
@@ -8868,6 +9180,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/contacto-patente.test.ts)
+
+## tests/correcciones-profesor.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/correcciones-profesor.test.ts)
 
 ## tests/espacioTrabajo.test.ts
 

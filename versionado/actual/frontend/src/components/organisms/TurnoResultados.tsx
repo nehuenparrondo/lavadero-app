@@ -1,3 +1,4 @@
+import { TeamAgendaNotices } from './AgendaAvisosEquipo';
 import { useRouter } from 'expo-router';
 import type { useAppointments } from '../../hooks/useTurnos';
 import { appointmentListTitle } from '../../utils/turnoListaTitulo';
@@ -25,6 +26,7 @@ export function AppointmentResults({
       {m.mode !== 'employee' && (
         <Button label="+ Reservar turno" onPress={() => router.push('/booking')} />
       )}
+      {m.mode !== 'client' && <TeamAgendaNotices m={m.notices} />}
       <AppointmentFilters manager={m} />
       <AppointmentList m={m} />
       <AppointmentPagination manager={m} />

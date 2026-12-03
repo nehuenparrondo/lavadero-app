@@ -29,6 +29,14 @@ export const appointmentQuerySchema = paginationSchema.extend({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/u)
     .optional(),
+  from: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/u)
+    .optional(),
+  to: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/u)
+    .optional(),
   status: z.enum(APPOINTMENT_STATUS).optional(),
   clientId: id.optional(),
   employeeId: id.optional(),
@@ -39,7 +47,7 @@ export const appointmentQuerySchema = paginationSchema.extend({
     .optional(),
   history: z.enum(['true', 'false']).optional(),
   queue: z.enum(['requested']).optional(),
-  scope: z.enum(['today', 'all']).optional(),
+  scope: z.enum(['today', 'all', 'pending']).optional(),
   home: z.enum(['true']).optional(),
 });
 /** Selección de disponibilidad sin crear reservas. */

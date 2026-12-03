@@ -7,7 +7,7 @@ import { Pagination } from '../molecules/Paginacion';
 export function AppointmentPagination({
   manager: m,
 }: {
-  manager: ReturnType<typeof useAppointments>;
+  manager: Pick<ReturnType<typeof useAppointments>, 'data' | 'page' | 'setPage'>;
 }) {
   return m.data ? (
     <Pagination page={m.page} total={m.data.total} limit={m.data.limit} onChange={m.setPage} />

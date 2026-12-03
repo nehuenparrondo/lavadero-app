@@ -9,6 +9,8 @@ export function initialAgendaFilters(mode: string, history: boolean) {
   return {
     history,
     date: mode === 'client' || history ? '' : today(),
+    from: mode !== 'client' && !history ? today() : '',
+    to: '',
     status: '',
     clientId: '',
     employeeId: '',
@@ -23,11 +25,21 @@ export function initialAgendaFilters(mode: string, history: boolean) {
  */
 export function agendaPreset(preset: string) {
   return {
-    date: preset === 'today' ? today() : '',
+    date: '',
+    from: preset === 'today' ? today() : '',
+    to: preset === 'today' ? today() : '',
     status: preset === 'review' ? 'awaiting_review' : '',
     queue: preset === 'new' ? 'requested' : '',
     clientId: '',
     employeeId: '',
     plate: '',
   };
+}
+
+/** Limpia solo los filtros de gestión sin cambiar el rango elegido.
+ * @param current Filtros actuales de la agenda.
+ * @returns Copia sin estado, titular ni responsable elegidos.
+ */
+export function clearAgendaAdvanced(current: ReturnType<typeof initialAgendaFilters>) {
+  return { ...current, status: '', clientId: '', employeeId: '' };
 }

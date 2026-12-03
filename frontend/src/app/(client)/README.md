@@ -6,14 +6,15 @@ Composición de rutas de Expo Router. Cada archivo delega su contenido y el layo
 
 ## Archivos y responsabilidades
 
-| Archivo                              | Responsabilidad                                                      |
-| ------------------------------------ | -------------------------------------------------------------------- |
-| [_layout.tsx](_layout.tsx)           | Cinco destinos del cliente, protegidos por el layout raíz.           |
-| [appointments.tsx](appointments.tsx) | Composición interna; los tipos y el flujo se consultan en la fuente. |
-| [home.tsx](home.tsx)                 | Composición interna; los tipos y el flujo se consultan en la fuente. |
-| [profile.tsx](profile.tsx)           | Composición interna; los tipos y el flujo se consultan en la fuente. |
-| [services.tsx](services.tsx)         | Composición interna; los tipos y el flujo se consultan en la fuente. |
-| [vehicles.tsx](vehicles.tsx)         | Composición interna; los tipos y el flujo se consultan en la fuente. |
+| Archivo                                | Responsabilidad                                                      |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| [_layout.tsx](_layout.tsx)             | Cinco destinos del cliente, protegidos por el layout raíz.           |
+| [appointments.tsx](appointments.tsx)   | Composición interna; los tipos y el flujo se consultan en la fuente. |
+| [cancellations.tsx](cancellations.tsx) | Composición interna; los tipos y el flujo se consultan en la fuente. |
+| [home.tsx](home.tsx)                   | Composición interna; los tipos y el flujo se consultan en la fuente. |
+| [profile.tsx](profile.tsx)             | Composición interna; los tipos y el flujo se consultan en la fuente. |
+| [services.tsx](services.tsx)           | Composición interna; los tipos y el flujo se consultan en la fuente. |
+| [vehicles.tsx](vehicles.tsx)           | Composición interna; los tipos y el flujo se consultan en la fuente. |
 
 ## Mantenimiento
 

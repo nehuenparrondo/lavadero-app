@@ -1,3 +1,4 @@
+import { useRequestedCancellation } from '../../hooks/useAbrirCancelacion';
 import { useLocalSearchParams } from 'expo-router';
 import { LoadingState } from '../../components/molecules/CargaEstado';
 import { Notice } from '../../components/molecules/Aviso';
@@ -21,6 +22,7 @@ export function AppointmentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const m = useAppointmentDetail(typeof id === 'string' ? id : '');
   const a = m.detail.data;
+  const requestedCancel = useRequestedCancellation(m);
   return (
     <Screen
       refreshing={m.detail.loading}
@@ -34,6 +36,7 @@ export function AppointmentDetailScreen() {
         message={m.action.message}
         onRetry={m.refresh}
       />
+      {a && requestedCancel && !m.canCancel && <CancellationUnavailable />}
       {a && <AppointmentContent m={m} />}
     </Screen>
   );
@@ -83,4 +86,11 @@ function PendingVehicle({ m }: { m: ReturnType<typeof useAppointmentDetail> }) {
       <Notice message="Cuando tu turno esté confirmado, completá los datos de tu vehículo desde esta pantalla." />
     );
   return <AppointmentVehicleAttachment appointment={a} refresh={m.refresh} />;
+}
+
+/** Explica por qué el enlace no puede abrir el diálogo sin omitir la alternativa de comunicación. */
+function CancellationUnavailable() {
+  return (
+    <Notice message="Este turno no admite cancelación desde la app por su estado o por la anticipación requerida. Podés escribirle al equipo en los mensajes del turno." />
+  );
 }

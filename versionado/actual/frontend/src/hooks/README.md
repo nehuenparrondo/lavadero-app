@@ -10,6 +10,7 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [perfilComandos.ts](perfilComandos.ts)                               | Operaciones propias; cambiar contraseña revoca sesiones e inicia nuevamente el acceso.                  |
 | [turnoComandos.ts](turnoComandos.ts)                                 | Traduce acciones del detalle a comandos; la API vuelve a comprobar cada permiso.                        |
+| [useAbrirCancelacion.ts](useAbrirCancelacion.ts)                     | Abre una sola vez el diálogo pedido desde Cancelar turno, luego de conocer los permisos.                |
 | [useAccion.ts](useAccion.ts)                                         | Ejecuta una acción y publica carga/error/resultado sin propagar errores a la vista.                     |
 | [useActualizarAlRegresar.ts](useActualizarAlRegresar.ts)             | Actualiza al regresar a la ruta/app y, opcionalmente, mientras se usa una agenda.                       |
 | [useAgendaLista.ts](useAgendaLista.ts)                               | Traduce filtros visuales a la consulta; el servidor decide la visibilidad efectiva.                     |
@@ -18,11 +19,12 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useAlturaAcceso.web.ts](useAlturaAcceso.web.ts)                     | Sigue tamaño y desplazamiento de Safari cuando el teclado mueve la ventana visual.                      |
 | [useAsistencia.ts](useAsistencia.ts)                                 | Usa la fecha oficial del servidor y recarga el fichaje tras cada llegada.                               |
 | [useAutenticacion.ts](useAutenticacion.ts)                           | Accede a sesión verificada. @throws Error si falta AuthProvider.                                        |
+| [useAvisosEquipo.ts](useAvisosEquipo.ts)                             | Mantiene los avisos del equipo y confirma lectura solamente después del éxito del servidor.             |
 | [useBuscarSeleccionar.ts](useBuscarSeleccionar.ts)                   | Maneja la búsqueda y cierra el diálogo al elegir una opción.                                            |
 | [useCancelacionAvisos.ts](useCancelacionAvisos.ts)                   | Consulta avisos propios y confirma su lectura en el servidor.                                           |
 | [useCatalogo.ts](useCatalogo.ts)                                     | Compone consulta, edición de servicio y edición de tarifa como responsabilidades separadas.             |
 | [useCobroTurno.ts](useCobroTurno.ts)                                 | Mantiene la misma clave al reintentar un pago y la renueva solo tras su confirmación.                   |
-| [useColorVehiculo.ts](useColorVehiculo.ts)                           | Mantiene el borrador dentro del diálogo y solo publica un color al elegir o guardar.                    |
+| [useColorVehiculo.ts](useColorVehiculo.ts)                           | Publica solamente nombres del catálogo vigente y conserva el valor cuando se cancela.                   |
 | [useConexionAviso.ts](useConexionAviso.ts)                           | Evita parpadeos en conexiones rápidas y explica esperas prolongadas en la app.                          |
 | [useConfiguracion.ts](useConfiguracion.ts)                           | Configuración operativa con horario local y capacidad simultánea.                                       |
 | [useConfirmacionCerrarSesion.ts](useConfirmacionCerrarSesion.ts)     | Pide confirmación antes de borrar la sesión persistente de cualquiera de los tres roles.                |
@@ -69,6 +71,7 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useRestaurarDestino.ts](useRestaurarDestino.ts)                     | Conserva el enlace solicitado mientras las guardas esperan la sesión.                                   |
 | [useRestaurarSesion.ts](useRestaurarSesion.ts)                       | Conserva credenciales ante una caída de conexión y permite reintentar el arranque.                      |
 | [useResumen.ts](useResumen.ts)                                       | Datos del tablero; refresca resumen y solicitudes como una sola acción de pantalla.                     |
+| [useResumenPendientes.ts](useResumenPendientes.ts)                   | Aplica fechas y patente directamente sobre la grilla del Resumen.                                       |
 | [useRetornoOAuthWeb.ts](useRetornoOAuthWeb.ts)                       | Consume el retorno web una vez, validando state/PKCE antes de guardar sesión.                           |
 | [useSeleccionReserva.ts](useSeleccionReserva.ts)                     | Cada cambio de titular, categoría, servicios o día invalida el inicio elegido.                          |
 | [useServicioEditor.ts](useServicioEditor.ts)                         | Separa la edición de la definición del servicio de sus tarifas por categoría.                           |

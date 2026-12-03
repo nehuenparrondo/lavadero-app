@@ -1,4 +1,5 @@
-import type { Appointment, Page, Report } from '../types/entidades';
+import { useDashboardPending } from './useResumenPendientes';
+import type { Page, Report } from '../types/entidades';
 import type { CustomerMessage } from '../types/operaciones';
 import { useAuth } from './useAutenticacion';
 import { useRemoteData } from './useDatosRemotos';
@@ -13,10 +14,7 @@ export function useDashboard() {
     state: 'open',
     limit: 1,
   });
-  const pending = useRemoteData<Page<Appointment>>('/appointments', {
-    queue: 'requested',
-    limit: 5,
-  });
+  const pending = useDashboardPending();
   const refresh = async () => {
     await Promise.all([
       report.refresh(),

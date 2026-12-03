@@ -1,4 +1,5 @@
 import type { useAppointments } from '../../hooks/useTurnos';
+import { TeamAgendaNotices } from './AgendaAvisosEquipo';
 import { Notice } from '../molecules/Aviso';
 import { SectionHeader } from '../molecules/SeccionCabecera';
 import { AppointmentFilters } from './TurnoFiltros';
@@ -16,14 +17,15 @@ export function EmployeeAppointmentResults({
   return (
     <>
       <SectionHeader
-        title={m.history ? 'Todos los turnos' : 'Hoy'}
+        title={m.history ? 'Todos los turnos' : 'Lavados pendientes'}
         subtitle={
           m.history
-            ? 'Elegí una fecha o buscá un vehículo por patente.'
+            ? 'Buscá por patente y rango de fechas.'
             : 'Al finalizar un lavado, sale de esta lista y queda en Mi historial.'
         }
       />
-      {m.history && <AppointmentFilters manager={m} />}
+      <TeamAgendaNotices m={m.notices} />
+      <AppointmentFilters manager={m} />
       <Notice error={m.summaryError} onRetry={m.refresh} />
       <AppointmentList m={m} />
       <AppointmentPagination manager={m} />

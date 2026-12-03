@@ -1,3 +1,4 @@
+import { AgendaRangeFilters } from './AgendaRangoFiltros';
 import type { useAppointments } from '../../hooks/useTurnos';
 import { Button } from '../atoms/Boton';
 import { DateInput } from '../molecules/FechaEntrada';
@@ -30,7 +31,7 @@ export function AppointmentFilters({
         />
       )}
       {m.mode !== 'client' && <AppointmentAgendaPresets m={m} />}
-      <AgendaSearch m={m} />
+      {m.mode === 'client' ? <AgendaSearch m={m} /> : <AgendaRangeFilters m={m} />}
       {m.mode === 'admin' && <AppointmentAdvancedFilters m={m} />}
     </Card>
   );

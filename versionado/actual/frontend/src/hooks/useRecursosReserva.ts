@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { Availability } from '../types/entidades';
 import { bookingOptions } from '../utils/reservaSeleccion';
 import { useBookingOptions } from './useOpcionesReserva';
@@ -15,6 +16,10 @@ export function useBookingResources(
   const options = useBookingOptions(admin);
   const types = (options.types.data ?? []).filter((t) => t.isActive);
   const selection = bookingOptions(s, types, options.services.data ?? []);
+  const soleWash = selection.washes.length === 1 ? selection.washes[0]!.id : '';
+  useEffect(() => {
+    if (soleWash && s.baseId !== soleWash) s.setBaseId(soleWash);
+  }, [soleWash, s.baseId, s.setBaseId]);
   const availability = useRemoteData<Availability>(
     '/availability',
     { date: s.date, vehicleTypeId: s.vehicleTypeId, serviceIds: s.serviceIds },

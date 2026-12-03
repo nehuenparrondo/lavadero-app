@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { agendaPreset, initialAgendaFilters } from '../utils/agendaPredefinidos';
+import {
+  agendaPreset,
+  initialAgendaFilters,
+  clearAgendaAdvanced,
+} from '../utils/agendaPredefinidos';
 /** Filtros locales; no sustituyen las restricciones de propiedad aplicadas por la API.
  * @param mode - Experiencia o preferencia seleccionada dentro de su unión de tipos.
  * @param history - Selecciona trabajos anteriores en lugar de próximas visitas.
@@ -24,17 +28,13 @@ export function useAppointmentFiltersState(
     setHistory: (v: boolean) =>
       setFilters((current) => ({ ...current, history: v, date: '' })),
     setDate: (v: string) => set('date', v),
+    setFrom: (v: string) => set('from', v),
+    setTo: (v: string) => set('to', v),
     setStatus: (v: string) => setFilters((current) => ({ ...current, status: v, queue: '' })),
     setClientId: (v: string) => set('clientId', v),
     setEmployeeId: (v: string) => set('employeeId', v),
     setPlate: (v: string) => set('plate', v),
     choosePreset: (v: string) => setFilters((current) => ({ ...current, ...agendaPreset(v) })),
-    clearAdvanced: () =>
-      setFilters((current) => ({
-        ...current,
-        status: '',
-        clientId: '',
-        employeeId: '',
-      })),
+    clearAdvanced: () => setFilters(clearAgendaAdvanced),
   };
 }

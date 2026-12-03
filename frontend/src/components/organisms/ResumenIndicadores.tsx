@@ -31,7 +31,7 @@ export function DashboardIndicators({
       <MetricTile
         label="Lavados pendientes"
         value={pending.data ? String(pending.data.total) : '—'}
-        detail="Sin iniciar · hoy y próximos días"
+        detail="Sin iniciar · rango seleccionado"
         icon="calendar"
       />
     </View>

@@ -49,8 +49,9 @@ export async function createMessage(actor: Actor, input: z.infer<typeof messageS
     const result = await insertMessage(
       actor.id,
       input.kind,
-      input.body,
+      input.body || `Valoración: ${input.rating}/5 estrellas.`,
       submissionId,
+      input.rating,
       connection,
     );
     return { id: String(result.insertId) };

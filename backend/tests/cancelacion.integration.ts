@@ -39,7 +39,7 @@ test('cancelación, observaciones y lectura se conservan en MariaDB con permisos
   await api('get', '/appointments/cancellation-notices').expect(401);
   await api('get', '/appointments/cancellation-notices', owner.accessToken).expect(403);
   await api('get', '/appointments/cancellation-notices', staff.accessToken).expect(403);
-  await api('post', path + '/notes', customer.accessToken, { body: note }).expect(403);
+  await api('post', path + '/notes', outsider.accessToken, { body: note }).expect(404);
   await api('post', path + '/notes', owner.accessToken, { body: '   ' }).expect(400);
   await api('post', path + '/notes', owner.accessToken, {
     body: note,

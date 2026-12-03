@@ -29,15 +29,15 @@ Al entrar verás **Resumen**. Revisá:
 | Ingresos registrados    | Cobros registrados hoy. Reservar un turno todavía no cuenta como ingreso.                                                              |
 | Ingresos por semana     | Compara los cobros por semanas del mes.                                                                                                |
 | Servicios más pedidos   | Muestra las cantidades de servicios contratados en el período.                                                                         |
-| Reclamos y devoluciones | Permite abrir los mensajes pendientes de respuesta.                                                                                    |
+| Reclamos y valoraciones | Permite abrir los mensajes pendientes de respuesta.                                                                                    |
 
-Tocá una tarjeta de turno para ver cliente, fecha, vehículo, servicios, responsable, observaciones y saldo. Los turnos anteriores no se borran: se consultan desde **Turnos**, fuera de **Nuevas solicitudes**.
+Tocá una fila de la grilla para ver cliente, fecha, vehículo, servicios, responsable, observaciones y saldo. Los turnos anteriores no se borran: se consultan desde **Turnos**, fuera de **Nuevas solicitudes**.
 
 ### 2. Registrar un auto que llegó sin turno
 
 1. Abrí **Auto sin turno**.
 2. Escribí la **Patente** y elegí el **Tipo de vehículo**. No hace falta que tenga cuenta ni que el auto esté en el garaje.
-3. Podés elegir **Color** desde la paleta o escribir otro color. Elegí el lavado y los extras. **Agregar contacto u observaciones (opcional)** permite anotar nombre, teléfono, marca, modelo o indicaciones.
+3. Podés elegir **Color** desde la paleta. Elegí el lavado y los extras. **Agregar contacto u observaciones (opcional)** permite anotar nombre, teléfono, marca, modelo o indicaciones.
 4. Revisá el importe, la duración y el primer lugar disponible de hoy.
 5. Tocá **Registrar auto sin turno**. Esperá **Ingreso confirmado**; desde allí podés **Ver turno** o **Registrar otro auto**.
 
@@ -46,7 +46,7 @@ Tocá una tarjeta de turno para ver cliente, fecha, vehículo, servicios, respon
 ### 3. Consultar turnos y guardar al responsable
 
 1. Abrí **Turnos** y elegí **Hoy**, **Todas las fechas** o **Nuevas solicitudes**.
-2. Buscá por patente; al buscarla, la consulta no queda limitada a la fecha elegida. **Más filtros** permite acotar por cliente, empleado o estado.
+2. Consultá la grilla de fecha, cliente, vehículo y servicio. Combiná la patente con **Desde** y **Hasta** (incluyen ambos días); podés dejar un extremo vacío. En móvil deslizá la grilla a los lados. **Más filtros** permite acotar por cliente, empleado o estado.
 3. Abrí el turno. Si admite reasignación, en **Empleado responsable** elegí un empleado activo y tocá **Guardar responsable**.
 4. Esperá **Responsable guardado** y comprobá **Responsable actual**. También podés guardar al empleado que ya figuraba asignado, incluido Empleado 1.
 
@@ -58,7 +58,7 @@ Las reservas nuevas se confirman automáticamente. **Confirmar turno** aparece p
 
 Para cancelar, abrí el turno, tocá **Cancelar turno**, escribí un motivo concreto y confirmá. **El motivo es obligatorio**: por ejemplo, «Corte de agua en el local». El cliente recibe el aviso y el motivo en su Inicio. La cancelación y su autor quedan guardados.
 
-Para una indicación sobre el trabajo, escribí en **Nueva observación** y tocá **Agregar observación**. Comprobá que aparezca en la lista. Las observaciones conservan texto, autor y fecha; no reemplazan el motivo de una cancelación.
+Para una indicación o respuesta, abrí **Mensajes y observaciones del turno**, escribí el mensaje y tocá **Enviar mensaje**. Comprobá que aparezca en la lista. Las observaciones conservan texto, autor y fecha; no reemplazan el motivo de una cancelación.
 
 ### 5. Administrar clientes y empleados
 
@@ -103,7 +103,7 @@ En el detalle de un turno en proceso o finalizado, **Registrar cobro** permite i
 
 El responsable habilitado puede finalizar directamente después de cobrar el total: no necesita aprobación administrativa. Si un empleado sin permiso de cobros envía un parte a verificación, abrilo desde **Verificar lavados**, compará el trabajo y elegí **Confirmar lavado realizado** o **Devolver al empleado**, indicando qué debe corregir. La aprobación respeta el horario laboral.
 
-En **Reclamos y devoluciones**, abrí el mensaje pendiente, leé el texto y escribí la respuesta. El cliente puede consultarla desde su cuenta. Una devolución de un lavado incluye el responsable y la descripción de lo realizado; un reclamo general puede no estar ligado a un turno.
+En **Reclamos y valoraciones**, abrí el mensaje pendiente, leé el texto y escribí la respuesta. El cliente puede consultarla desde su cuenta. Una valoración del lavado muestra sus estrellas, el responsable y la descripción de lo realizado; un reclamo general puede no estar ligado a un turno.
 
 En **Reportes**, elegí el período. Los cobros se agrupan por la fecha en que fueron registrados; los trabajos finalizados usan la fecha de fin agendada. Por eso ambos totales pueden corresponder a visitas diferentes.
 
@@ -111,15 +111,15 @@ En **Reportes**, elegí el período. Los cobros se agrupan por la fecha en que f
 
 ### 1. Encontrar el auto
 
-Abrí **Mi agenda**: muestra únicamente los lavados pendientes de **hoy**, incluidos los que están en proceso. Tocá el turno para ver horario, patente, marca/modelo, color, servicios e indicaciones. Una reserva puede aparecer como vehículo pendiente hasta que el cliente complete sus datos.
+Abrí **Mi agenda**: muestra la grilla de lavados pendientes desde hoy, incluidos los que están en proceso. Combiná **Desde**, **Hasta** y patente para consultar el rango que necesites. Tocá una fila para ver horario, patente, marca/modelo, color, servicios e indicaciones. Una reserva puede aparecer como vehículo pendiente hasta que el cliente complete sus datos.
 
-Para buscar una patente o consultar otra fecha, entrá a **Historial**. Ese apartado permite consultar turnos de cualquier fecha; no reemplaza la agenda de hoy. Ver un turno de otro integrante no te convierte en su responsable.
+Para consultar también trabajos finalizados o cancelados, entrá a **Historial**, con el mismo rango de fechas y búsqueda por patente. Ver un turno de otro integrante no te convierte en su responsable.
 
 ### 2. Comenzar y describir el trabajo
 
 1. Abrí el turno que te corresponde y revisá los servicios contratados y las observaciones.
 2. Tocá **Comenzar lavado**. Si faltan los datos del vehículo o está asignado a otro empleado, pedí que se resuelva antes de continuar.
-3. Podés agregar observaciones del trabajo desde el detalle. Escribí información útil y comprobá que quede en la lista.
+3. En **Mensajes y observaciones del turno** podés leer al cliente y responder con **Enviar mensaje**. Cada texto conserva autor y fecha. En **Mensajes pendientes**, el icono de conversación de Mi agenda muestra mensajes nuevos y cancelaciones con su motivo. Abrí el turno y marcá cada aviso como leído; la lectura de otro empleado no cambia tu bandeja.
 
 ### 3. Registrar el cobro y finalizar
 
@@ -146,21 +146,21 @@ Este recorrido ayuda al equipo a orientar a quien pide un turno:
 3. Revisá el resumen y tocá **Confirmar reserva**. **Guardar no ocupa el horario**; la confirmación del servidor sí. Si otro cliente lo ocupó antes, elegí otro.
 4. Con el turno confirmado, elegí **Mis vehículos** para vincular uno guardado de la misma categoría, o **Registrar nuevo** para completar patente, marca, modelo y color. El formulario conserva el tipo elegido al reservar y no ofrece vehículos de otras categorías. No hace falta cargar el garaje antes de reservar.
 5. Consultá **Mis turnos → Próximos** para hoy y días futuros. **Pasados** conserva fechas anteriores y trabajos cerrados/cancelados. El tacho de **Tus turnos activos**, con confirmación, limpia tarjetas elegibles del Inicio; no cancela reservas ni borra cobros o historial.
-6. Los reclamos se envían desde **Reclamos** y llegan a Administración. Desde un lavado finalizado podés ver el comprobante y enviar una devolución sobre el trabajo.
+6. Los reclamos se envían desde **Reclamos** y llegan a Administración. Desde un lavado finalizado podés ver el comprobante y elegir de **1 a 5 estrellas** sobre el trabajo con **Enviar valoración**. Se guarda una única valoración por lavado; las devoluciones anteriores conservan su texto.
 
 **Editar el vehículo:** en Vehículos, abrí Editar. Si cambiás la categoría, un aviso explica que los turnos sin iniciar actualizarán las tarifas de los servicios elegidos. Por ejemplo, exterior más cera de Auto a Camioneta pasa de $30.000 a $35.000. El cambio queda guardado junto al vehículo, el turno y su observación. Los lavados finalizados conservan el precio histórico. Si hay un lavado en proceso o cobros en un turno abierto, la categoría no se puede cambiar hasta resolverlo.
 
-**Datos válidos:** el teléfono admite solo números, hasta 17. La patente admite formatos antiguos y actuales: de 5 a 9 caracteres, con 1 a 5 letras y 2 a 7 números (por ejemplo B123456, ABC123 o AB123CD); se aceptan espacios/guiones y se guarda sin separadores.
+**Datos válidos:** el teléfono admite solo números, hasta 17. La patente admite formatos antiguos y actuales: de 5 a 9 caracteres, con 1 a 5 letras y 2 a 7 números (por ejemplo B123456, ABC123 o AB123CD); se aceptan espacios/guiones y se guarda sin separadores. El color se elige de la lista de colores de carrocería; los ingresos presenciales permiten dejarlo vacío.
 
-Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su lectura. La cancelación propia del cliente requiere superar la anticipación configurada; actualmente son más de 120 minutos.
+Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su lectura. Para cancelar como cliente abrí **Cancelar turno**, elegí una reserva, escribí el motivo obligatorio y confirmá. El equipo recibe el motivo en sus avisos de Mi agenda. También podés escribir desde los mensajes del turno. La cancelación propia requiere superar la anticipación configurada; actualmente son más de 120 minutos.
 
 ## Ayuda
 
 | Situación                                        | Qué revisar                                                                                                                                                                              |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No aparecen horarios                             | Elegí fecha, categoría y servicios; puede ser un día cerrado, estar completo o no quedar tiempo para toda la duración.                                                                   |
-| El turno no aparece en Mi agenda                 | Confirmá que sea hoy. Para otra fecha, usá Historial.                                                                                                                                    |
-| Un turno antiguo no figura en Lavados pendientes | Es el comportamiento esperado; buscá en Turnos fuera de Nuevas solicitudes.                                                                                                              |
+| El turno no aparece en Mi agenda                 | Revisá Desde/Hasta y la patente. Para estados cerrados, usá Historial.                                                                                                                   |
+| Un turno antiguo no figura en Lavados pendientes | Elegí Desde/Hasta para el período anterior o consultá el historial completo.                                                                                                             |
 | No permite guardar un responsable                | Debe ser un empleado activo y libre; el turno debe admitir reasignaciones. El responsable actual sí puede guardarse otra vez.                                                            |
 | No aparece Registrar cobro                       | Administración debe habilitar el permiso y el turno debe estar en un estado que admita pagos.                                                                                            |
 | No permite finalizar                             | Revisá responsable, cobro total, descripción y horario laboral. Leé el mensaje concreto de la pantalla.                                                                                  |
@@ -172,4 +172,4 @@ Este manual describe la aplicación web actual. Un APK anterior puede conservar 
 
 El logo del lavadero, arriba a la izquierda, vuelve al menú principal de tu rol: panel del administrador, agenda del empleado o inicio del cliente.
 
-El selector de color es pequeño y compartido entre el garaje, las reservas y Auto sin turno: tocá el campo para abrir la paleta o escribir un color personalizado. Los filtros de turnos y usuarios usan controles compactos en grilla. El detalle del cliente conserva Observaciones del trabajo y elimina el formulario duplicado de descripción.
+El selector de color es pequeño y compartido entre el garaje, las reservas y Auto sin turno: tocá el campo para abrir la paleta y elegir un color disponible. Los filtros de turnos y usuarios usan controles compactos en grilla. El detalle del cliente conserva Observaciones del trabajo y elimina el formulario duplicado de descripción.
