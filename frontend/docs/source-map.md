@@ -2011,6 +2011,32 @@ export function CareGuide();
 
 - @returns Pasos de la experiencia y recordatorio de consultar el estado antes de llegar.
 
+## src/components/molecules/DatosGrilla.tsx
+
+Mantiene el mismo contenedor, encabezado y desplazamiento en las tablas de gestión.
+
+[Abrir fuente](../src/components/molecules/DatosGrilla.tsx)
+
+| Exportación | Responsabilidad                                                                     |
+| ----------- | ----------------------------------------------------------------------------------- |
+| DataGrid    | Mantiene el mismo contenedor, encabezado y desplazamiento en las tablas de gestión. |
+
+### DataGrid
+
+```ts
+export function DataGrid({
+  columns,
+  hint,
+  children,
+}: PropsWithChildren<{
+  columns: readonly { label: string; width: number }[];
+  hint: string;
+}>);
+```
+
+- @param props Columnas de ancho fijo, ayuda visible y filas de la página actual.
+- @returns Tabla contenida en la pantalla, desplazable horizontalmente en el teléfono.
+
 ## src/components/molecules/DisponibleHorarios.tsx
 
 Horarios ya validados por el servidor y estado vacío cuando la fecha está completa.
@@ -2037,6 +2063,25 @@ export function AvailableSlots({
 
 - @param props - Propiedades tipadas: quote, value, onChange.
 - @returns Vista de AvailableSlots con el contrato de propiedades declarado.
+
+## src/components/molecules/EquipoMensajeFila.tsx
+
+Vista previa compacta; el texto completo permanece disponible al abrir el aviso.
+
+[Abrir fuente](../src/components/molecules/EquipoMensajeFila.tsx)
+
+| Exportación   | Responsabilidad                                                                  |
+| ------------- | -------------------------------------------------------------------------------- |
+| TeamNoticeRow | Vista previa compacta; el texto completo permanece disponible al abrir el aviso. |
+
+### TeamNoticeRow
+
+```ts
+export function TeamNoticeRow({ item, onOpen }: { item: TeamNotice; onOpen: () => void });
+```
+
+- @param props Aviso no leído de la cuenta actual y apertura del detalle.
+- @returns Fila accesible sin acciones de lectura implícitas.
 
 ## src/components/molecules/EspacioTrabajoIdentidad.tsx
 
@@ -2809,6 +2854,35 @@ export function AppointmentVehicle({ appointment: a }: { appointment: Appointmen
 - @param props Turno ya autorizado, con resumen opcional de servicios.
 - @returns Patente, vehículo, color y servicio, sin datos financieros.
 
+## src/components/molecules/UsuarioGrillaFila.tsx
+
+Fila compacta: las acciones conservan etiquetas únicas y no alteran el rol.
+
+[Abrir fuente](../src/components/molecules/UsuarioGrillaFila.tsx)
+
+| Exportación | Responsabilidad                                                             |
+| ----------- | --------------------------------------------------------------------------- |
+| UserGridRow | Fila compacta: las acciones conservan etiquetas únicas y no alteran el rol. |
+
+### UserGridRow
+
+```ts
+export function UserGridRow({
+  user,
+  alternate,
+  onEdit,
+  onDelete,
+}: {
+  user: User;
+  alternate: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
+});
+```
+
+- @param props Cuenta autorizada, alternancia y acciones protegidas por los diálogos existentes.
+- @returns Datos alineados y dos botones táctiles de 44 puntos.
+
 ## src/components/molecules/VacioEstado.tsx
 
 Explica una colección vacía sin confundirla con carga o error de red.
@@ -2970,7 +3044,7 @@ export function TeamAgendaNotices({ m }: { m: ReturnType<typeof useTeamNotices> 
 ```
 
 - @param props Bandeja propia del integrante del equipo y comandos de lectura.
-- @returns Contador con icono de mensaje, motivos completos y confirmación individual.
+- @returns Acceso compacto a una bandeja con vista previa y lectura explícita por cuenta.
 
 ## src/components/organisms/AgendaRangoFiltros.tsx
 
@@ -3403,6 +3477,37 @@ export function EntityForm({
 
 - @param props - Propiedades tipadas: fields, initialValues, onSubmit, busy, submitLabel.
 - @returns Vista de EntityForm con el contrato de propiedades declarado.
+
+## src/components/organisms/EquipoMensajeDetalle.tsx
+
+Muestra el mensaje completo y distingue navegar de confirmar su lectura.
+
+[Abrir fuente](../src/components/organisms/EquipoMensajeDetalle.tsx)
+
+| Exportación      | Responsabilidad                                                          |
+| ---------------- | ------------------------------------------------------------------------ |
+| TeamNoticeDetail | Muestra el mensaje completo y distingue navegar de confirmar su lectura. |
+
+### TeamNoticeDetail
+
+```ts
+export function TeamNoticeDetail({
+  item,
+  busy,
+  read,
+  back,
+  close,
+}: {
+  item: TeamNotice;
+  busy: boolean;
+  read: () => Promise<void>;
+  back: () => void;
+  close: () => void;
+});
+```
+
+- @param props Aviso, estado de guardado y acciones explícitas de lectura, regreso y cierre.
+- @returns Detalle compacto con contenido íntegro y confirmación persistida por la API.
 
 ## src/components/organisms/EspacioTrabajoBarraLateral.tsx
 
@@ -5042,7 +5147,7 @@ export function UserFilters({ m }: { m: ReturnType<typeof useUsers> });
 ```
 
 - @param props Gestor de usuarios; filtrar no modifica roles ni permisos.
-- @returns Búsqueda de 44 puntos y opciones en grilla adaptable de dos/cuatro columnas.
+- @returns Búsqueda, perfil y limpieza con anchos iguales y altura de 44 puntos.
 
 ## src/components/organisms/UsuarioRolFiltro.tsx
 
@@ -5065,13 +5170,13 @@ export function UserRoleFilter({ m }: { m: ReturnType<typeof useUsers> });
 
 ## src/components/organisms/UsuarioTabla.tsx
 
-Usuarios como filas adaptables a tarjetas en teléfono.
+Usuarios en una planilla de la misma escala que Turnos, sin tarjetas por usuario.
 
 [Abrir fuente](../src/components/organisms/UsuarioTabla.tsx)
 
-| Exportación | Responsabilidad                                        |
-| ----------- | ------------------------------------------------------ |
-| UserTable   | Usuarios como filas adaptables a tarjetas en teléfono. |
+| Exportación | Responsabilidad                                                                   |
+| ----------- | --------------------------------------------------------------------------------- |
+| UserTable   | Usuarios en una planilla de la misma escala que Turnos, sin tarjetas por usuario. |
 
 ### UserTable
 
@@ -5087,8 +5192,8 @@ export function UserTable({
 });
 ```
 
-- @param props - Propiedades tipadas: users, onEdit, onDelete.
-- @returns Vista de UserTable con el contrato de propiedades declarado.
+- @param props Página autorizada y acciones existentes de edición y baja confirmada.
+- @returns Columnas alineadas con desplazamiento interno, conservando todos los roles.
 
 ## src/components/organisms/VehiculoColeccion.tsx
 
@@ -7579,6 +7684,16 @@ Escala visual compartida. El contenido se adapta al viewport y a la escala de te
 | Exportación | Responsabilidad                                                                      |
 | ----------- | ------------------------------------------------------------------------------------ |
 | tokens      | Escala visual compartida. El contenido se adapta al viewport y a la escala de texto. |
+
+## src/theme/usuarios.estilos.ts
+
+Las columnas suman 910 puntos, igual que Turnos; filas y encabezado usan estos anchos.
+
+[Abrir fuente](../src/theme/usuarios.estilos.ts)
+
+| Exportación | Responsabilidad                                                                        |
+| ----------- | -------------------------------------------------------------------------------------- |
+| userColumns | Las columnas suman 910 puntos, igual que Turnos; filas y encabezado usan estos anchos. |
 
 ## src/theme/valoracion.estilos.ts
 

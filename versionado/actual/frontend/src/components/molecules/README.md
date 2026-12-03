@@ -33,7 +33,9 @@ Composiciones reutilizables: tarjetas, campos, indicadores y distribución adapt
 | [ControladoDesplazamientoVista.tsx](ControladoDesplazamientoVista.tsx) | Asocia medidas y referencia con un controlador sin introducir otra región desplazable.            |
 | [CotizadoTotal.tsx](CotizadoTotal.tsx)                                 | Total y duración estimados exactamente como los devuelve la cotización del servidor.              |
 | [CuidadoGuia.tsx](CuidadoGuia.tsx)                                     | Ayuda basada en funciones existentes, sin prometer servicios ni tiempos fijos.                    |
+| [DatosGrilla.tsx](DatosGrilla.tsx)                                     | Mantiene el mismo contenedor, encabezado y desplazamiento en las tablas de gestión.               |
 | [DisponibleHorarios.tsx](DisponibleHorarios.tsx)                       | Horarios ya validados por el servidor y estado vacío cuando la fecha está completa.               |
+| [EquipoMensajeFila.tsx](EquipoMensajeFila.tsx)                         | Vista previa compacta; el texto completo permanece disponible al abrir el aviso.                  |
 | [EspacioTrabajoIdentidad.tsx](EspacioTrabajoIdentidad.tsx)             | Nombre y rol de la sesión propia sobre fondos claros u oscuros.                                   |
 | [EspacioTrabajoUsuario.tsx](EspacioTrabajoUsuario.tsx)                 | Acceso al perfil desde toda la identidad, tanto en cabecera como en barra lateral.                |
 | [EstadoEtiqueta.tsx](EstadoEtiqueta.tsx)                               | Traducciones estables del flujo de trabajo.                                                       |
@@ -66,6 +68,7 @@ Composiciones reutilizables: tarjetas, campos, indicadores y distribución adapt
 | [TurnoObservacion.tsx](TurnoObservacion.tsx)                           | Observación guardada con autor y fecha, diferenciada del campo para escribir otra.                |
 | [TurnoTarjetaPie.tsx](TurnoTarjetaPie.tsx)                             | La ausencia de importe significa falta de permiso, nunca un total cero.                           |
 | [TurnoVehiculo.tsx](TurnoVehiculo.tsx)                                 | Datos operativos presentes en la proyección de todos los roles.                                   |
+| [UsuarioGrillaFila.tsx](UsuarioGrillaFila.tsx)                         | Fila compacta: las acciones conservan etiquetas únicas y no alteran el rol.                       |
 | [VacioEstado.tsx](VacioEstado.tsx)                                     | Explica una colección vacía sin confundirla con carga o error de red.                             |
 | [ValoracionEstrellas.tsx](ValoracionEstrellas.tsx)                     | Selector de cinco estrellas con etiquetas y selección accesibles.                                 |
 | [VehiculoTipoElemento.tsx](VehiculoTipoElemento.tsx)                   | Categoría y acciones del catálogo; una baja lógica conserva el nombre visible en el historial.    |

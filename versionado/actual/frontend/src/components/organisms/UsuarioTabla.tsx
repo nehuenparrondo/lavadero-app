@@ -1,13 +1,10 @@
-import { View } from 'react-native';
 import type { User } from '../../types/entidades';
-import { Badge } from '../atoms/Etiqueta';
-import { Button } from '../atoms/Boton';
-import { Text } from '../atoms/Texto';
-import { Card } from '../molecules/Tarjeta';
-const labels = { admin: 'Administrador', employee: 'Empleado', client: 'Cliente' };
-/** Usuarios como filas adaptables a tarjetas en teléfono.
- * @param props - Propiedades tipadas: users, onEdit, onDelete.
- * @returns Vista de UserTable con el contrato de propiedades declarado.
+import { userColumns } from '../../theme/usuarios.estilos';
+import { DataGrid } from '../molecules/DatosGrilla';
+import { UserGridRow } from '../molecules/UsuarioGrillaFila';
+/** Usuarios en una planilla de la misma escala que Turnos, sin tarjetas por usuario.
+ * @param props Página autorizada y acciones existentes de edición y baja confirmada.
+ * @returns Columnas alineadas con desplazamiento interno, conservando todos los roles.
  */
 export function UserTable({
   users,
@@ -19,26 +16,19 @@ export function UserTable({
   onDelete: (user: User) => void;
 }) {
   return (
-    <>
-      {users.map((user) => (
-        <Card key={user.id}>
-          <Text style={{ fontSize: 20, fontWeight: '800' }}>
-            {user.firstName} {user.lastName}
-          </Text>
-          <Text>{user.email}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Badge label={labels[user.role]} />
-            <Badge
-              label={user.isActive ? 'Activo' : 'Inactivo'}
-              tone={user.isActive ? 'success' : 'danger'}
-            />
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button label="Editar" variant="secondary" onPress={() => onEdit(user)} />
-            <Button label="Eliminar" variant="quiet" onPress={() => onDelete(user)} />
-          </View>
-        </Card>
+    <DataGrid
+      columns={userColumns}
+      hint="Editá o eliminá desde Acciones. En pantallas pequeñas, deslizá la grilla hacia los lados."
+    >
+      {users.map((user, index) => (
+        <UserGridRow
+          key={user.id}
+          user={user}
+          alternate={index % 2 === 1}
+          onEdit={() => onEdit(user)}
+          onDelete={() => onDelete(user)}
+        />
       ))}
-    </>
+    </DataGrid>
   );
 }

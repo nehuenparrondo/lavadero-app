@@ -1,6 +1,6 @@
-# Código preparado — Lavadero 1.2.2 (10)
+# APK en preparación — Lavadero 1.2.2 (10)
 
-Las correcciones del profesor están publicadas en la web y en su API. Por indicación del propietario, por ahora se corregirá la versión web y no se generará ni descargará un APK. El código mantiene preparada la versión 1.2.2 (10) para una entrega móvil posterior. Ver [alcance y verificación](../../docs/correcciones-profesor-2026-12-02.md).
+El propietario solicitó generar y descargar el APK con todas las correcciones acumuladas. La versión 1.2.2 (10) incorpora valoraciones, mensajes, grillas de agenda, vehículo compatible con la reserva, paleta compacta de colores, bandeja compacta del equipo y tabla de usuarios equivalente a Turnos. Conserva el paquete, el proyecto de Expo y la firma remota existentes. Este encabezado se reemplazará con la ficha del archivo cuando Expo termine y se verifique la descarga. Ver [alcance previo](../../docs/correcciones-profesor-2026-12-02.md).
 
 # Último APK publicado — Lavadero 1.2.1
 

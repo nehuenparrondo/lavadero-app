@@ -62,6 +62,8 @@ Para una indicación o respuesta, abrí **Mensajes y observaciones del turno**, 
 
 ### 5. Administrar clientes y empleados
 
+El listado usa una planilla como la de Turnos: nombre, correo, perfil, estado y acciones. Buscá por nombre o correo, elegí **Perfil** y usá **Limpiar filtros** para volver al listado completo. En el celular, deslizá la tabla hacia los lados para llegar a **Editar** y **Eliminar**; el resto de la pantalla conserva su ancho.
+
 1. Abrí **Usuarios → Agregar usuario**.
 2. Completá identidad, correo, contraseña inicial y rol **Cliente** o **Empleado**. El formulario no crea administradores.
 3. Para corregir una cuenta, buscala y tocá **Editar**. Su rol se conserva.
@@ -119,7 +121,7 @@ Para consultar también trabajos finalizados o cancelados, entrá a **Historial*
 
 1. Abrí el turno que te corresponde y revisá los servicios contratados y las observaciones.
 2. Tocá **Comenzar lavado**. Si faltan los datos del vehículo o está asignado a otro empleado, pedí que se resuelva antes de continuar.
-3. En **Mensajes y observaciones del turno** podés leer al cliente y responder con **Enviar mensaje**. Cada texto conserva autor y fecha. En **Mensajes pendientes**, el icono de conversación de Mi agenda muestra mensajes nuevos y cancelaciones con su motivo. Abrí el turno y marcá cada aviso como leído; la lectura de otro empleado no cambia tu bandeja.
+3. En **Mensajes y observaciones del turno** podés leer al cliente y responder con **Enviar mensaje**. Cada texto conserva autor y fecha. **Mensajes pendientes**, en Mi agenda y en Turnos del administrador, abre una bandeja compacta. Tocá una vista previa para leer el texto completo. **Ver turno** abre la conversación; **Marcar como leído** confirma la lectura únicamente para tu cuenta. La lectura de otro integrante no cambia tu bandeja.
 
 ### 3. Registrar el cobro y finalizar
 

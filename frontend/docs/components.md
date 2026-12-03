@@ -907,6 +907,32 @@ Uso:
 <CareGuide />
 ```
 
+### DataGrid
+
+Mantiene el mismo contenedor, encabezado y desplazamiento en las tablas de gestión.
+
+[Fuente](../src/components/molecules/DatosGrilla.tsx)
+
+Tipo del parámetro:
+
+```ts
+PropsWithChildren<{
+  columns: readonly { label: string; width: number }[];
+  hint: string;
+}>;
+```
+
+| Prop    | Obligatoria | Tipo                                          |
+| ------- | ----------- | --------------------------------------------- |
+| columns | Sí          | `readonly { label: string; width: number }[]` |
+| hint    | Sí          | `string`                                      |
+
+Uso:
+
+```tsx
+<DataGrid columns={columns} hint={hint} />
+```
+
 ### AvailableSlots
 
 Horarios ya validados por el servidor y estado vacío cuando la fecha está completa.
@@ -933,6 +959,29 @@ Uso:
 
 ```tsx
 <AvailableSlots quote={quote} value={value} onChange={handleAction} />
+```
+
+### TeamNoticeRow
+
+Vista previa compacta; el texto completo permanece disponible al abrir el aviso.
+
+[Fuente](../src/components/molecules/EquipoMensajeFila.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ item: TeamNotice; onOpen: () => void }
+```
+
+| Prop   | Obligatoria | Tipo         |
+| ------ | ----------- | ------------ |
+| item   | Sí          | `TeamNotice` |
+| onOpen | Sí          | `() => void` |
+
+Uso:
+
+```tsx
+<TeamNoticeRow item={item} onOpen={handleAction} />
 ```
 
 ### WorkspaceIdentity
@@ -1755,6 +1804,36 @@ Uso:
 <AppointmentVehicle appointment={appointment} />
 ```
 
+### UserGridRow
+
+Fila compacta: las acciones conservan etiquetas únicas y no alteran el rol.
+
+[Fuente](../src/components/molecules/UsuarioGrillaFila.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  user: User;
+  alternate: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+```
+
+| Prop      | Obligatoria | Tipo         |
+| --------- | ----------- | ------------ |
+| user      | Sí          | `User`       |
+| alternate | Sí          | `boolean`    |
+| onEdit    | Sí          | `() => void` |
+| onDelete  | Sí          | `() => void` |
+
+Uso:
+
+```tsx
+<UserGridRow user={user} alternate={alternate} onEdit={handleAction} onDelete={handleAction} />
+```
+
 ### EmptyState
 
 Explica una colección vacía sin confundirla con carga o error de red.
@@ -2411,6 +2490,38 @@ Uso:
 
 ```tsx
 <EntityForm fields={fields} onSubmit={handleAction} />
+```
+
+### TeamNoticeDetail
+
+Muestra el mensaje completo y distingue navegar de confirmar su lectura.
+
+[Fuente](../src/components/organisms/EquipoMensajeDetalle.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  item: TeamNotice;
+  busy: boolean;
+  read: () => Promise<void>;
+  back: () => void;
+  close: () => void;
+}
+```
+
+| Prop  | Obligatoria | Tipo                  |
+| ----- | ----------- | --------------------- |
+| item  | Sí          | `TeamNotice`          |
+| busy  | Sí          | `boolean`             |
+| read  | Sí          | `() => Promise<void>` |
+| back  | Sí          | `() => void`          |
+| close | Sí          | `() => void`          |
+
+Uso:
+
+```tsx
+<TeamNoticeDetail item={item} busy={busy} read={read} back={back} close={close} />
 ```
 
 ### WorkspaceSidebar
@@ -4273,7 +4384,7 @@ Uso:
 
 ### UserTable
 
-Usuarios como filas adaptables a tarjetas en teléfono.
+Usuarios en una planilla de la misma escala que Turnos, sin tarjetas por usuario.
 
 [Fuente](../src/components/organisms/UsuarioTabla.tsx)
 

@@ -1,13 +1,14 @@
 import { useUsers } from '../../hooks/useUsuarios';
-import { ChoiceGroup } from '../molecules/OpcionGrupo';
+import { SearchSelect } from '../molecules/BuscarSeleccionar';
 /** Filtra cuentas por rol sin modificar sus permisos.
  * @param props - Propiedades tipadas: m.
  * @returns Vista de UserRoleFilter con el contrato de propiedades declarado.
  */
 export function UserRoleFilter({ m }: { m: ReturnType<typeof useUsers> }) {
   return (
-    <ChoiceGroup
+    <SearchSelect
       compact
+      label="Perfil"
       value={m.role}
       onChange={m.setRole}
       options={[

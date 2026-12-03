@@ -32,6 +32,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [EmpleadoTrabajoAccion.tsx](EmpleadoTrabajoAccion.tsx)                         | Inicia el lavado; la finalización se compone por separado con el parte y el saldo.                    |
 | [EmpleadoTurnoResultados.tsx](EmpleadoTurnoResultados.tsx)                     | Filtros y resultados compartidos por agenda e historial del equipo.                                   |
 | [EntidadFormulario.tsx](EntidadFormulario.tsx)                                 | Formulario RHF + Zod con errores por campo y callback sin HTTP propio.                                |
+| [EquipoMensajeDetalle.tsx](EquipoMensajeDetalle.tsx)                           | Muestra el mensaje completo y distingue navegar de confirmar su lectura.                              |
 | [EspacioTrabajoBarraLateral.tsx](EspacioTrabajoBarraLateral.tsx)               | Estructura lateral independiente del catálogo de destinos y de su selección.                          |
 | [EspacioTrabajoCabecera.tsx](EspacioTrabajoCabecera.tsx)                       | Cabecera visual común; su área interactiva conserva su propio estado de menú.                         |
 | [EspacioTrabajoCabeceraAcciones.tsx](EspacioTrabajoCabeceraAcciones.tsx)       | Área de interacción de cabecera, separada del posicionamiento visual.                                 |
@@ -111,7 +112,7 @@ Bloques de una tarea completa. Componen moléculas y conectan acciones recibidas
 | [UsuarioEliminarDialogo.tsx](UsuarioEliminarDialogo.tsx)                       | Confirma la baja lógica de una cuenta conservando su historial.                                       |
 | [UsuarioFiltros.tsx](UsuarioFiltros.tsx)                                       | Reúne la búsqueda y los roles en un panel pequeño con la misma escala que los turnos.                 |
 | [UsuarioRolFiltro.tsx](UsuarioRolFiltro.tsx)                                   | Filtra cuentas por rol sin modificar sus permisos.                                                    |
-| [UsuarioTabla.tsx](UsuarioTabla.tsx)                                           | Usuarios como filas adaptables a tarjetas en teléfono.                                                |
+| [UsuarioTabla.tsx](UsuarioTabla.tsx)                                           | Usuarios en una planilla de la misma escala que Turnos, sin tarjetas por usuario.                     |
 | [VehiculoColeccion.tsx](VehiculoColeccion.tsx)                                 | Cuadrícula de vehículos autorizados con edición y baja confirmada.                                    |
 | [VehiculoEditarDialogo.tsx](VehiculoEditarDialogo.tsx)                         | Formulario del vehículo con titular controlado por rol y servidor.                                    |
 | [VehiculoEditor.tsx](VehiculoEditor.tsx)                                       | Formularios y confirmación de baja con datos del vehículo seleccionado.                               |
