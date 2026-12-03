@@ -13,11 +13,11 @@ export function useAppointmentMutation(id: string, refresh: () => Promise<void>)
     body: unknown,
     success?: string,
   ) => {
-    const result = await action.run(
-      () => writeResource(method, `/appointments/${id}${path}`, body),
-      success,
-    );
-    if (result !== undefined) await refresh();
+    const result = await action.run(async () => {
+      const saved = await writeResource(method, `/appointments/${id}${path}`, body);
+      await refresh();
+      return saved;
+    }, success);
     return result;
   };
   return { action, mutate };

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { useTheme } from '../../hooks/useTema';
 import type { Appointment } from '../../types/entidades';
+import { appointmentEmployeeLabel } from '../../utils/responsableTurno';
 import { money } from '../../utils/formato';
 import { AppIcon } from '../atoms/AplicacionIcono';
 import { Text } from '../atoms/Texto';
@@ -24,8 +25,7 @@ export function AppointmentCardFooter({ appointment: a }: { appointment: Appoint
       }}
     >
       <Text style={{ fontSize: 12, color: colors.muted, flex: 1 }}>
-        {a.clientName}
-        {a.employeeName ? ' · ' + a.employeeName : ' · Por asignar'}
+        {a.clientName} · {appointmentEmployeeLabel(a)}
       </Text>
       {a.totalCents !== undefined && (
         <Text style={{ fontWeight: '700', fontSize: 16 }}>{money(a.totalCents)}</Text>

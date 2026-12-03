@@ -13,6 +13,65 @@ import {
   vehicle,
 } from './support/contexto.js';
 
+test('cliente cancela sin dos horas de anticipación mientras no haya empezado el lavado', async () => {
+  const owner = await admin();
+  const customer = await client();
+  const outsider = await client();
+  const staff = await employee(owner.accessToken);
+  const car = await vehicle(customer.accessToken);
+  for (const [index, minutes] of [30, -20].entries()) {
+    const { serviceId, quote } = await firstSlot(
+      customer.accessToken,
+      car.id,
+      future(210 + index),
+    );
+    const created = (
+      await api('post', '/appointments', customer.accessToken, {
+        vehicleId: car.id,
+        serviceIds: [serviceId],
+        startsAt: quote.slots[0],
+      }).expect(201)
+    ).body.data;
+    const path = `/appointments/${created.id}`;
+    await database!.execute(
+      `UPDATE turnos SET starts_at=TIMESTAMPADD(MINUTE,?,UTC_TIMESTAMP(3)),
+      ends_at=TIMESTAMPADD(MINUTE,?,UTC_TIMESTAMP(3)) WHERE id=?`,
+      [minutes, minutes + 35, created.id],
+    );
+    await api('post', path + '/cancel', outsider.accessToken, { reason: 'Ajeno.' }).expect(
+      404,
+    );
+    await api('post', path + '/cancel', customer.accessToken, {
+      reason: 'No puedo asistir.',
+    }).expect(200);
+    const current = (await api('get', path, owner.accessToken).expect(200)).body.data;
+    assert.equal(current.status, 'cancelled');
+    assert.equal(current.cancellationReason, 'No puedo asistir.');
+    assert.equal(current.cancellationHistory.length, 1);
+    assert.equal(current.cancellationHistory[0].classification, 'possible_booking_error');
+    await api('post', path + '/cancel', customer.accessToken, { reason: 'Repetir.' }).expect(
+      409,
+    );
+  }
+  const { serviceId, quote } = await firstSlot(customer.accessToken, car.id, future(212));
+  const started = (
+    await api('post', '/appointments', customer.accessToken, {
+      vehicleId: car.id,
+      serviceIds: [serviceId],
+      startsAt: quote.slots[0],
+    }).expect(201)
+  ).body.data;
+  await api('patch', `/appointments/${started.id}/assignment`, owner.accessToken, {
+    employeeId: staff.user.id,
+  }).expect(200);
+  await api('patch', `/appointments/${started.id}/status`, staff.accessToken, {
+    status: 'in_progress',
+  }).expect(200);
+  await api('post', `/appointments/${started.id}/cancel`, customer.accessToken, {
+    reason: 'Ya inició.',
+  }).expect(409);
+});
+
 test('cancelación, observaciones y lectura se conservan en MariaDB con permisos por titular', async () => {
   const owner = await admin();
   const customer = await client();

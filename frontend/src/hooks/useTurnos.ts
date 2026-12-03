@@ -3,6 +3,7 @@ import { useTeamNotices } from './useAvisosEquipo';
 import { useAgendaResources } from './useAgendaRecursos';
 import { useAppointmentFiltersState } from './useTurnoFiltrosEstado';
 import { useAgendaList } from './useAgendaLista';
+import type { RefreshTrigger } from '../utils/actualizacionControl';
 /** Coordina filtros, página y opciones; el servidor aplica propiedad y asignaciones.
  * @param mode Experiencia que determina los filtros visibles, sin conceder permisos.
  * @param initialHistory Abre trabajos anteriores en lugar de próximos turnos.
@@ -18,7 +19,10 @@ export function useAppointments(
   const { clients, employees } = useAgendaResources(mode);
   return {
     ...list,
-    revalidate: () => revalidateResources(list, clients, employees, notices),
+    revalidate: (trigger?: RefreshTrigger) =>
+      trigger === 'interval'
+        ? revalidateResources(list, notices)
+        : revalidateResources(list, clients, employees, notices),
     mode,
     notices,
     ...filters,

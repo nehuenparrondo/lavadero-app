@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Appointment, Role } from '../types/entidades';
+import { canCancelAppointment } from '../utils/cancelacionPermitida';
 import { appointmentCommands } from './turnoComandos';
 import { useAppointmentFlags } from './useTurnoIndicadores';
 import { useAppointmentMutation } from './useTurnoCambio';
@@ -15,7 +15,7 @@ export function useAppointmentDetail(id: string) {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const resources = useAppointmentResources(id, user, receiptOpen);
   const flags = useAppointmentFlags(resources.detail.data);
-  const { action, mutate } = useAppointmentMutation(id, resources.refresh);
+  const { action, mutate } = useAppointmentMutation(id, resources.refreshTurn);
   const pay = useAppointmentPayment(mutate, () => flags.setPaymentOpen(false));
   return {
     ...resources,
@@ -26,23 +26,8 @@ export function useAppointmentDetail(id: string) {
     pay,
     receiptOpen,
     setReceiptOpen,
-    canCancel: canCancel(
-      resources.detail.data,
-      user?.role,
-      resources.settings.data?.cancellationNoticeMinutes,
-    ),
+    canCancel: canCancelAppointment(resources.detail.data, user?.role),
     mutate,
     canPay: user?.role === 'admin' || Boolean(user?.canRecordPayments),
   };
-}
-
-/** La interfaz respeta el estado y la ventana de cancelación que el backend vuelve a verificar. */
-function canCancel(a: Appointment | null, role: Role | undefined, notice = 120) {
-  if (!a) return false;
-  if (role === 'admin') return ['pending', 'confirmed', 'in_progress'].includes(a.status);
-  return (
-    role === 'client' &&
-    ['pending', 'confirmed'].includes(a.status) &&
-    Date.parse(a.startsAt) - Date.now() > notice * 60000
-  );
 }

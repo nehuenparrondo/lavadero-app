@@ -12,7 +12,7 @@ Guía vigente al **3 de diciembre de 2026**, centrada en Administración y Emple
 
 La sesión se conserva al cerrar y volver a abrir. Las pestañas del mismo navegador y sitio comparten la cuenta: para probar roles distintos a la vez, usá perfiles de navegador distintos. En una computadora compartida, terminá con **Mi perfil → botón rojo de salir → confirmar**.
 
-El nombre o la inicial del usuario abre **Mi perfil**. El botón flotante inferior derecho cambia el modo claro/oscuro. **Volver arriba** aparece cuando hace falta por el desplazamiento. Las listas se actualizan automáticamente mientras están visibles y al regresar; no hace falta recargar la página.
+El nombre o la inicial del usuario abre **Mi perfil**. El botón flotante inferior derecho cambia el modo claro/oscuro. **Volver arriba** aparece cuando hace falta por el desplazamiento. Las listas se actualizan automáticamente mientras están visibles y al regresar; no hace falta recargar la página. La agenda del empleado consulta cambios cada 3 segundos mientras está activa, conserva los filtros y los turnos visibles durante la consulta. Para probar cliente y empleado a la vez, utilizá dos navegadores o perfiles distintos, porque las pestañas del mismo perfil comparten la sesión.
 
 La atención configurada es de **lunes a sábado, de 09:30 a 21:30, hora de Argentina**. El lavado completo, incluidos extras, debe entrar en la jornada. Por ejemplo, uno de 40 minutos puede comenzar como máximo a las 20:50. Si Administración modifica horarios o días, la disponibilidad sigue esa configuración.
 
@@ -97,7 +97,7 @@ Tarifas de referencia de la última actualización, en pesos argentinos:
 
 Se elige **un solo lavado base**: interior, exterior o completo. El encerado agrega $15.000 a exterior o completo; tapizados agrega $20.000. La moto ofrece únicamente **Lavado**, por $15.000. El formulario presenta las combinaciones permitidas y el total vigente.
 
-En **Configuración** se administran días, horarios, capacidad y anticipación de cancelación. Un cambio se aplica a las validaciones del servidor; no altera por sí solo las fechas o importes de reservas anteriores.
+En **Configuración** se administran días, horarios y capacidad. Un cambio se aplica a las validaciones del servidor; no altera por sí solo las fechas o importes de reservas anteriores.
 
 ### 8. Cobros, revisión y reclamos
 
@@ -154,7 +154,7 @@ Este recorrido ayuda al equipo a orientar a quien pide un turno:
 
 **Datos válidos:** el teléfono admite solo números, hasta 17. La patente admite formatos antiguos y actuales: de 5 a 9 caracteres, con 1 a 5 letras y 2 a 7 números (por ejemplo B123456, ABC123 o AB123CD); se aceptan espacios/guiones y se guarda sin separadores. El color se elige de la lista de colores de carrocería; los ingresos presenciales permiten dejarlo vacío.
 
-Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su lectura. Para cancelar como cliente abrí **Cancelar turno**, elegí una reserva, escribí el motivo obligatorio y confirmá. El equipo recibe el motivo en sus avisos de Mi agenda. También podés escribir desde los mensajes del turno. La cancelación propia requiere superar la anticipación configurada; actualmente son más de 120 minutos.
+Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su lectura. Para cancelar como cliente abrí **Cancelar turno**, elegí una reserva, escribí el motivo obligatorio y confirmá. El equipo recibe el motivo en sus avisos de Mi agenda. También podés escribir desde los mensajes del turno. La cancelación propia está disponible mientras el turno esté pendiente o confirmado, hasta que el empleado inicie el lavado. No se exigen dos horas de anticipación.
 
 ## Ayuda
 
@@ -181,3 +181,5 @@ El selector de color es pequeño y compartido entre el garaje, las reservas y Au
 El empleado puede abrir un turno cancelado desde su historial y el administrador desde Turnos o Cancelaciones. En el detalle, **Cambiar turno cancelado** permite elegir fecha y horario libre y pulsar **Cambiar y volver a confirmar**. Se actualiza el mismo número de turno: conserva cliente, vehículo, servicios, precio, observaciones y cobros. La aplicación vuelve a comprobar disponibilidad al guardar. El cliente verá **Turno cambiado** junto con la nueva fecha y el estado confirmado, también después de cerrar y volver a ingresar.
 
 En **Administración → Cancelaciones** se conservan las cancelaciones realizadas por los clientes, aunque después se reprograme el lavado. Cada registro muestra cuándo se creó la reserva, cuándo se canceló, cuánto tiempo transcurrió, qué fecha tenía el turno y el motivo escrito. Hasta 10 minutos desde el alta se indica **Posible error al reservar**; más de 10 minutos y menos de 48 horas, **Cancelación posterior**; desde 48 horas, **Posible imprevisto**. Estas etiquetas orientan la revisión y no reemplazan el motivo declarado. El detalle administrativo también conserva el historial de cada turno.
+
+Las nuevas reservas confirmadas quedan asignadas al equipo activo y aparecen en todas sus agendas sin duplicar el turno. Antes de iniciar se muestra **Equipo activo**. El primer empleado que inicia el lavado queda como responsable y el servidor impide que otro lo inicie simultáneamente. Administración conserva la opción de asignar un responsable concreto.

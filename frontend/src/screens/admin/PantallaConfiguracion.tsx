@@ -6,7 +6,7 @@ import { EntityForm } from '../../components/organisms/EntidadFormulario';
 import { Screen } from '../../components/organisms/Pantalla';
 import { VehicleTypeManager } from '../../components/organisms/VehiculoTipoGestor';
 import { useSettings } from '../../hooks/useConfiguracion';
-/** Horarios, capacidad, ventana de cancelación y categorías del negocio.
+/** Horarios, capacidad y categorías del negocio.
  * @returns Vista de SettingsScreen con el contrato de propiedades declarado.
  */
 export function SettingsScreen() {
@@ -23,8 +23,8 @@ export function SettingsScreen() {
         <Card>
           <Text>Moneda: pesos argentinos (ARS) · Horario de Argentina</Text>
           <Text>
-            Los cambios se aplican a nuevas reservas; los turnos guardados conservan su fecha y
-            precios.
+            El cliente puede cancelar hasta que empiece el lavado. Los cambios de atención se
+            aplican a nuevas reservas; los turnos guardados conservan su fecha y precios.
           </Text>
           <EntityForm
             key={m.state.data.hours.map((h) => h.weekday).join(',')}

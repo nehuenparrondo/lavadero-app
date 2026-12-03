@@ -9,7 +9,6 @@ import { assertAppointmentAccess, canReassign } from './turnos.acceso.js';
 import * as repo from './turnos.repositorio.js';
 import type { Appointment, AppointmentStatus } from './turnos.tipos.js';
 import { bookingIntervals } from './intervalos.js';
-import { assignAvailableEmployee } from './responsabilidad.repositorio.js';
 import { canFit, utcMillis } from './horarios.js';
 import { assertTransition } from './transiciones.js';
 import { assertTeamCapacity } from './equipoCapacidad.js';
@@ -50,7 +49,7 @@ async function assertEmployee(
       'El empleado o la capacidad no están disponibles.',
     );
 }
-/** Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda.
+/** Cambia estado con permisos, horario de finalización, cancelación previa al inicio y bloqueo de agenda.
  * @param actor - Actor autenticado por el middleware; determina rol y propiedad.
  * @param id - Identificador del recurso dentro del proyecto actual.
  * @param status - Estado solicitado; el servicio comprueba si la transición está permitida.
@@ -70,18 +69,9 @@ export async function changeStatus(
     const appointment = await repo.findAppointment(id, connection, true);
     assertAppointmentAccess(actor, appointment);
     assertTransition(appointment.status, status, actor.role);
-    if (status === 'cancelled')
-      assertCancellationNotice(actor, appointment, settings.cancellationNoticeMinutes);
     if (status === 'confirmed' || status === 'in_progress') {
       await assertTeamCapacity(appointment, settings.simultaneousCapacity, connection);
       if (status === 'in_progress') await claimAppointment(actor, appointment, connection);
-      else if (!appointment.employeeId)
-        await assignAvailableEmployee(
-          id,
-          appointment.startsAt,
-          appointment.endsAt,
-          connection,
-        );
     }
     await repo.setStatus(id, status, actor.id, connection);
     if (status === 'cancelled') await saveCancellation(id, actor, reason, connection);
@@ -131,17 +121,4 @@ export async function assignEmployee(actor: Actor, id: string, employeeId: strin
       await repo.setEmployee(id, employeeId, connection);
     return { assigned: true };
   });
-}
-
-/** Admin conserva cancelación de emergencia; el cliente respeta la anticipación configurada. */
-function assertCancellationNotice(actor: Actor, appointment: Appointment, notice: number) {
-  if (
-    actor.role === 'client' &&
-    utcMillis(appointment.startsAt) - Date.now() <= notice * 60000
-  )
-    throw new AppError(
-      409,
-      'CANCELLATION_WINDOW',
-      'Ya pasó el plazo para cancelar desde la app.',
-    );
 }

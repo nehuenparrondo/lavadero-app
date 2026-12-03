@@ -10,7 +10,7 @@ Catálogos de solo lectura y definiciones declarativas. No contienen secretos ni
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | [camposAutenticacion.ts](camposAutenticacion.ts) | Campos de acceso sin selector de rol.                                                          |
 | [camposCobro.ts](camposCobro.ts)                 | Un cobro se registra en centavos en la API; el formulario recibe pesos argentinos.             |
-| [camposConfiguracion.ts](camposConfiguracion.ts) | Configuración inicial de horarios, cancelación y capacidad.                                    |
+| [camposConfiguracion.ts](camposConfiguracion.ts) | Configuración inicial de horarios y capacidad.                                                 |
 | [camposServicio.ts](camposServicio.ts)           | Campos reutilizados por alta y edición de servicios.                                           |
 | [camposUsuario.ts](camposUsuario.ts)             | Roles y etiquetas compartidos por los filtros y el editor administrativo.                      |
 | [coloresVehiculo.ts](coloresVehiculo.ts)         | Muestras decorativas derivadas del catálogo único que también valida la API.                   |

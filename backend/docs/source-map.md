@@ -455,14 +455,14 @@ export async function acknowledgeTeamNotice(actor: Actor, id: string);
 
 ## src/modules/appointments/cambio.servicio.ts
 
-Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda.
+Cambia estado con permisos, horario de finalización, cancelación previa al inicio y bloqueo de agenda.
 
 [Abrir fuente](../src/modules/appointments/cambio.servicio.ts)
 
-| Exportación    | Responsabilidad                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| changeStatus   | Cambia estado con permisos, horario de finalización, plazo de cancelación y bloqueo de agenda. |
-| assignEmployee | Guarda un responsable activo sin confirmar ni cambiar el estado del turno.                     |
+| Exportación    | Responsabilidad                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| changeStatus   | Cambia estado con permisos, horario de finalización, cancelación previa al inicio y bloqueo de agenda. |
+| assignEmployee | Guarda un responsable activo sin confirmar ni cambiar el estado del turno.                             |
 
 ### changeStatus
 

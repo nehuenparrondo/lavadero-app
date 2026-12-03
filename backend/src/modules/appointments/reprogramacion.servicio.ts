@@ -12,7 +12,6 @@ import { businessWindow, sqlTime, utcMillis } from './horarios.js';
 import { bookingIntervals } from './intervalos.js';
 import { availableStarts } from './disponibilidad.servicio.js';
 import { assertBookingSlot } from './horarioReserva.servicio.js';
-import { assignAvailableEmployee } from './responsabilidad.repositorio.js';
 import { saveReschedule } from './reprogramacion.repositorio.js';
 
 /** Exige equipo y turno cancelado; el comando genérico de estado no reactiva cancelados. */
@@ -85,7 +84,6 @@ export async function rescheduleAppointment(
       connection,
     );
     await saveReschedule(a, sqlTime(start), sqlTime(end), actor.id, connection);
-    await assignAvailableEmployee(id, sqlTime(start), sqlTime(end), connection);
     await setStatus(id, 'confirmed', actor.id, connection);
     return presentAppointment((await findAppointment(id, connection))!, actor);
   });

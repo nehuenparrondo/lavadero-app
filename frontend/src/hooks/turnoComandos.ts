@@ -17,10 +17,7 @@ export function appointmentCommands(
       'Responsable guardado.',
     );
   };
-  const cancel = async (v: Record<string, string>) => {
-    if ((await mutate('post', '/cancel', { reason: v.reason ?? '' })) !== undefined)
-      flags.setCancelOpen(false);
-  };
+  const cancel = (v: Record<string, string>) => cancelWithReason(flags, mutate, v);
   const advance = async () => {
     await mutate('patch', '/status', {
       status: 'in_progress',
@@ -34,4 +31,19 @@ export function appointmentCommands(
       flags.setNoteRevision((revision) => revision + 1);
   };
   return { assign, cancel, advance, setAdminStatus, addNote };
+}
+
+/** Cierra el diálogo únicamente después de guardar y consultar el estado persistido. */
+async function cancelWithReason(
+  flags: Parameters<typeof appointmentCommands>[0],
+  mutate: Parameters<typeof appointmentCommands>[1],
+  values: Record<string, string>,
+) {
+  const result = await mutate(
+    'post',
+    '/cancel',
+    { reason: values.reason ?? '' },
+    'Turno cancelado. El motivo quedó registrado.',
+  );
+  if (result !== undefined) flags.setCancelOpen(false);
 }

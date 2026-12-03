@@ -30,7 +30,7 @@ test('patente, detalles, devolución a corrección, aprobación y mensaje asocia
   }).expect(201);
   const path = '/appointments/' + booked.id;
   const get = (token: string) => api('get', path, token).expect(200);
-  assert.ok(booked.employeeName);
+  assert.equal(booked.sharedWithTeam, true);
   await api('patch', path + '/assignment', owner.accessToken, {
     employeeId: staff.user.id,
   }).expect(200);

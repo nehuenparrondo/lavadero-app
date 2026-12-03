@@ -73,6 +73,7 @@ function operationalAppointment(v: Appointment) {
     vehicleType: v.vehicleType,
     vehiclePending: v.vehicleId === null && !v.isWalkIn,
     isWalkIn: Boolean(v.isWalkIn),
+    sharedWithTeam: v.employeeId === null && ['pending', 'confirmed'].includes(v.status),
     employeeName: v.employeeName,
     serviceSummary: v.serviceSummary,
     cancellationReason: v.cancellationReason,

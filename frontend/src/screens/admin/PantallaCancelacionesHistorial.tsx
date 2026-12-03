@@ -26,7 +26,7 @@ export function CancellationHistoryScreen() {
       refreshing={q.loading}
       onRefresh={q.refresh}
       onRevalidate={q.revalidate}
-      refreshInterval={15000}
+      refreshInterval={5000}
     >
       <SectionHeader
         title="Cancelaciones de clientes"

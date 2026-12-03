@@ -12,7 +12,7 @@ export function EmployeeAgendaScreen({ history = false }: { history?: boolean })
     <Screen
       refreshing={m.loading}
       onRefresh={m.refresh}
-      refreshInterval={15_000}
+      refreshInterval={3000}
       onRevalidate={m.revalidate}
     >
       <PageHeading
@@ -21,7 +21,7 @@ export function EmployeeAgendaScreen({ history = false }: { history?: boolean })
         detail={
           history
             ? 'Buscá por patente y consultá turnos de cualquier fecha.'
-            : 'Consultá los lavados pendientes por fecha y los avisos de tus clientes.'
+            : 'Los turnos nuevos aparecen automáticamente. Se respetan los filtros de fecha y patente que elijas.'
         }
       />
       <EmployeeAppointmentResults manager={m} />

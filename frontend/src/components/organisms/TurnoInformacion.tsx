@@ -1,5 +1,6 @@
 import { AppointmentVehicle } from '../molecules/TurnoVehiculo';
 import { useAppointmentDetail } from '../../hooks/useDetalleTurno';
+import { appointmentEmployeeLabel } from '../../utils/responsableTurno';
 import { money } from '../../utils/formato';
 import { Text } from '../atoms/Texto';
 import { Card } from '../molecules/Tarjeta';
@@ -20,7 +21,7 @@ export function AppointmentInformation({ m }: { m: ReturnType<typeof useAppointm
       <AppointmentVehicle appointment={a} />
       <Text>{[a.vehicleType, a.color, a.clientName].filter(Boolean).join(' · ')}</Text>
       {a.clientPhone && <Text>Contacto: {a.clientPhone}</Text>}
-      <Text>Empleado asignado: {a.employeeName ?? 'Por asignar'}</Text>
+      <Text>Equipo o responsable: {appointmentEmployeeLabel(a)}</Text>
       <ContractServiceLines items={a.services ?? []} showDuration />
       {a.totalCents !== undefined && (
         <>

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type { RequestHandler } from 'express';
 import { authenticate } from '../../middlewares/autenticar.js';
 import { requireRole } from '../../middlewares/exigirRol.js';
 import { validate } from '../../middlewares/validar.js';
@@ -11,12 +12,17 @@ import { mountCancellationRoutes } from './cancelacion.rutas.js';
 import { mountWalkInRoutes } from './ingresoSinTurno.rutas.js';
 import { mountClientEmployeeRoutes } from './clienteEmpleado.rutas.js';
 import { mountRescheduleRoutes } from './reprogramacion.rutas.js';
+/** La agenda autenticada siempre se consulta al servidor; ninguna respuesta se guarda en caché. */
+const noAppointmentCache: RequestHandler = (_request, response, next) => {
+  response.set('Cache-Control', 'no-store');
+  next();
+};
 /** Turnos con controles adicionales de propiedad/asignación dentro de cada servicio.
  * @returns `import("express-serve-static-core").Router`.
  */
 export function createAppointmentsRoutes() {
   const r = Router();
-  r.use(authenticate);
+  r.use(authenticate, noAppointmentCache);
   r.get('/', endpoint(c.list));
   mountCancellationRoutes(r);
   mountTeamNoticeRoutes(r);

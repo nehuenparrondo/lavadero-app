@@ -12,7 +12,6 @@ import type { appointmentSchema } from './turnos.esquema.js';
 import type { QuoteItem } from './turnos.tipos.js';
 import { quote } from './cotizacionReserva.servicio.js';
 import { assertBookingSlot } from './horarioReserva.servicio.js';
-import { assignAvailableEmployee } from './responsabilidad.repositorio.js';
 import { sqlTime } from './horarios.js';
 
 type BookingInput = z.infer<typeof appointmentSchema>;
@@ -97,7 +96,6 @@ async function persistBooking(
 ) {
   const id = await repo.insertAppointment(booking, connection);
   await repo.insertItems(id, items, connection);
-  await assignAvailableEmployee(id, booking.startsAt, booking.endsAt, connection);
   await repo.setStatus(id, 'confirmed', actor.id, connection);
   return presentAppointment((await repo.findAppointment(id, connection))!, actor);
 }

@@ -19,6 +19,7 @@ export interface Appointment {
   clientPhone: string | null;
   employeeName?: string | null;
   canWork?: boolean;
+  sharedWithTeam?: boolean;
   canReassign?: boolean;
   canReschedule?: boolean;
   rescheduledAt?: string | null;

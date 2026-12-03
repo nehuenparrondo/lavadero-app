@@ -8,7 +8,7 @@ Experiencia del cliente y pantallas de recursos compartidos con administración.
 
 | Archivo                                                  | Responsabilidad                                                                               |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [PantallaCancelarTurnos.tsx](PantallaCancelarTurnos.tsx) | Ofrece cancelación con motivo, conservando el plazo y la autorización del backend.            |
+| [PantallaCancelarTurnos.tsx](PantallaCancelarTurnos.tsx) | Ofrece cancelación con motivo, hasta que comienza el lavado, con autorización del backend.    |
 | [PantallaDetalleTurno.tsx](PantallaDetalleTurno.tsx)     | Detalle de reserva con controles del rol, notas y comprobante histórico.                      |
 | [PantallaInicio.tsx](PantallaInicio.tsx)                 | Composición del cliente. useHome conserva la obtención y selección de visitas.                |
 | [PantallaPerfil.tsx](PantallaPerfil.tsx)                 | Perfil compartido por los tres roles, contraseña local y salida confirmada desde la cabecera. |

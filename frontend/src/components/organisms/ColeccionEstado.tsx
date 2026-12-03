@@ -21,7 +21,12 @@ export function CollectionState({
   onRetry: () => void;
 }>) {
   if (loading && empty) return <LoadingState />;
-  if (error) return <Notice error={error} onRetry={onRetry} />;
+  if (error && empty) return <Notice error={error} onRetry={onRetry} />;
   if (empty) return <EmptyState title={emptyTitle} />;
-  return <>{children}</>;
+  return (
+    <>
+      {error && <Notice error={error} onRetry={onRetry} />}
+      {children}
+    </>
+  );
 }

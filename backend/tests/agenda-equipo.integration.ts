@@ -12,6 +12,97 @@ import {
   verifyWash,
 } from './support/contexto.js';
 
+test('una reserva se comparte entre tres empleados activos y solo uno puede tomar el lavado', async () => {
+  const owner = await admin();
+  const customer = await client();
+  const team = await Promise.all([1, 2, 3].map(() => employee(owner.accessToken)));
+  const inactive = await employee(owner.accessToken);
+  await api('patch', `/users/${inactive.user.id}`, owner.accessToken, {
+    isActive: false,
+  }).expect(200);
+  const car = await vehicle(customer.accessToken);
+  const date = future(221);
+  const { serviceId, quote } = await firstSlot(customer.accessToken, car.id, date);
+  const created = (
+    await api('post', '/appointments', customer.accessToken, {
+      vehicleId: car.id,
+      serviceIds: [serviceId],
+      startsAt: quote.slots[0],
+    }).expect(201)
+  ).body.data;
+  assert.equal(created.sharedWithTeam, true);
+  const path = `/appointments/${created.id}`;
+  const adminView = (await api('get', path, owner.accessToken).expect(200)).body.data;
+  assert.equal(adminView.employeeId, null);
+  for (const worker of team) {
+    const result = await api('get', '/appointments', worker.accessToken)
+      .query({ scope: 'pending', date, plate: car.plate })
+      .expect(200);
+    const entry = result.body.data.items.find((a: { id: string }) => a.id === created.id);
+    assert.ok(entry);
+    assert.equal(entry.canWork, true);
+    assert.equal(entry.sharedWithTeam, true);
+  }
+  await api('get', '/appointments', inactive.accessToken).expect(401);
+  const attempts = await Promise.all(
+    team
+      .slice(0, 2)
+      .map((worker) =>
+        api('patch', path + '/status', worker.accessToken, { status: 'in_progress' }),
+      ),
+  );
+  assert.deepEqual(attempts.map((r) => r.status).sort(), [200, 409]);
+  const winner = team[attempts[0]!.status === 200 ? 0 : 1]!;
+  const claimed = (await api('get', path, owner.accessToken).expect(200)).body.data;
+  assert.equal(claimed.employeeId, winner.user.id);
+  assert.equal(claimed.sharedWithTeam, false);
+  const [counts] = await database!.query(
+    'SELECT COUNT(*) total FROM turnos WHERE client_id=?',
+    [customer.user.id],
+  );
+  assert.equal(Number((counts as { total: number }[])[0]?.total), 1);
+});
+
+test('la misma consulta del empleado muestra reservas nuevas y cancelaciones sin reutilizar caché', async () => {
+  const owner = await admin();
+  const customer = await client();
+  const staff = await employee(owner.accessToken);
+  const car = await vehicle(customer.accessToken);
+  const date = future(218);
+  const filters = { date, plate: car.plate, scope: 'pending' };
+  const before = await api('get', '/appointments', staff.accessToken)
+    .query(filters)
+    .expect(200);
+  assert.equal(before.headers['cache-control'], 'no-store');
+  assert.equal(before.body.data.total, 0);
+  const { serviceId, quote } = await firstSlot(customer.accessToken, car.id, date);
+  const created = (
+    await api('post', '/appointments', customer.accessToken, {
+      vehicleId: car.id,
+      serviceIds: [serviceId],
+      startsAt: quote.slots[0],
+    }).expect(201)
+  ).body.data;
+  const beforeTag = before.headers.etag;
+  assert.ok(beforeTag);
+  const updated = await api('get', '/appointments', staff.accessToken)
+    .query(filters)
+    .set('If-None-Match', beforeTag)
+    .expect(200);
+  assert.equal(updated.headers['cache-control'], 'no-store');
+  assert.equal(updated.body.data.items[0].id, created.id);
+  await api('post', `/appointments/${created.id}/cancel`, customer.accessToken, {
+    reason: 'Cambio de planes.',
+  }).expect(200);
+  const updatedTag = updated.headers.etag;
+  assert.ok(updatedTag);
+  const cancelled = await api('get', '/appointments', staff.accessToken)
+    .query(filters)
+    .set('If-None-Match', updatedTag)
+    .expect(200);
+  assert.equal(cancelled.body.data.total, 0);
+});
+
 test('agenda compartida, asignación visible e inicio exclusivo y atómico', async () => {
   const owner = await admin();
   const customer = await client();
@@ -28,7 +119,7 @@ test('agenda compartida, asignación visible e inicio exclusivo y atómico', asy
     }).expect(201)
   ).body.data;
   assert.equal(created.status, 'confirmed');
-  assert.ok(created.employeeName);
+  assert.equal(created.sharedWithTeam, true);
   await api('patch', `/appointments/${created.id}/assignment`, owner.accessToken, {
     employeeId: staff.user.id,
   }).expect(200);

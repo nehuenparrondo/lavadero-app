@@ -15,6 +15,7 @@ export function HomeScreen() {
   return (
     <Screen
       refreshing={home.list.loading}
+      refreshInterval={5000}
       onRefresh={home.refresh}
       onRevalidate={home.revalidate}
     >

@@ -1,6 +1,6 @@
 import type { FormFieldDefinition } from '../types/formulario';
 const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-/** Configuración inicial de horarios, cancelación y capacidad. */
+/** Configuración inicial de horarios y capacidad. */
 export const settingsFields: FormFieldDefinition[] = [
   {
     name: 'days',
@@ -11,10 +11,5 @@ export const settingsFields: FormFieldDefinition[] = [
   { name: 'opensAt', label: 'Apertura', kind: 'time', placeholder: '09:30' },
   { name: 'closesAt', label: 'Cierre', kind: 'time', placeholder: '21:30' },
   { name: 'capacity', label: 'Vehículos que se pueden atender a la vez', kind: 'number' },
-  {
-    name: 'cancellation',
-    label: 'Anticipación mínima para cancelar (minutos)',
-    kind: 'number',
-  },
   { name: 'step', label: 'Ofrecer horarios cada (minutos)', kind: 'number' },
 ];

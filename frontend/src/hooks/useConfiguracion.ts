@@ -16,7 +16,7 @@ export function useSettings() {
     await action.run(async () => {
       await writeResource('put', '/settings', {
         timeZone: data?.timeZone ?? 'America/Argentina/Buenos_Aires',
-        cancellationNoticeMinutes: Number(v.cancellation),
+        cancellationNoticeMinutes: 0,
         simultaneousCapacity: Number(v.capacity),
         slotStepMinutes: Number(v.step),
         hours: (v.days ?? '')

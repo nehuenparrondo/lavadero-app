@@ -34,7 +34,7 @@ test('reserva, propiedad, flujo del empleado, observaciones, cobro y comprobante
   await api('get', `/appointments/${created.id}`, outsider.accessToken).expect(404);
   assert.equal(created.status, 'confirmed');
   assert.ok(!('employeeId' in created));
-  assert.ok(created.employeeName);
+  assert.equal(created.sharedWithTeam, true);
   await api('patch', `/appointments/${created.id}/assignment`, owner.accessToken, {
     employeeId: staff.user.id,
   }).expect(200);

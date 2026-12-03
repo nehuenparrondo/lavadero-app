@@ -16,6 +16,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [analizarUrlApi.ts](analizarUrlApi.ts)                         | Valida HTTPS; admite loopback HTTP únicamente cuando el modo de desarrollo lo pide.                  |
 | [botonColores.ts](botonColores.ts)                             | Resuelve contraste y superficie de variantes sin repetir colores en los botones.                     |
 | [calendario.ts](calendario.ts)                                 | Valida fecha real de calendario sin normalizar 31 de febrero a otro mes.                             |
+| [cancelacionPermitida.ts](cancelacionPermitida.ts)             | Muestra la cancelación por estado, sin depender del reloj ni de una consulta de ajustes.             |
 | [cancelacionTiempo.ts](cancelacionTiempo.ts)                   | Etiquetas descriptivas; nunca sustituyen el motivo escrito por el cliente.                           |
 | [catalogoCampos.ts](catalogoCampos.ts)                         | Importe editable; la categoría ya está fijada por el contexto del catálogo.                          |
 | [colorVehiculo.ts](colorVehiculo.ts)                           | Reconoce nombres habituales y variantes anteriores, sin reemplazar el texto guardado.                |
@@ -49,6 +50,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [reservaBorrador.ts](reservaBorrador.ts)                       | Selección local: mover la rueda no confirma ni crea una reserva.                                     |
 | [reservaDisponibilidad.ts](reservaDisponibilidad.ts)           | Explica por qué una fecha no puede ofrecer turnos antes de consultar un horario.                     |
 | [reservaSeleccion.ts](reservaSeleccion.ts)                     | Separa los adicionales del único lavado base elegible.                                               |
+| [responsableTurno.ts](responsableTurno.ts)                     | Distingue la asignación colectiva del responsable que ya tomó el lavado.                             |
 | [restablecerEnlace.ts](restablecerEnlace.ts)                   | Lee un token exclusivamente del fragmento; nunca de la consulta enviada a servidores.                |
 | [restaurarDestino.ts](restaurarDestino.ts)                     | Limita el retorno de arranque a pantallas internas permitidas para el rol actual.                    |
 | [rutaAcceso.ts](rutaAcceso.ts)                                 | Resuelve guardas con el rol verificado; durante restauración solo deja rutas públicas.               |

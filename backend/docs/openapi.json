@@ -5941,7 +5941,7 @@
       "post": {
         "tags": ["appointments"],
         "summary": "Cancelar turno",
-        "description": "Cliente propietario o administrador. El motivo es obligatorio, se normaliza y guarda con autor e historial en la misma transacción. Cancelar desde administración genera un aviso persistente en Inicio del titular.",
+        "description": "Cliente: puede cancelar su turno pendiente o confirmado hasta que comience el lavado, sin anticipación mínima. Administración conserva cancelación de emergencia. Motivo obligatorio y evento histórico con tiempo desde la reserva.",
         "operationId": "post42",
         "security": [
           {
@@ -10558,6 +10558,10 @@
             "items": {
               "$ref": "#/components/schemas/CancellationEvent"
             }
+          },
+          "sharedWithTeam": {
+            "type": "boolean",
+            "description": "Reserva confirmada disponible para todos los empleados activos, hasta que uno inicie el lavado o Administración elija un responsable."
           }
         },
         "required": [

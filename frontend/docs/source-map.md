@@ -5453,13 +5453,13 @@ Un cobro se registra en centavos en la API; el formulario recibe pesos argentino
 
 ## src/constants/camposConfiguracion.ts
 
-Configuración inicial de horarios, cancelación y capacidad.
+Configuración inicial de horarios y capacidad.
 
 [Abrir fuente](../src/constants/camposConfiguracion.ts)
 
-| Exportación    | Responsabilidad                                             |
-| -------------- | ----------------------------------------------------------- |
-| settingsFields | Configuración inicial de horarios, cancelación y capacidad. |
+| Exportación    | Responsabilidad                                |
+| -------------- | ---------------------------------------------- |
+| settingsFields | Configuración inicial de horarios y capacidad. |
 
 ## src/constants/camposServicio.ts
 
@@ -6788,7 +6788,7 @@ export function useAppointmentResources(id: string, user: User | null, receiptOp
 - @param id - Identificador del recurso dentro del proyecto actual.
 - @param user - Perfil vigente; nunca incluye una contraseña legible.
 - @param receiptOpen - Indica si debe consultarse y mostrarse el comprobante.
-- @returns Consultas separadas de turno, pagos, comprobante, ajustes y empleados, más su recarga coordinada.
+- @returns Detalle, pagos solo si existen, comprobante y empleados; recarga silenciosa sin desmontar formularios.
 
 ## src/hooks/useReprogramarTurno.ts
 
@@ -7370,13 +7370,13 @@ export function CancellationHistoryScreen();
 
 ## src/screens/admin/PantallaConfiguracion.tsx
 
-Horarios, capacidad, ventana de cancelación y categorías del negocio.
+Horarios, capacidad y categorías del negocio.
 
 [Abrir fuente](../src/screens/admin/PantallaConfiguracion.tsx)
 
-| Exportación    | Responsabilidad                                                       |
-| -------------- | --------------------------------------------------------------------- |
-| SettingsScreen | Horarios, capacidad, ventana de cancelación y categorías del negocio. |
+| Exportación    | Responsabilidad                               |
+| -------------- | --------------------------------------------- |
+| SettingsScreen | Horarios, capacidad y categorías del negocio. |
 
 ### SettingsScreen
 
@@ -7542,13 +7542,13 @@ export function ResetPasswordScreen();
 
 ## src/screens/client/PantallaCancelarTurnos.tsx
 
-Ofrece cancelación con motivo, conservando el plazo y la autorización del backend.
+Ofrece cancelación con motivo, hasta que comienza el lavado, con autorización del backend.
 
 [Abrir fuente](../src/screens/client/PantallaCancelarTurnos.tsx)
 
-| Exportación              | Responsabilidad                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| CancelAppointmentsScreen | Ofrece cancelación con motivo, conservando el plazo y la autorización del backend. |
+| Exportación              | Responsabilidad                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| CancelAppointmentsScreen | Ofrece cancelación con motivo, hasta que comienza el lavado, con autorización del backend. |
 
 ### CancelAppointmentsScreen
 
@@ -8191,6 +8191,39 @@ export function calendarLabel(value: string);
 
 - @param value Fecha ISO válida.
 - @returns Nombre completo del día en español.
+
+## src/utils/cancelacionPermitida.ts
+
+Muestra la cancelación por estado, sin depender del reloj ni de una consulta de ajustes.
+
+[Abrir fuente](../src/utils/cancelacionPermitida.ts)
+
+| Exportación                    | Responsabilidad                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| canCancelAppointment           | Muestra la cancelación por estado, sin depender del reloj ni de una consulta de ajustes. |
+| cancellationUnavailableMessage | Evita anunciar una restricción después de una cancelación confirmada.                    |
+
+### canCancelAppointment
+
+```ts
+export function canCancelAppointment(
+  appointment: Pick<Appointment, 'status'> | null,
+  role: Role | undefined,
+);
+```
+
+- @param appointment Turno propio cargado desde la API.
+- @param role Rol autenticado; la API vuelve a comprobar permisos y propiedad.
+- @returns Cliente antes de iniciar; administración también conserva la cancelación en proceso.
+
+### cancellationUnavailableMessage
+
+```ts
+export function cancellationUnavailableMessage(status: AppointmentStatus);
+```
+
+- @param status Estado persistido del turno consultado.
+- @returns Confirmación si ya se canceló, o explicación específica si el trabajo empezó.
 
 ## src/utils/cancelacionTiempo.ts
 
@@ -9077,6 +9110,27 @@ export function bookingOptions(
 - @param services Catálogo actual con tarifas por categoría.
 - @returns Lavados base, extras y estado de cotización.
 
+## src/utils/responsableTurno.ts
+
+Distingue la asignación colectiva del responsable que ya tomó el lavado.
+
+[Abrir fuente](../src/utils/responsableTurno.ts)
+
+| Exportación              | Responsabilidad                                                          |
+| ------------------------ | ------------------------------------------------------------------------ |
+| appointmentEmployeeLabel | Distingue la asignación colectiva del responsable que ya tomó el lavado. |
+
+### appointmentEmployeeLabel
+
+```ts
+export function appointmentEmployeeLabel(
+  appointment: Pick<Appointment, 'employeeName' | 'sharedWithTeam'>,
+);
+```
+
+- @param appointment Turno proyectado por la API, sin inferir personas desde el cliente.
+- @returns Equipo activo, nombre del responsable o ausencia de asignación.
+
 ## src/utils/restablecerEnlace.ts
 
 Lee un token exclusivamente del fragmento; nunca de la consulta enviada a servidores.
@@ -9450,6 +9504,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/anotacion-campos.test.ts)
+
+## tests/cancelacionPermitida.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/cancelacionPermitida.test.ts)
 
 ## tests/cancelacionTiempo.test.ts
 
