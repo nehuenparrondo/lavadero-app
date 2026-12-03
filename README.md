@@ -181,6 +181,10 @@ La API no importa código del frontend y la interfaz se comunica con la API medi
 Los dos servicios toman la rama `main` del repositorio único. La raíz del servicio API es `backend`; la raíz del sitio estático es `frontend`. Los comandos se ejecutan dentro de su raíz, por lo que las rutas de compilación son relativas a cada carpeta.
 `render.yaml` reúne esta configuración. Los secretos se completan en Render y se conservan en los servicios existentes, junto con las direcciones públicas y los datos publicados.
 
+## APK Android actual
+
+Lavadero **1.2.2**, código Android **10**, incluye todas las correcciones acumuladas de esta entrega. [Descargar desde Expo](https://expo.dev/accounts/elpepoestangod/projects/lavadero-app/builds/0bf0cc13-50e1-45dd-86ae-098a2a926e16) y [consultar instalación y verificaciones](frontend/docs/delivery.md). Para actualizar la instalación anterior, abrí el archivo en Android y elegí **Actualizar**; mantiene el paquete y certificado existentes. La web y el APK usan la misma API publicada.
+
 ## Versiones anteriores
 
 [versionado/README.md](versionado/README.md) indexa los commits recuperados, incluidas las historias originales. Cada versión contiene únicamente `backend/src` y/o `frontend/src`; `actual` conserva las fuentes de esta entrega. Son copias para consulta: para ejecutar utilizá las carpetas activas o recuperá el commit completo con sus paquetes y migraciones.

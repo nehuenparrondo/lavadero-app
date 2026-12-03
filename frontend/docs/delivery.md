@@ -1,8 +1,33 @@
-# APK en preparación — Lavadero 1.2.2 (10)
+# Último APK publicado — Lavadero 1.2.2 (10)
 
-El propietario solicitó generar y descargar el APK con todas las correcciones acumuladas. La versión 1.2.2 (10) incorpora valoraciones, mensajes, grillas de agenda, vehículo compatible con la reserva, paleta compacta de colores, bandeja compacta del equipo y tabla de usuarios equivalente a Turnos. Conserva el paquete, el proyecto de Expo y la firma remota existentes. Este encabezado se reemplazará con la ficha del archivo cuando Expo termine y se verifique la descarga. Ver [alcance previo](../../docs/correcciones-profesor-2026-12-02.md).
+Compilación finalizada y archivo descargado el **3 de diciembre de 2026**. Incluye las correcciones acumuladas hasta el commit `331d3f49a9d286ef75b0c8b02d9834e33a000532`: valoraciones, mensajes y cancelaciones del cliente, agenda en grilla, rangos de fechas, vehículos compatibles con la reserva, colores compactos y nuevo icono. También incorpora la bandeja compacta de mensajes del administrador y empleado y la planilla de Usuarios con el mismo ancho, encabezado y filtros compactos de Turnos.
 
-# Último APK publicado — Lavadero 1.2.1
+- [Descargar o ver el APK en Expo](https://expo.dev/accounts/elpepoestangod/projects/lavadero-app/builds/0bf0cc13-50e1-45dd-86ae-098a2a926e16).
+- [Archivo APK](https://expo.dev/artifacts/eas/9tDZaXm1YFmojMT7Sq7Zp_oVPAk2uxe__W0faQ5bhqM.apk).
+- [Fuente compilada en GitHub](https://github.com/nehuenparrondo/lavadero-app/commit/331d3f49a9d286ef75b0c8b02d9834e33a000532).
+- [Ficha verificable del archivo](apk-1.2.2.json).
+
+Archivo: `lavadero-1.2.2.apk`. Versión **1.2.2**, código **10**, paquete `com.nehuenparrondo.lavadero`. Usa la API publicada `https://lavadero-api-48m4.onrender.com`, con los mismos datos que la web. No requiere Metro ni esta computadora encendida.
+
+## Instalar sobre la versión anterior
+
+Descargá y abrí el APK en Android, autorizá la instalación desde esa fuente si el teléfono lo pide y elegí **Actualizar**. Se comprobó que el certificado coincide con 1.2.1: no hace falta desinstalarla. Un APK se instala en Android; en iPhone se utiliza la web.
+
+Se guardaron copias en `outputs/lavadero-1.2.2.apk` y en Descargas de la computadora de entrega. El enlace de Expo vence el `2026-12-17T03:31:54.340Z`; las copias descargadas permanecen disponibles.
+
+## Comprobaciones
+
+Se aprobaron 110 pruebas unitarias/de herramientas, tipos, lint, formato, documentación, auditoría de modularidad y exportaciones web/Android. Se probaron en navegador la bandeja de ambos roles, lectura completa y confirmación independiente por cuenta, búsqueda y filtro de usuarios, diálogos de edición/baja, medidas de 44 puntos y adaptación a 390/1280 píxeles.
+
+Del APK se verificaron CRC, manifiesto, versión, API incluida, presencia de las nuevas pantallas, firma APK v2 y digest del contenido. El certificado coincide con 1.2.1. **No se realizó una prueba instalada en un teléfono Android.**
+
+Tamaño: **98494345 bytes**. SHA-256: `b3719378d27c5618234d7a850601d4cd6fc3a83b4b3fb200ebd4a5cdcb73ceea`.
+
+La firma privada permanece en Expo. No se publicaron tiendas ni una actualización OTA. Los cambios posteriores de documentación no modifican la fuente de esta compilación.
+
+---
+
+# Registro histórico — Lavadero 1.2.1
 
 APK generado el **2 de diciembre de 2026** con las últimas correcciones del proyecto. Versión **1.2.1**, código Android **9**, paquete `com.nehuenparrondo.lavadero`. La API es `https://lavadero-api-48m4.onrender.com`: el APK y la web publicada comparten los mismos datos y permisos.
 
