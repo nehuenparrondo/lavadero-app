@@ -3,6 +3,7 @@ import { phoneDigits } from '../../utils/validacionContacto';
 import { fieldInputProps } from '../../utils/propiedadesCampo';
 import { DateInput } from './FechaEntrada';
 import { Input } from '../atoms/Entrada';
+import { ColorInput } from './ColorEntrada';
 /** Ajusta teclado, límite y normalización según el campo.
  * @param props Definición, valor y callbacks del formulario.
  * @returns Entrada accesible; un teléfono pegado conserva solo hasta 17 dígitos.
@@ -20,6 +21,8 @@ export function FieldInput({
 }) {
   if (field.kind === 'date')
     return <DateInput label={field.label} value={value} onChange={onChange} onBlur={onBlur} />;
+  if (field.kind === 'color')
+    return <ColorInput value={value} onChange={onChange} onBlur={onBlur} />;
   return (
     <Input
       {...fieldInputProps(field)}

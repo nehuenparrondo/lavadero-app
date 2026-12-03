@@ -14,18 +14,7 @@ export function WalkInVehicle({ m }: { m: ReturnType<typeof useWalkIn> }) {
   return (
     <Card>
       <Text style={{ fontSize: 20, fontWeight: '700' }}>1. Identificá el vehículo</Text>
-      <FormField
-        field={{
-          name: 'plate',
-          kind: 'plate',
-          label: 'Patente',
-          maxLength: 20,
-          placeholder: 'Ej. AB123CD',
-        }}
-        value={m.details.plate}
-        onChange={(v) => m.chooseDetail('plate', v.toUpperCase())}
-      />
-      <WalkInType m={m} />
+      <WalkInIdentity m={m} />
       <Button
         label={
           expanded ? 'Ocultar datos opcionales' : 'Agregar contacto u observaciones (opcional)'
@@ -45,7 +34,6 @@ function WalkInDetails({ m }: { m: ReturnType<typeof useWalkIn> }) {
     { name: 'customerPhone', kind: 'phone' as const, label: 'Teléfono', maxLength: 17 },
     { name: 'brand', label: 'Marca', maxLength: 80 },
     { name: 'model', label: 'Modelo', maxLength: 80 },
-    { name: 'color', label: 'Color', maxLength: 50 },
     { name: 'notes', label: 'Observaciones', maxLength: 2000, kind: 'textarea' as const },
   ];
   return fields.map((field) => (
@@ -73,5 +61,36 @@ function WalkInType({ m }: { m: ReturnType<typeof useWalkIn> }) {
       value={m.vehicleTypeId}
       onChange={m.chooseType}
     />
+  );
+}
+
+/** Identidad visible sin desplegar los datos opcionales de contacto. */
+function WalkInIdentity({ m }: { m: ReturnType<typeof useWalkIn> }) {
+  return (
+    <>
+      <FormField
+        field={{
+          name: 'plate',
+          kind: 'plate',
+          label: 'Patente',
+          maxLength: 20,
+          placeholder: 'Ej. AB123CD',
+        }}
+        value={m.details.plate}
+        onChange={(v) => m.chooseDetail('plate', v.toUpperCase())}
+      />
+      <WalkInType m={m} />
+      <FormField
+        field={{
+          name: 'color',
+          kind: 'color',
+          label: 'Color',
+          required: false,
+          maxLength: 50,
+        }}
+        value={m.details.color}
+        onChange={(v) => m.chooseDetail('color', v)}
+      />
+    </>
   );
 }

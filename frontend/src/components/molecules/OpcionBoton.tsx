@@ -10,10 +10,12 @@ export function ChoiceButton({
   option,
   selected,
   onPress,
+  compact = false,
 }: {
   option: Choice;
   selected: boolean;
   onPress: () => void;
+  compact?: boolean;
 }) {
   const { colors } = useTheme();
   return (
@@ -24,6 +26,7 @@ export function ChoiceButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        compact && styles.compact,
         {
           borderColor: selected ? colors.primary : colors.border,
           backgroundColor: selected ? colors.soft : colors.surface,
@@ -62,6 +65,7 @@ function ChoiceCopy({ option, selected }: { option: Choice; selected: boolean })
   );
 }
 const styles = StyleSheet.create({
+  compact: { minHeight: 44, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10 },
   button: {
     minHeight: 68,
     flex: 1,

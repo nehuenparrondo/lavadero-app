@@ -16,6 +16,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [botonColores.ts](botonColores.ts)                             | Resuelve contraste y superficie de variantes sin repetir colores en los botones.                     |
 | [calendario.ts](calendario.ts)                                 | Valida fecha real de calendario sin normalizar 31 de febrero a otro mes.                             |
 | [catalogoCampos.ts](catalogoCampos.ts)                         | Importe editable; la categoría ya está fijada por el contexto del catálogo.                          |
+| [colorVehiculo.ts](colorVehiculo.ts)                           | Reconoce nombres habituales y variantes anteriores, sin reemplazar el texto guardado.                |
 | [configuracionFormulario.ts](configuracionFormulario.ts)       | Presenta configuración remota como campos de texto sin alterar zona ni moneda.                       |
 | [construirFormularioEsquema.ts](construirFormularioEsquema.ts) | Genera validación por campo sobre valores de texto del formulario móvil.                             |
 | [consultaCicloDeVida.ts](consultaCicloDeVida.ts)               | Una consulta silenciosa no desmonta listas ni editores del mismo filtro.                             |
@@ -57,6 +58,7 @@ Transformaciones puras o infraestructura puntual. Mantener unidades explícitas:
 | [tarifaServicio.ts](tarifaServicio.ts)                         | Contexto capturado al abrir el precio; el formulario no puede cambiar la categoría.                  |
 | [turnoListaTitulo.ts](turnoListaTitulo.ts)                     | Título de la colección según rol e historial, sin reglas de acceso dentro del JSX.                   |
 | [validacionContacto.ts](validacionContacto.ts)                 | Admite patentes antiguas y actuales con margen, sin consultar un registro oficial.                   |
+| [vehiculoReserva.ts](vehiculoReserva.ts)                       | Obtiene únicamente vehículos del tipo contratado; una categoría ausente nunca habilita todos.        |
 | [vehiculoTipoTarifas.ts](vehiculoTipoTarifas.ts)               | Filtra la oferta exclusiva de moto frente a las demás categorías.                                    |
 
 ## Mantenimiento

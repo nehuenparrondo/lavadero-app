@@ -13,6 +13,7 @@ Catálogos de solo lectura y definiciones declarativas. No contienen secretos ni
 | [camposConfiguracion.ts](camposConfiguracion.ts) | Configuración inicial de horarios, cancelación y capacidad.                                 |
 | [camposServicio.ts](camposServicio.ts)           | Campos reutilizados por alta y edición de servicios.                                        |
 | [camposUsuario.ts](camposUsuario.ts)             | Roles y etiquetas compartidos por los filtros y el editor administrativo.                   |
+| [coloresVehiculo.ts](coloresVehiculo.ts)         | Paleta descriptiva; se guarda el nombre, no un código exclusivo del selector.               |
 | [iconoRutas.ts](iconoRutas.ts)                   | Trazos originales sobre una grilla de 24 unidades, compartidos por web y nativo.            |
 | [negocio.ts](negocio.ts)                         | Roles que puede emitir y validar el contrato del sistema.                                   |
 | [perfilCampos.ts](perfilCampos.ts)               | Campos editables del perfil; el rol y el correo no se incluyen.                             |

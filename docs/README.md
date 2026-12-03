@@ -53,3 +53,5 @@ La [guía de acceso y edición de vehículos](acceso-y-edicion-de-vehiculos.md) 
 - [Instalación desde cero](../README.md#guía-de-instalación-y-configuración-desde-cero).
 - [Historial de fuentes](../versionado/README.md).
 - [Fechas de la base y horario argentino](horarios-base-de-datos.md).
+
+- [Vehículos compatibles, color y filtros compactos](vehiculos-colores-y-filtros.md).

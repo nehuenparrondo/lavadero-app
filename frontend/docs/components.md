@@ -67,14 +67,16 @@ Tipo del parámetro:
 ButtonProps;
 ```
 
-| Prop     | Obligatoria | Tipo                                              |
-| -------- | ----------- | ------------------------------------------------- |
-| label    | Sí          | `string`                                          |
-| onPress  | Sí          | `() => void`                                      |
-| disabled | No          | `boolean`                                         |
-| loading  | No          | `boolean`                                         |
-| variant  | No          | `'primary' \| 'secondary' \| 'danger' \| 'quiet'` |
-| icon     | No          | `IconName`                                        |
+| Prop               | Obligatoria | Tipo                                              |
+| ------------------ | ----------- | ------------------------------------------------- |
+| label              | Sí          | `string`                                          |
+| onPress            | Sí          | `() => void`                                      |
+| disabled           | No          | `boolean`                                         |
+| loading            | No          | `boolean`                                         |
+| variant            | No          | `'primary' \| 'secondary' \| 'danger' \| 'quiet'` |
+| icon               | No          | `IconName`                                        |
+| size               | No          | `'regular' \| 'compact'`                          |
+| accessibilityLabel | No          | `string`                                          |
 
 Uso:
 
@@ -412,6 +414,7 @@ Tipo del parámetro:
   label: string;
   value: string;
   onChange: (value: string) => void;
+  compact?: boolean;
 }
 ```
 
@@ -420,6 +423,7 @@ Tipo del parámetro:
 | label    | Sí          | `string`                  |
 | value    | Sí          | `string`                  |
 | onChange | Sí          | `(value: string) => void` |
+| compact  | No          | `boolean`                 |
 
 Uso:
 
@@ -441,6 +445,7 @@ Tipo del parámetro:
   options: Choice[];
   value: string;
   onChange: (value: string) => void;
+  compact?: boolean;
 }
 ```
 
@@ -450,6 +455,7 @@ Tipo del parámetro:
 | options  | Sí          | `Choice[]`                |
 | value    | Sí          | `string`                  |
 | onChange | Sí          | `(value: string) => void` |
+| compact  | No          | `boolean`                 |
 
 Uso:
 
@@ -643,6 +649,82 @@ Uso:
 
 ```tsx
 <LoadingState />
+```
+
+### ColorInput
+
+Campo compacto compartido por garaje, reserva confirmada e ingreso presencial.
+
+[Fuente](../src/components/molecules/ColorEntrada.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: (() => void) | undefined;
+}
+```
+
+| Prop     | Obligatoria | Tipo                        |
+| -------- | ----------- | --------------------------- |
+| value    | Sí          | `string`                    |
+| onChange | Sí          | `(value: string) => void`   |
+| onBlur   | No          | `(() => void) \| undefined` |
+
+Uso:
+
+```tsx
+<ColorInput value={value} onChange={handleAction} />
+```
+
+### ColorSwatch
+
+Muestra con borde visible también para blanco y negro; el nombre aporta la información accesible.
+
+[Fuente](../src/components/molecules/ColorMuestra.tsx)
+
+Tipo del parámetro:
+
+```ts
+{ hex?: string | undefined }
+```
+
+| Prop | Obligatoria | Tipo                  |
+| ---- | ----------- | --------------------- |
+| hex  | No          | `string \| undefined` |
+
+Uso:
+
+```tsx
+<ColorSwatch />
+```
+
+### ColorPalette
+
+Opciones con nombre y muestra; la elección es accesible sin depender de distinguir colores.
+
+[Fuente](../src/components/molecules/ColorPaleta.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  value: string;
+  onChoose: (value: string) => void;
+}
+```
+
+| Prop     | Obligatoria | Tipo                      |
+| -------- | ----------- | ------------------------- |
+| value    | Sí          | `string`                  |
+| onChoose | Sí          | `(value: string) => void` |
+
+Uso:
+
+```tsx
+<ColorPalette value={value} onChoose={handleAction} />
 ```
 
 ### ConnectionNotice
@@ -917,6 +999,7 @@ Tipo del parámetro:
   value: string;
   onChange: (value: string) => void;
   onBlur?: (() => void) | undefined;
+  compact?: boolean;
 }
 ```
 
@@ -926,11 +1009,30 @@ Tipo del parámetro:
 | value    | Sí          | `string`                    |
 | onChange | Sí          | `(value: string) => void`   |
 | onBlur   | No          | `(() => void) \| undefined` |
+| compact  | No          | `boolean`                   |
 
 Uso:
 
 ```tsx
 <DateInput label="Guardar" value={value} onChange={handleAction} />
+```
+
+### FilterGrid
+
+Distribuye controles con anchos iguales; en celular cada control mantiene su espacio legible.
+
+[Fuente](../src/components/molecules/FiltroGrilla.tsx)
+
+Tipo del parámetro:
+
+```ts
+PropsWithChildren;
+```
+
+Uso:
+
+```tsx
+<FilterGrid />
 ```
 
 ### FloatingControls
@@ -1114,6 +1216,7 @@ Tipo del parámetro:
   option: Choice;
   selected: boolean;
   onPress: () => void;
+  compact?: boolean;
 }
 ```
 
@@ -1122,6 +1225,7 @@ Tipo del parámetro:
 | option   | Sí          | `Choice`     |
 | selected | Sí          | `boolean`    |
 | onPress  | Sí          | `() => void` |
+| compact  | No          | `boolean`    |
 
 Uso:
 
@@ -1143,6 +1247,7 @@ Tipo del parámetro:
   value: string;
   onChange: (value: string) => void;
   multiple?: boolean;
+  compact?: boolean;
 }
 ```
 
@@ -1152,6 +1257,7 @@ Tipo del parámetro:
 | value    | Sí          | `string`                  |
 | onChange | Sí          | `(value: string) => void` |
 | multiple | No          | `boolean`                 |
+| compact  | No          | `boolean`                 |
 
 Uso:
 
@@ -3796,7 +3902,7 @@ Uso:
 
 ### AppointmentVehicleDetail
 
-Conserva la descripción del cliente junto al turno, separada de los servicios cotizados.
+Conserva la lectura de descripciones históricas para el equipo, sin duplicar formularios del cliente.
 
 [Fuente](../src/components/organisms/TurnoVehiculoDetalle.tsx)
 
@@ -3816,6 +3922,32 @@ Uso:
 
 ```tsx
 <AppointmentVehicleDetail m={manager} />
+```
+
+### VehicleAttachmentForms
+
+Presenta una sola vía de carga por vez y deja fija la categoría en ambas.
+
+[Fuente](../src/components/organisms/TurnoVehiculoFormulario.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useAppointmentVehicle>;
+  typeName: string;
+}
+```
+
+| Prop     | Obligatoria | Tipo                                       |
+| -------- | ----------- | ------------------------------------------ |
+| m        | Sí          | `ReturnType<typeof useAppointmentVehicle>` |
+| typeName | Sí          | `string`                                   |
+
+Uso:
+
+```tsx
+<VehicleAttachmentForms m={manager} typeName={typeName} />
 ```
 
 ### AppointmentVehicleAttachment
@@ -3914,6 +4046,30 @@ Uso:
 
 ```tsx
 <UserDeleteDialog m={manager} />
+```
+
+### UserFilters
+
+Reúne la búsqueda y los roles en un panel pequeño con la misma escala que los turnos.
+
+[Fuente](../src/components/organisms/UsuarioFiltros.tsx)
+
+Tipo del parámetro:
+
+```ts
+{
+  m: ReturnType<typeof useUsers>;
+}
+```
+
+| Prop | Obligatoria | Tipo                          |
+| ---- | ----------- | ----------------------------- |
+| m    | Sí          | `ReturnType<typeof useUsers>` |
+
+Uso:
+
+```tsx
+<UserFilters m={manager} />
 ```
 
 ### UserRoleFilter

@@ -1213,6 +1213,8 @@ export function Button({
   loading = false,
   variant = 'primary',
   icon,
+  size = 'regular',
+  accessibilityLabel,
 }: ButtonProps);
 ```
 
@@ -1540,10 +1542,12 @@ export function SearchBar({
   label,
   value,
   onChange,
+  compact = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  compact?: boolean;
 });
 ```
 
@@ -1568,11 +1572,13 @@ export function SearchSelect({
   options,
   value,
   onChange,
+  compact = false,
 }: {
   label: string;
   options: Choice[];
   value: string;
   onChange: (value: string) => void;
+  compact?: boolean;
 });
 ```
 
@@ -1753,6 +1759,73 @@ export function LoadingState({ label = 'Cargando…' }: { label?: string });
 
 - @param props - Propiedades tipadas: label.
 - @returns Vista de LoadingState con el contrato de propiedades declarado.
+
+## src/components/molecules/ColorEntrada.tsx
+
+Campo compacto compartido por garaje, reserva confirmada e ingreso presencial.
+
+[Abrir fuente](../src/components/molecules/ColorEntrada.tsx)
+
+| Exportación | Responsabilidad                                                                |
+| ----------- | ------------------------------------------------------------------------------ |
+| ColorInput  | Campo compacto compartido por garaje, reserva confirmada e ingreso presencial. |
+
+### ColorInput
+
+```ts
+export function ColorInput(props: {
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: (() => void) | undefined;
+});
+```
+
+- @param props Nombre del color y callbacks del formulario; conserva colores libres al editar.
+- @returns Selector de 44 puntos con paleta desplegable y entrada personalizada opcional.
+
+## src/components/molecules/ColorMuestra.tsx
+
+Muestra con borde visible también para blanco y negro; el nombre aporta la información accesible.
+
+[Abrir fuente](../src/components/molecules/ColorMuestra.tsx)
+
+| Exportación | Responsabilidad                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| ColorSwatch | Muestra con borde visible también para blanco y negro; el nombre aporta la información accesible. |
+
+### ColorSwatch
+
+```ts
+export function ColorSwatch({ hex }: { hex?: string | undefined });
+```
+
+- @param props Color aproximado de la paleta; ausente para nombres libres.
+- @returns Círculo decorativo pequeño que nunca sustituye el texto del color.
+
+## src/components/molecules/ColorPaleta.tsx
+
+Opciones con nombre y muestra; la elección es accesible sin depender de distinguir colores.
+
+[Abrir fuente](../src/components/molecules/ColorPaleta.tsx)
+
+| Exportación  | Responsabilidad                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| ColorPalette | Opciones con nombre y muestra; la elección es accesible sin depender de distinguir colores. |
+
+### ColorPalette
+
+```ts
+export function ColorPalette({
+  value,
+  onChoose,
+}: {
+  value: string;
+  onChoose: (value: string) => void;
+});
+```
+
+- @param props Valor actual y confirmación de una opción de la paleta.
+- @returns Grilla de tres columnas con objetivos táctiles uniformes.
 
 ## src/components/molecules/ConexionAviso.tsx
 
@@ -2017,16 +2090,37 @@ export function DateInput({
   value,
   onChange,
   onBlur,
+  compact = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   onBlur?: (() => void) | undefined;
+  compact?: boolean;
 });
 ```
 
 - @param props Etiqueta, valor ISO y cambio/blur del formulario.
 - @returns Control accesible que evita escribir fechas ambiguas o inexistentes.
+
+## src/components/molecules/FiltroGrilla.tsx
+
+Distribuye controles con anchos iguales; en celular cada control mantiene su espacio legible.
+
+[Abrir fuente](../src/components/molecules/FiltroGrilla.tsx)
+
+| Exportación | Responsabilidad                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| FilterGrid  | Distribuye controles con anchos iguales; en celular cada control mantiene su espacio legible. |
+
+### FilterGrid
+
+```ts
+export function FilterGrid({ children }: PropsWithChildren);
+```
+
+- @param props Controles de búsqueda, fecha u opciones de filtrado.
+- @returns Una, dos o tres columnas según el ancho real, sin tamaños de pantalla supuestos.
 
 ## src/components/molecules/FlotantesControles.tsx
 
@@ -2214,10 +2308,12 @@ export function ChoiceButton({
   option,
   selected,
   onPress,
+  compact = false,
 }: {
   option: Choice;
   selected: boolean;
   onPress: () => void;
+  compact?: boolean;
 });
 ```
 
@@ -2243,11 +2339,13 @@ export function ChoiceGroup({
   value,
   onChange,
   multiple = false,
+  compact = false,
 }: {
   options: Choice[];
   value: string;
   onChange: (value: string) => void;
   multiple?: boolean;
+  compact?: boolean;
 });
 ```
 
@@ -4640,13 +4738,13 @@ export function AppointmentCard({
 
 ## src/components/organisms/TurnoVehiculoDetalle.tsx
 
-Conserva la descripción del cliente junto al turno, separada de los servicios cotizados.
+Conserva la lectura de descripciones históricas para el equipo, sin duplicar formularios del cliente.
 
 [Abrir fuente](../src/components/organisms/TurnoVehiculoDetalle.tsx)
 
-| Exportación              | Responsabilidad                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------- |
-| AppointmentVehicleDetail | Conserva la descripción del cliente junto al turno, separada de los servicios cotizados. |
+| Exportación              | Responsabilidad                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| AppointmentVehicleDetail | Conserva la lectura de descripciones históricas para el equipo, sin duplicar formularios del cliente. |
 
 ### AppointmentVehicleDetail
 
@@ -4658,8 +4756,33 @@ export function AppointmentVehicleDetail({
 });
 ```
 
-- @param props - Gestor del detalle y sesión autorizada.
-- @returns Descripción editable por el cliente antes de empezar el lavado.
+- @param props Detalle autorizado del turno.
+- @returns Nota anterior solo si existe y pertenece a una vista del equipo.
+
+## src/components/organisms/TurnoVehiculoFormulario.tsx
+
+Presenta una sola vía de carga por vez y deja fija la categoría en ambas.
+
+[Abrir fuente](../src/components/organisms/TurnoVehiculoFormulario.tsx)
+
+| Exportación            | Responsabilidad                                                           |
+| ---------------------- | ------------------------------------------------------------------------- |
+| VehicleAttachmentForms | Presenta una sola vía de carga por vez y deja fija la categoría en ambas. |
+
+### VehicleAttachmentForms
+
+```ts
+export function VehicleAttachmentForms({
+  m,
+  typeName,
+}: {
+  m: ReturnType<typeof useAppointmentVehicle>;
+  typeName: string;
+});
+```
+
+- @param props Gestor de vehículos compatibles y nombre de la categoría reservada.
+- @returns Selector de vehículo propio o formulario de alta sin categoría editable.
 
 ## src/components/organisms/TurnoVehiculoVinculacion.tsx
 
@@ -4742,6 +4865,25 @@ export function UserDeleteDialog({ m }: { m: ReturnType<typeof useUsers> });
 
 - @param props - Propiedades tipadas: m.
 - @returns Vista de UserDeleteDialog con el contrato de propiedades declarado.
+
+## src/components/organisms/UsuarioFiltros.tsx
+
+Reúne la búsqueda y los roles en un panel pequeño con la misma escala que los turnos.
+
+[Abrir fuente](../src/components/organisms/UsuarioFiltros.tsx)
+
+| Exportación | Responsabilidad                                                                       |
+| ----------- | ------------------------------------------------------------------------------------- |
+| UserFilters | Reúne la búsqueda y los roles en un panel pequeño con la misma escala que los turnos. |
+
+### UserFilters
+
+```ts
+export function UserFilters({ m }: { m: ReturnType<typeof useUsers> });
+```
+
+- @param props Gestor de usuarios; filtrar no modifica roles ni permisos.
+- @returns Búsqueda de 44 puntos y opciones en grilla adaptable de dos/cuatro columnas.
 
 ## src/components/organisms/UsuarioRolFiltro.tsx
 
@@ -4974,6 +5116,16 @@ Roles y etiquetas compartidos por los filtros y el editor administrativo.
 | roleOptions          | Roles y etiquetas compartidos por los filtros y el editor administrativo. |
 | userIdentityFields   | Campos de identidad comunes a creación y edición de usuarios.             |
 | userPermissionFields | Permisos de cuentas existentes, validados nuevamente por el backend.      |
+
+## src/constants/coloresVehiculo.ts
+
+Paleta descriptiva; se guarda el nombre, no un código exclusivo del selector.
+
+[Abrir fuente](../src/constants/coloresVehiculo.ts)
+
+| Exportación   | Responsabilidad                                                               |
+| ------------- | ----------------------------------------------------------------------------- |
+| vehicleColors | Paleta descriptiva; se guarda el nombre, no un código exclusivo del selector. |
 
 ## src/constants/iconoRutas.ts
 
@@ -5395,6 +5547,31 @@ export function useAppointmentPayment(
 - @param mutate - Comando que conserva mensajes y recarga datos tras confirmar.
 - @param close - Cierra el diálogo después de una operación confirmada.
 - @returns Callback de formulario que convierte pesos a centavos y conserva la clave al reintentar.
+
+## src/hooks/useColorVehiculo.ts
+
+Mantiene el borrador dentro del diálogo y solo publica un color al elegir o guardar.
+
+[Abrir fuente](../src/hooks/useColorVehiculo.ts)
+
+| Exportación     | Responsabilidad                                                                      |
+| --------------- | ------------------------------------------------------------------------------------ |
+| useVehicleColor | Mantiene el borrador dentro del diálogo y solo publica un color al elegir o guardar. |
+
+### useVehicleColor
+
+```ts
+export function useVehicleColor(
+  value: string,
+  onChange: (value: string) => void,
+  onBlur?: () => void,
+);
+```
+
+- @param value Nombre actual del campo, incluidos colores personalizados anteriores.
+- @param onChange Publica el nombre que se enviará a la API.
+- @param onBlur Notifica que terminó la interacción con el campo.
+- @returns Visibilidad, borrador y acciones que conservan el valor al cancelar.
 
 ## src/hooks/useConexionAviso.ts
 
@@ -7457,6 +7634,25 @@ export function priceFields(): FormFieldDefinition[];
 
 - @returns `FormFieldDefinition[]`.
 
+## src/utils/colorVehiculo.ts
+
+Reconoce nombres habituales y variantes anteriores, sin reemplazar el texto guardado.
+
+[Abrir fuente](../src/utils/colorVehiculo.ts)
+
+| Exportación        | Responsabilidad                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| vehicleColorSwatch | Reconoce nombres habituales y variantes anteriores, sin reemplazar el texto guardado. |
+
+### vehicleColorSwatch
+
+```ts
+export function vehicleColorSwatch(value: string);
+```
+
+- @param value Color descriptivo, también personalizado o histórico.
+- @returns Muestra aproximada para acompañar el nombre, o undefined para un color libre.
+
 ## src/utils/configuracionFormulario.ts
 
 Presenta configuración remota como campos de texto sin alterar zona ni moneda.
@@ -8525,6 +8721,43 @@ export function phoneDigits(value: string);
 - @param value Entrada del formulario.
 - @returns Hasta 17 dígitos ASCII.
 
+## src/utils/vehiculoReserva.ts
+
+Obtiene únicamente vehículos del tipo contratado; una categoría ausente nunca habilita todos.
+
+[Abrir fuente](../src/utils/vehiculoReserva.ts)
+
+| Exportación                   | Responsabilidad                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| compatibleReservationVehicles | Obtiene únicamente vehículos del tipo contratado; una categoría ausente nunca habilita todos. |
+| assertReservationVehicle      | Revalida la elección al enviar para no confiar únicamente en las opciones visibles.           |
+
+### compatibleReservationVehicles
+
+```ts
+export function compatibleReservationVehicles(vehicles: Vehicle[], typeId?: string);
+```
+
+- @param vehicles Vehículos propios devueltos por la API autenticada.
+- @param typeId Categoría guardada en la reserva confirmada.
+- @returns Vehículos compatibles, preservando el orden recibido y sin modificar el garaje.
+
+### assertReservationVehicle
+
+```ts
+export function assertReservationVehicle(
+  vehicles: Vehicle[],
+  typeId: string | undefined,
+  body: { vehicleId: string } | { vehicle: Record<string, string> },
+);
+```
+
+- @param vehicles Listado propio más reciente.
+- @param typeId Categoría de la reserva, fija para el alta de un vehículo nuevo.
+- @param body Elección de un vehículo existente o datos de identidad sin categoría editable.
+- @returns Sin valor cuando se puede enviar; la API vuelve a comprobar propiedad y categoría.
+- @throws Error Si falta categoría o se intenta usar un vehículo que no corresponde.
+
 ## src/utils/vehiculoTipoTarifas.ts
 
 Filtra la oferta exclusiva de moto frente a las demás categorías.
@@ -8689,6 +8922,12 @@ Simula WebKit: el teclado cambia visualViewport, pero no innerHeight ni el foco.
 El DOM mínimo solo registra blur; el cierre de foco lo decide el ScrollView real.
 
 [Abrir fuente](../tests/teclado-foco-web.test.ts)
+
+## tests/vehiculo-reserva.test.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/vehiculo-reserva.test.ts)
 
 ## App.tsx
 

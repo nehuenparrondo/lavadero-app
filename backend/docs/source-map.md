@@ -5755,6 +5755,12 @@ Escenarios y aserciones que verifican el comportamiento descrito por cada test.
 
 [Abrir fuente](../tests/vehiculo-posterior.integration.ts)
 
+## tests/vinculacion-categoria.integration.ts
+
+Escenarios y aserciones que verifican el comportamiento descrito por cada test.
+
+[Abrir fuente](../tests/vinculacion-categoria.integration.ts)
+
 ## tests/vinculacion-oauth.integration.ts
 
 Escenarios y aserciones que verifican el comportamiento descrito por cada test.

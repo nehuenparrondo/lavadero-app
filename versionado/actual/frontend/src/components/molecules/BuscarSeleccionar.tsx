@@ -15,11 +15,13 @@ export function SearchSelect({
   options,
   value,
   onChange,
+  compact = false,
 }: {
   label: string;
   options: Choice[];
   value: string;
   onChange: (value: string) => void;
+  compact?: boolean;
 }) {
   const m = useSearchSelect(onChange);
   return (
@@ -27,6 +29,7 @@ export function SearchSelect({
       <Button
         label={`${label}: ${options.find((o) => o.value === value)?.label ?? 'Todos'}`}
         variant="secondary"
+        size={compact ? 'compact' : 'regular'}
         onPress={m.show}
       />
       <ModalPanel

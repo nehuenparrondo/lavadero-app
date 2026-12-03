@@ -7,6 +7,7 @@ import { SearchSelect } from '../molecules/BuscarSeleccionar';
 export function AppointmentClientFilter({ m }: { m: ReturnType<typeof useAppointments> }) {
   return (
     <SearchSelect
+      compact
       label="Cliente"
       options={[
         { value: '', label: 'Todos' },

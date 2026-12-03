@@ -1,6 +1,6 @@
 # Manual de uso de Lavadero
 
-Guía vigente al **27 de noviembre de 2026**, centrada en Administración y Empleado. Los nombres en **negrita** son controles de la aplicación.
+Guía vigente al **2 de diciembre de 2026**, centrada en Administración y Empleado. Los nombres en **negrita** son controles de la aplicación.
 
 [Abrir Lavadero](https://lavadero-app-2558.onrender.com) · [Administrador](#administrador) · [Empleado](#empleado) · [Cliente](#cliente) · [Ayuda](#ayuda)
 
@@ -37,7 +37,7 @@ Tocá una tarjeta de turno para ver cliente, fecha, vehículo, servicios, respon
 
 1. Abrí **Auto sin turno**.
 2. Escribí la **Patente** y elegí el **Tipo de vehículo**. No hace falta que tenga cuenta ni que el auto esté en el garaje.
-3. Elegí el lavado y, si corresponde, los extras. Podés desplegar **Agregar contacto u observaciones (opcional)** para anotar nombre, teléfono, marca, modelo, color o indicaciones.
+3. Podés elegir **Color** desde la paleta o escribir otro color. Elegí el lavado y los extras. **Agregar contacto u observaciones (opcional)** permite anotar nombre, teléfono, marca, modelo o indicaciones.
 4. Revisá el importe, la duración y el primer lugar disponible de hoy.
 5. Tocá **Registrar auto sin turno**. Esperá **Ingreso confirmado**; desde allí podés **Ver turno** o **Registrar otro auto**.
 
@@ -144,7 +144,7 @@ Este recorrido ayuda al equipo a orientar a quien pide un turno:
 1. En **Reservar mi lavado**, elegí categoría, lavado, extras y una fecha. La fecha no viene seleccionada.
 2. Elegí una hora libre con la rueda y tocá **Guardar**. Se agrega a **Tu reserva**: arriba a la derecha en escritorio o debajo del formulario en teléfono.
 3. Revisá el resumen y tocá **Confirmar reserva**. **Guardar no ocupa el horario**; la confirmación del servidor sí. Si otro cliente lo ocupó antes, elegí otro.
-4. Con el turno confirmado, completá patente, marca, modelo y color, o vinculá un vehículo propio de la misma categoría. No hace falta cargar el garaje antes de reservar.
+4. Con el turno confirmado, elegí **Mis vehículos** para vincular uno guardado de la misma categoría, o **Registrar nuevo** para completar patente, marca, modelo y color. El formulario conserva el tipo elegido al reservar y no ofrece vehículos de otras categorías. No hace falta cargar el garaje antes de reservar.
 5. Consultá **Mis turnos → Próximos** para hoy y días futuros. **Pasados** conserva fechas anteriores y trabajos cerrados/cancelados. El tacho de **Tus turnos activos**, con confirmación, limpia tarjetas elegibles del Inicio; no cancela reservas ni borra cobros o historial.
 6. Los reclamos se envían desde **Reclamos** y llegan a Administración. Desde un lavado finalizado podés ver el comprobante y enviar una devolución sobre el trabajo.
 
@@ -171,3 +171,5 @@ Si Administración cancela, el motivo aparece en Inicio. **Entendido** guarda su
 Este manual describe la aplicación web actual. Un APK anterior puede conservar una interfaz anterior: debe reconstruirse desde esta fuente para incluir cambios de pantallas. Para instalar o ejecutar el proyecto, ver [README](README.md); para entender el código, ver [la guía técnica](docs/README.md).
 
 El logo del lavadero, arriba a la izquierda, vuelve al menú principal de tu rol: panel del administrador, agenda del empleado o inicio del cliente.
+
+El selector de color es pequeño y compartido entre el garaje, las reservas y Auto sin turno: tocá el campo para abrir la paleta o escribir un color personalizado. Los filtros de turnos y usuarios usan controles compactos en grilla. El detalle del cliente conserva Observaciones del trabajo y elimina el formulario duplicado de descripción.

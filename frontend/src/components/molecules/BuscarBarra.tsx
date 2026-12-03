@@ -7,10 +7,12 @@ export function SearchBar({
   label,
   value,
   onChange,
+  compact = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  compact?: boolean;
 }) {
   return (
     <Input
@@ -19,6 +21,11 @@ export function SearchBar({
       value={value}
       onChangeText={onChange}
       returnKeyType="search"
+      style={
+        compact
+          ? { minHeight: 44, paddingVertical: 8, fontSize: 14, borderRadius: 10 }
+          : undefined
+      }
     />
   );
 }

@@ -8,6 +8,7 @@ import { statusLabels } from '../molecules/EstadoEtiqueta';
 export function AppointmentStatusFilter({ m }: { m: ReturnType<typeof useAppointments> }) {
   return (
     <SearchSelect
+      compact
       label="Estado"
       value={m.status}
       onChange={m.setStatus}

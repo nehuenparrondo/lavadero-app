@@ -5,7 +5,7 @@ export const vehicleIdentityFields: FormFieldDefinition[] = [
   { name: 'plate', kind: 'plate', label: 'Patente', placeholder: 'AB123CD', maxLength: 20 },
   { name: 'brand', label: 'Marca', maxLength: 80 },
   { name: 'model', label: 'Modelo', maxLength: 80 },
-  { name: 'color', label: 'Color', maxLength: 50 },
+  { name: 'color', kind: 'color', label: 'Color', maxLength: 50 },
 ];
 /** Construye el formulario sin ofrecer selección de titulares a un cliente.
  * @param types - Categorías de vehículo que determinan las tarifas disponibles.

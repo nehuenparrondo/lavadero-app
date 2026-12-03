@@ -12,6 +12,7 @@ export interface FormFieldDefinition {
   kind?:
     | 'phone'
     | 'plate'
+    | 'color'
     | 'text'
     | 'textarea'
     | 'email'

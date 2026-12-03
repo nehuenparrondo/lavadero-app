@@ -15,11 +15,13 @@ export function DateInput({
   value,
   onChange,
   onBlur,
+  compact = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   onBlur?: (() => void) | undefined;
+  compact?: boolean;
 }) {
   const { open, month, setMonth, show, choose, close } = useCalendarInput(
     value,
@@ -29,8 +31,10 @@ export function DateInput({
   return (
     <View>
       <Button
-        label={`${label}: ${validDate(value) ? calendarLabel(value) : 'Elegir fecha'}`}
+        {...dateButtonLabels(label, value, compact)}
         variant="secondary"
+        size={compact ? 'compact' : 'regular'}
+        {...(compact ? { icon: 'calendar' as const } : {})}
         onPress={show}
       />
       <ModalPanel
@@ -60,4 +64,17 @@ function useCalendarInput(value: string, onChange: (v: string) => void, onBlur?:
     setOpen(false);
   };
   return { open, month, setMonth, show, choose, close: () => setOpen(false) };
+}
+
+/** Abrevia el texto visible del filtro sin perder contexto para lectores de pantalla. */
+function dateButtonLabels(label: string, value: string, compact: boolean) {
+  const formatted = validDate(value)
+    ? compact
+      ? value.split('-').reverse().join('/')
+      : calendarLabel(value)
+    : 'Elegir fecha';
+  return {
+    label: compact ? formatted : `${label}: ${formatted}`,
+    accessibilityLabel: `${label}: ${formatted}`,
+  };
 }

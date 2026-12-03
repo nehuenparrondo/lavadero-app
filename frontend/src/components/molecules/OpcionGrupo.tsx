@@ -13,14 +13,16 @@ export function ChoiceGroup({
   value,
   onChange,
   multiple = false,
+  compact = false,
 }: {
   options: Choice[];
   value: string;
   onChange: (value: string) => void;
   multiple?: boolean;
+  compact?: boolean;
 }) {
   const [width, setWidth] = useState(0);
-  const columns = Math.min(options.length || 1, width >= 600 ? 3 : 2);
+  const columns = Math.min(options.length || 1, width >= 600 ? (compact ? 4 : 3) : 2);
   const itemWidth = width ? (width - (columns - 1) * 8) / columns : '100%';
   return (
     <View
@@ -31,6 +33,7 @@ export function ChoiceGroup({
         <View key={option.value} style={{ width: itemWidth }}>
           <ChoiceButton
             option={option}
+            compact={compact}
             selected={
               multiple ? value.split(',').includes(option.value) : value === option.value
             }

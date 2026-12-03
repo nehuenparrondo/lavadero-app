@@ -7,6 +7,7 @@ import { ChoiceGroup } from '../molecules/OpcionGrupo';
 export function UserRoleFilter({ m }: { m: ReturnType<typeof useUsers> }) {
   return (
     <ChoiceGroup
+      compact
       value={m.role}
       onChange={m.setRole}
       options={[

@@ -7,6 +7,7 @@ import { SearchSelect } from '../molecules/BuscarSeleccionar';
 export function AppointmentEmployeeFilter({ m }: { m: ReturnType<typeof useAppointments> }) {
   return (
     <SearchSelect
+      compact
       label="Empleado"
       options={[
         { value: '', label: 'Todos' },

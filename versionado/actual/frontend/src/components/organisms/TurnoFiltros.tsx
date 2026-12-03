@@ -1,10 +1,10 @@
-import { View } from 'react-native';
 import type { useAppointments } from '../../hooks/useTurnos';
 import { Button } from '../atoms/Boton';
 import { DateInput } from '../molecules/FechaEntrada';
 import { ChoiceGroup } from '../molecules/OpcionGrupo';
 import { SearchBar } from '../molecules/BuscarBarra';
 import { Card } from '../molecules/Tarjeta';
+import { FilterGrid } from '../molecules/FiltroGrilla';
 import { AppointmentAdvancedFilters } from './TurnoAvanzadosFiltros';
 import { AppointmentAgendaPresets } from './TurnoAgendaPredefinidos';
 /** Filtros por experiencia; cliente no puede seleccionar titulares ajenos.
@@ -17,9 +17,10 @@ export function AppointmentFilters({
   manager: ReturnType<typeof useAppointments>;
 }) {
   return (
-    <Card>
+    <Card style={{ padding: 14, gap: 10 }}>
       {m.mode === 'client' && (
         <ChoiceGroup
+          compact
           value={String(m.history)}
           onChange={(v) => m.setHistory(v === 'true')}
           options={[
@@ -38,17 +39,27 @@ export function AppointmentFilters({
 /** Al buscar una patente la agenda ignora la fecha seleccionada. */
 function AgendaSearch({ m }: { m: ReturnType<typeof useAppointments> }) {
   return (
-    <View style={{ gap: 12 }}>
+    <FilterGrid>
       {m.mode !== 'client' && (
-        <SearchBar label="Buscar por patente" value={m.plate} onChange={m.setPlate} />
+        <SearchBar compact label="Buscar por patente" value={m.plate} onChange={m.setPlate} />
       )}
-      {!m.plate && <DateInput label="Elegir día" value={m.date} onChange={m.setDate} />}
+      {!m.plate && <DateInput compact label="Fecha" value={m.date} onChange={m.setDate} />}
       {m.mode === 'client' && Boolean(m.date) && (
-        <Button label="Todas las fechas" variant="quiet" onPress={() => m.setDate('')} />
+        <Button
+          size="compact"
+          label="Todas las fechas"
+          variant="quiet"
+          onPress={() => m.setDate('')}
+        />
       )}
       {Boolean(m.plate) && (
-        <Button label="Limpiar búsqueda" variant="quiet" onPress={() => m.setPlate('')} />
+        <Button
+          size="compact"
+          label="Limpiar búsqueda"
+          variant="quiet"
+          onPress={() => m.setPlate('')}
+        />
       )}
-    </View>
+    </FilterGrid>
   );
 }

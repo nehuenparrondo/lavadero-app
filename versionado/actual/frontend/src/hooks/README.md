@@ -22,6 +22,7 @@ Coordinación de consultas, filtros, selección y mutaciones. Separa el error de
 | [useCancelacionAvisos.ts](useCancelacionAvisos.ts)                   | Consulta avisos propios y confirma su lectura en el servidor.                                           |
 | [useCatalogo.ts](useCatalogo.ts)                                     | Compone consulta, edición de servicio y edición de tarifa como responsabilidades separadas.             |
 | [useCobroTurno.ts](useCobroTurno.ts)                                 | Mantiene la misma clave al reintentar un pago y la renueva solo tras su confirmación.                   |
+| [useColorVehiculo.ts](useColorVehiculo.ts)                           | Mantiene el borrador dentro del diálogo y solo publica un color al elegir o guardar.                    |
 | [useConexionAviso.ts](useConexionAviso.ts)                           | Evita parpadeos en conexiones rápidas y explica esperas prolongadas en la app.                          |
 | [useConfiguracion.ts](useConfiguracion.ts)                           | Configuración operativa con horario local y capacidad simultánea.                                       |
 | [useConfirmacionCerrarSesion.ts](useConfirmacionCerrarSesion.ts)     | Pide confirmación antes de borrar la sesión persistente de cualquiera de los tres roles.                |

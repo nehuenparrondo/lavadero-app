@@ -48,7 +48,8 @@ function AppointmentContent({ m }: { m: ReturnType<typeof useAppointmentDetail> 
       <SectionHeader title={appointmentTitle(a)} subtitle={appointmentDate(a.startsAt)} />
       <AppointmentInformation m={m} />
       <AppointmentCancellation appointment={a} />
-      {a.vehiclePending ? <PendingVehicle m={m} /> : <AppointmentVehicleDetail m={m} />}
+      {a.vehiclePending && <PendingVehicle m={m} />}
+      {!a.vehiclePending && m.user?.role !== 'client' && <AppointmentVehicleDetail m={m} />}
       <AppointmentWashReport m={m} />
       <AppointmentActions manager={m} />
       {m.user?.role !== 'employee' && Boolean(m.payments.data?.length) && (
